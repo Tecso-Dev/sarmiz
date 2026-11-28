@@ -1,8 +1,8 @@
 :root {
   /* Brand colors */
-  --color-cream: #FBF6EC;
-  --color-espresso: #2B1D14;
-  --color-saffron: #E8A013;
+  --color-cream: #fbf6ec;
+  --color-espresso: #2b1d14;
+  --color-saffron: #e8a013;
 
   /* Semantic colors */
   --color-background: var(--color-cream);

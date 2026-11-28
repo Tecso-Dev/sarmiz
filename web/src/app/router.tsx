@@ -1,4 +1,3 @@
-
 import { Suspense } from 'react'
 import { createBrowserRouter } from 'react-router'
 import {
@@ -46,29 +45,29 @@ const router = createBrowserRouter([
     ),
   },
   {
-  path: '/pricing',
-  element: (
-    <Suspense fallback={<Loading />}>
-      <PricingPage />
-    </Suspense>
-  ),
-},
-{
-  path: '/m/:slug',
-  element: (
-    <Suspense fallback={<Loading />}>
-      <MenuPage />
-    </Suspense>
-  ),
-},
-{
-  path: '/o/:orderId',
-  element: (
-    <Suspense fallback={<Loading />}>
-      <OrderPage />
-    </Suspense>
-  ),
-},
+    path: '/pricing',
+    element: (
+      <Suspense fallback={<Loading />}>
+        <PricingPage />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/m/:slug',
+    element: (
+      <Suspense fallback={<Loading />}>
+        <MenuPage />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/o/:orderId',
+    element: (
+      <Suspense fallback={<Loading />}>
+        <OrderPage />
+      </Suspense>
+    ),
+  },
 ])
 
 export default router
