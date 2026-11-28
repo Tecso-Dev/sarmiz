@@ -1,8 +1,15 @@
+
+import { useTranslation } from 'react-i18next'
+import LanguageSwitcher from '../../app/LanguageSwitcher'
+
 function HomePage() {
+  const { t } = useTranslation()
+
   return (
     <main>
-      <h1>به سرمیز خوش آمدید</h1>
-      <p>منوی دیجیتال و سفارش آنلاین</p>
+      <LanguageSwitcher />
+      <h1>{t('welcome')}</h1>
+      <p>{t('menu')}</p>
     </main>
   )
 }
