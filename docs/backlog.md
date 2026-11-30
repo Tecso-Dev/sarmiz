@@ -93,7 +93,6 @@
 | `W4-WEB-2` | [تنظیمات پنل](handoffs/week-4/web.md) | فرانت |  | `W2-WEB-5` هم در همین کار است. ویرایشگر منوی زمان‌دار و pairing به انتشار ۲ رفته‌اند؛ کلید «تمام شد» روی صفحه‌ی آشپزخانه می‌ماند. | [#66](https://github.com/Tecso-Dev/sarmiz/issues/66) |
 | `W4-PA-1` | [پشتیبان‌گیری شبانه](handoffs/week-4/platform-ai.md) | ورود و منو |  |  | [#69](https://github.com/Tecso-Dev/sarmiz/issues/69) |
 | `W4-PA-3` | [مجموعه‌ی تست جداسازی کسب‌وکارها](handoffs/week-4/platform-ai.md) | ورود و منو |  | متدهای اعضا در انتشار ۲اند؛ فقط endpointهایی را که وجود دارند بسنج. | [#71](https://github.com/Tecso-Dev/sarmiz/issues/71) |
-| `W5-WEB-3` | [پنل ادمین Tecso](handoffs/week-5/web.md) | فرانت |  | از هفته‌ی ۵ به این هفته آمده است. صفحه‌ی ادمین فقط چیزهایی را دارد که `W4-CORE-2` و `AdminSetPaymentMode` می‌دهند. | [#79](https://github.com/Tecso-Dev/sarmiz/issues/79) |
 
 ## هفته‌ی ۵: ویترین
 
@@ -161,5 +160,6 @@
 | `W5-CORE-1` | [نشانی گارسون هوشمند برای مهمان (اختیاری)](handoffs/week-5/core.md) | سرویس `ai` و همه‌ی قابلیت‌های هوش مصنوعی به انتشار ۲ رفته‌اند. | [#73](https://github.com/Tecso-Dev/sarmiz/issues/73) |
 | `W5-WEB-2` | [پنجره‌ی گفتگو با گارسون هوشمند (اختیاری)](handoffs/week-5/web.md) | سرویس `ai` و همه‌ی قابلیت‌های هوش مصنوعی به انتشار ۲ رفته‌اند. | [#78](https://github.com/Tecso-Dev/sarmiz/issues/78) |
 | `W5-PA-1` | [تکمیل گارسون هوشمند و ارزیابی آن (اختیاری)](handoffs/week-5/platform-ai.md) | سرویس `ai` و همه‌ی قابلیت‌های هوش مصنوعی به انتشار ۲ رفته‌اند. | [#82](https://github.com/Tecso-Dev/sarmiz/issues/82) |
+| `W5-WEB-3` | [پنل ادمین Tecso](handoffs/week-5/web.md) | برش زودهنگام ([سند تصمیم ۱۲](decisions/0012-two-person-split-and-early-cut.md)): ادمین Tecso با چند درخواست مستند (`curl`) کار می‌کند. API ادمین (`W4-CORE-2`) ساخته می‌شود. | [#79](https://github.com/Tecso-Dev/sarmiz/issues/79) |
 
 </div>

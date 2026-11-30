@@ -25,7 +25,7 @@
 | زبان و ابزار اصلی | TypeScript و React | Go | Go، Docker و Kubernetes |
 | صاحب این پوشه‌ها | <span dir="ltr">`web/`</span>، <span dir="ltr">`tests/e2e/`</span> | <span dir="ltr">`services/identity/`</span>، <span dir="ltr">`services/catalog/`</span>، <span dir="ltr">`services/gateway/`</span>، <span dir="ltr">`proto/sarmiz/identity/`</span>، <span dir="ltr">`proto/sarmiz/catalog/`</span>، <span dir="ltr">`tests/isolation/`</span> | <span dir="ltr">`services/order/`</span>، <span dir="ltr">`services/realtime/`</span>، <span dir="ltr">`libs/go/kit/`</span>، <span dir="ltr">`proto/sarmiz/order/`</span>، تنظیمات `buf`، <span dir="ltr">`proto/events/`</span>، <span dir="ltr">`deploy/`</span>، <span dir="ltr">`.github/workflows/`</span>، <span dir="ltr">`tests/load/`</span> |
 | چه چیزی می‌سازد | همه‌ی صفحه‌ها: منوی مهمان، سبد و وضعیت سفارش، پرداخت مهمان، پنل صاحب کسب‌وکار، صفحه‌ی آشپزخانه، صفحه‌ی معرفی، پنل ادمین، و تست‌های Playwright | ورود با کد پیامکی و توکن‌ها، کسب‌وکار، منو و گزینه‌ها، عکس‌ها، میز و QR، منوی عمومی و قیمت‌گذاری، مسیرها و محدودیت نرخ `gateway`، کلید «تمام شد»، API ادمین، و پشتیبان‌گیری، لاگ مرکزی، مانیتورینگ و تست جداسازی | محیط محلی، شاسی مشترک Go، ابزار `buf`، CI، cluster و استقرار، رویدادها و outbox، سفارش و ماشین وضعیت، صفحه‌ی زنده با `realtime`، درخواست خدمت، پرداخت پای صندوق و آنلاین، تاب‌آوری، تست بار، تمرین بازیابی و آمادگی `production` |
-| تعداد کار | ۱۸ | ۲۲ | ۲۲ |
+| تعداد کار | ۱۷ | ۲۲ | ۲۲ |
 | بازبین PRهایش | صاحب APIای که صفحه از آن استفاده می‌کند | سفارش و زیرساخت | ورود و منو |
 
 **پیشوند شاخه از شناسه‌ی کار می‌آید، نه از نقش:** کار `CORE` با <span dir="ltr">`core/`</span>، کار `ORD` با <span dir="ltr">`order/`</span>، کار `WEB` با <span dir="ltr">`web/`</span> و کار `PA` با <span dir="ltr">`platform/`</span> شروع می‌شود. مثلاً صاحب «ورود و منو» برای `W1-PA-4` شاخه‌ی `platform/W1-PA-4-gateway` می‌سازد.
@@ -52,6 +52,8 @@
 
 > [!NOTE]
 > ریپو عمومی است و GitHub قواعد را اجبار می‌کند: `main` قفل است و merge فقط با تأیید منتور (CODEOWNERS) و با squash ممکن است. بازبین هم‌تیمی را خودت روی PR بگذار؛ تأیید او جای تأیید منتور را نمی‌گیرد. هیچ‌وقت مستقیم روی `main` push نکن.
+
+**وقتی یک نفر دو نقش دارد.** ([سند تصمیم ۱۲](decisions/0012-two-person-split-and-early-cut.md)) هر PR را نفر دیگر بازبینی می‌کند، به‌جای جدول بالا. تأیید منتور برای ورود و پرداخت مثل قبل لازم است.
 
 **مسیر تازه در `gateway`.** هر کس endpoint تازه می‌سازد، مسیر و نقش لازم آن را در `gateway` هم در همان PR اضافه می‌کند (بخش ۴٫۲ مشخصات فنی). صاحب «ورود و منو» این بخش را بازبینی می‌کند.
 
@@ -85,7 +87,6 @@
 | ۳ | `W3-WEB-3` | [صفحه‌ی زنده‌ی آشپزخانه و صندوق](handoffs/week-3/web.md) |  | `W3-WEB-4` هم در همین کار است. | [#52](https://github.com/Tecso-Dev/sarmiz/issues/52) |
 | ۴ | `W4-WEB-1` | [جریان پرداخت مهمان](handoffs/week-4/web.md) |  |  | [#65](https://github.com/Tecso-Dev/sarmiz/issues/65) |
 | ۴ | `W4-WEB-2` | [تنظیمات پنل](handoffs/week-4/web.md) |  | `W2-WEB-5` هم در همین کار است. ویرایشگر منوی زمان‌دار و pairing به انتشار ۲ رفته‌اند؛ کلید «تمام شد» روی صفحه‌ی آشپزخانه می‌ماند. | [#66](https://github.com/Tecso-Dev/sarmiz/issues/66) |
-| ۴ | `W5-WEB-3` | [پنل ادمین Tecso](handoffs/week-5/web.md) |  | صفحه‌ی ادمین فقط چیزهایی را دارد که `W4-CORE-2` و `AdminSetPaymentMode` می‌دهند. | [#79](https://github.com/Tecso-Dev/sarmiz/issues/79) |
 | ۵ | `W5-WEB-1` | [صفحه‌ی معرفی و صفحه‌ی قیمت](handoffs/week-5/web.md) |  |  | [#77](https://github.com/Tecso-Dev/sarmiz/issues/77) |
 | ۵ | `W5-WEB-4` | [دو دمو، «امتحان کن»، لینک منو برای اینستاگرام، دسترس‌پذیری](handoffs/week-5/web.md) |  |  | [#80](https://github.com/Tecso-Dev/sarmiz/issues/80) |
 | ۵ | `W5-WEB-5` | [تست‌های سرتاسری با Playwright](handoffs/week-5/web.md) |  |  | [#81](https://github.com/Tecso-Dev/sarmiz/issues/81) |
@@ -176,7 +177,7 @@
 
 اگر آخر یک هفته معیار پایانش برقرار نیست، منتور این کارها را به همین ترتیب به انتشار ۲ می‌فرستد، و هر بار فقط تا جایی که لازم است:
 
-1. `W5-WEB-3` پنل ادمین. ادمین Tecso با چند درخواست مستند (`curl`) کار می‌کند.
+1. `W5-WEB-3` پنل ادمین. ادمین Tecso با چند درخواست مستند (`curl`) کار می‌کند. **اجرا شد (۹ آذر)،** [سند تصمیم ۱۲](decisions/0012-two-person-split-and-early-cut.md).
 2. `W4-CORE-3` لینک عمومی منو با slug و بهینه‌سازی منوی عمومی، و صفحه‌ی لینک اینستاگرام در `W5-WEB-4`.
 3. `W3-ORD-1` درخواست خدمت، و دکمه‌های گارسون و صورت‌حساب در `W3-WEB-2`.
 4. `W5-ORD-2` تست بار. به‌جایش یک اندازه‌گیری دستی از منوی مهمان و ثبت سفارش.
