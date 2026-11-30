@@ -1,6 +1,9 @@
 package domain
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestOrderItemValidate(t *testing.T) {
 	tests := []struct {
@@ -58,6 +61,17 @@ func TestOrderItemValidate(t *testing.T) {
 				UnitPriceRial: 80000,
 				Quantity:      2,
 				LineTotalRial: 150000,
+			},
+			wantErr: true,
+		},
+		{
+			name: "line total multiplication overflows int64",
+			item: OrderItem{
+				ItemID:        "coffee-1",
+				NameSnapshot:  map[string]string{"fa": "قهوه"},
+				UnitPriceRial: math.MaxInt64,
+				Quantity:      3,
+				LineTotalRial: math.MaxInt64 - 2,
 			},
 			wantErr: true,
 		},

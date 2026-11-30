@@ -2,6 +2,7 @@ package domain
 
 import (
 	"fmt"
+	"math"
 	"time"
 )
 
@@ -101,7 +102,13 @@ func (i OrderItem) Validate() error {
 		return fmt.Errorf("line total cannot be negative")
 	}
 
-	if i.LineTotalRial != i.UnitPriceRial*int64(i.Quantity) {
+	quantity := int64(i.Quantity)
+
+	if i.UnitPriceRial > math.MaxInt64/quantity {
+		return fmt.Errorf("line total overflows int64")
+	}
+
+	if i.LineTotalRial != i.UnitPriceRial*quantity {
 		return fmt.Errorf("line total does not match unit price and quantity")
 	}
 
