@@ -453,6 +453,7 @@ A task is done only when its tests are in the same pull request.
 - Conventional Commits, for example `feat(order): expire unpaid online orders`.
 - CI on every pull request, with path filters so only changed services run: lint (golangci-lint, ESLint, Ruff), tests, `buf` checks, build, secret scan (gitleaks), document checks (`scripts/check-markdown.py`, `scripts/check-links.py`).
 - On merge to `main`: build images tagged with the git SHA, deploy to `staging` with Helm automatically.
+- During the demo phase (decision 0010) the server on the local network pulls changes itself (Flux or Argo CD, chosen by the owner of orders and infrastructure) instead of CI pushing the deploy. CI only builds and tests.
 - Production: a SemVer tag `vX.Y.Z` plus manual approval in a GitHub environment. Required reviewers on environments may need a paid plan for a private repository (open decision 6); until then only the mentor tags releases.
 - Migrations run as a Helm pre-upgrade job per service. Rollback is `helm rollback`.
 - Dependency and image scanning weekly and on pull requests (govulncheck, npm audit, pip-audit, Trivy).
@@ -468,6 +469,8 @@ Demo venues in `production` stay in payment `sandbox` mode. `is_demo` lives only
 | `production` | namespace on the cluster | demo venues live here with `is_demo = true` |
 
 Start with one server inside Iran running k3s, suggested 8 vCPU, 16 GB RAM, 160 GB SSD, so venues keep working when international connectivity drops. Object storage and CDN from an Iranian cloud provider. TLS with cert-manager. The model server may need its own machine; decide after the week-1 AI evaluation. Image registry reachability from the server is checked in week 1.
+
+Decision 0010: until after week 6 this same layout runs on one server in the organization's local network, with the interim domain of decision 0009 and a manually issued TLS certificate; the server inside Iran, its object storage and CDN follow at the final launch.
 
 Growth path: three nodes, managed PostgreSQL with a replica, Redis with a replica, three NATS nodes.
 
@@ -544,8 +547,8 @@ Rules: the API client types are generated from `docs/api/openapi.yaml`; no `any`
 |---|---|---|
 | 1 | Decided in decision 0009 (2026-11-30): the name Sarmiz is final; the interim domain is `sarmiz.noxioai.com` (`staging.sarmiz.noxioai.com` for staging); the final `.com` and `.ir` domains are bought at the final launch | interim closed; final domains at launch |
 | 2 | Payment settlement model (section 9) | before week 4 |
-| 3 | Hosting provider, and managed PostgreSQL or in-cluster | week 0 |
-| 4 | SMS provider | week 0 |
+| 3 | Decided in decision 0010 (2026-11-30): until after week 6 everything runs on the organization's local network (one k3s server with `staging` and `production` namespaces, PostgreSQL inside the cluster); the hosting company in Iran is chosen at the final launch | closed for the demo phase; server in Iran after week 6 |
+| 4 | Decided in decision 0011 (2026-11-30): the SMS provider is chosen before the final launch; until then `local` and `staging` use the fake sender | deferred to the final launch |
 | 5 | Models for translation, vision and embeddings | R2, with the `ai` service |
 | 6 | Decided in decision 0007, updated on 2026-11-22: the repository is public, `main` is protected (pull request, one code owner approval, squash merge only), secret scanning is on, and members have `write` access | closed |
 | 7 | Decided in decision 0007: three people in three roles for six weeks, with the R1 cut above | closed |
