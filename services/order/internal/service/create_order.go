@@ -202,7 +202,10 @@ func (s *CreateOrderService) Create(
 		order.IdempotencyRequestHash = requestHash
 	}
 
-	catalogItems, err := s.catalog.GetItems(ctx, input.VenueID, itemIDs)
+	catalogCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	catalogItems, err := s.catalog.GetItems(catalogCtx, input.VenueID, itemIDs)
+	cancel()
+
 	if err != nil {
 		return domain.Order{}, fmt.Errorf("get catalog items: %w", err)
 	}
