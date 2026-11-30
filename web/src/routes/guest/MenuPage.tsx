@@ -1,5 +1,9 @@
+import { useTranslation } from 'react-i18next'
+
 function MenuPage() {
-  return <main>منوی رستوران</main>
+  const { t } = useTranslation()
+
+  return <main>{t('menuTitle')}</main>
 }
 
 export default MenuPage

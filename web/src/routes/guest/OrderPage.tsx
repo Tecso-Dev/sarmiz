@@ -1,5 +1,9 @@
+import { useTranslation } from 'react-i18next'
+
 function OrderPage() {
-  return <main>پیگیری سفارش</main>
+  const { t } = useTranslation()
+
+  return <main>{t('orderTitle')}</main>
 }
 
 export default OrderPage

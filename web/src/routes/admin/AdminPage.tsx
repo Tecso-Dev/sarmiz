@@ -1,5 +1,9 @@
+import { useTranslation } from 'react-i18next'
+
 function AdminPage() {
-  return <main>پنل مدیریت سرمیز</main>
+  const { t } = useTranslation()
+
+  return <main>{t('adminTitle')}</main>
 }
 
 export default AdminPage

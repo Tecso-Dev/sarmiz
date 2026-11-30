@@ -1,5 +1,9 @@
+import { useTranslation } from 'react-i18next'
+
 function PanelPage() {
-  return <main>پنل رستوران سرمیز</main>
+  const { t } = useTranslation()
+
+  return <main>{t('panelTitle')}</main>
 }
 
 export default PanelPage

@@ -1,5 +1,9 @@
+import { useTranslation } from 'react-i18next'
+
 function GuestPage() {
-  return <main>منوی مشتری سرمیز</main>
+  const { t } = useTranslation()
+
+  return <main>{t('guestTitle')}</main>
 }
 
 export default GuestPage
