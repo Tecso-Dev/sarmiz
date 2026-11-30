@@ -542,7 +542,7 @@ Rules: the API client types are generated from `docs/api/openapi.yaml`; no `any`
 
 | # | Decision | Needed by |
 |---|---|---|
-| 1 | Final product name and domain | before week 0 ends |
+| 1 | Decided in decision 0009 (2026-11-30): the name Sarmiz is final; the interim domain is `sarmiz.noxioai.com` (`staging.sarmiz.noxioai.com` for staging); the final `.com` and `.ir` domains are bought at the final launch | interim closed; final domains at launch |
 | 2 | Payment settlement model (section 9) | before week 4 |
 | 3 | Hosting provider, and managed PostgreSQL or in-cluster | week 0 |
 | 4 | SMS provider | week 0 |
