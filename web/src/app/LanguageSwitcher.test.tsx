@@ -1,4 +1,3 @@
-import '@testing-library/jest-dom/vitest'
 import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
 import { render, screen } from '@testing-library/react'
