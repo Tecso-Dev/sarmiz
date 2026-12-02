@@ -1,4 +1,4 @@
-<div dir="rtl">
+﻿<div dir="rtl">
 
 # اپ وب (`web`)
 
@@ -41,25 +41,48 @@
 
 رنگ‌ها و فونت از [راهنمای برند](../docs/brand/README.md) می‌آیند. لوگو و favicon آماده‌اند: محتوای <span dir="ltr">`docs/brand/logo/web/`</span> را در <span dir="ltr">`public/`</span> کپی کن ([راهنمای لوگو](../docs/brand/logo/README.md)).
 
-## ۴. ساختار پوشه (پیشنهاد اولیه)
+## ۴. ساختار فعلی پوشه‌ها
 
 </div>
 
 ```text
 web/
 ├── src/
-│   ├── app/            router, providers, error boundaries
-│   ├── routes/         guest/, panel/, admin/, landing/
-│   ├── features/       menu, cart, orders, kitchen, auth, venue, payment, import
-│   ├── components/ui/  Button, Input, Card, Sheet, Modal, Toast, Skeleton, EmptyState
-│   ├── api/            generated/ (do not edit), client.ts, errors.ts, queryKeys.ts
-│   ├── realtime/       WebSocket, backoff, event handling
-│   ├── i18n/           fa.json, en.json
-│   ├── lib/            money, format, storage helpers
-│   └── styles/         tokens.css
-├── public/             fonts (Vazirmatn), logo files from docs/brand/logo/web/, static files
+│   ├── api/            client.ts
+│   ├── app/
+│   │   ├── LanguageSwitcher.tsx
+│   │   ├── LanguageSwitcher.test.tsx
+│   │   ├── routeComponents.tsx
+│   │   └── router.tsx
+│   ├── assets/fonts/
+│   │   ├── OFL.txt
+│   │   ├── Vazirmatn-Regular.woff2
+│   │   └── Vazirmatn-Bold.woff2
+│   ├── i18n/
+│   │   ├── config.ts
+│   │   ├── config.test.ts
+│   │   ├── fa.ts
+│   │   └── en.ts
+│   ├── routes/
+│   │   ├── admin/      AdminPage.tsx
+│   │   ├── guest/      GuestPage.tsx, MenuPage.tsx, OrderPage.tsx
+│   │   ├── landing/    HomePage.tsx, PricingPage.tsx
+│   │   ├── panel/      PanelPage.tsx
+│   │   └── pages.test.tsx
+│   ├── styles/         tokens.css
+│   ├── test/           setup.ts
+│   ├── App.tsx
+│   ├── main.tsx
+│   └── index.css
+├── public/
+│   ├── apple-touch-icon.png
+│   ├── favicon.ico
+│   ├── favicon.svg
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── icon-maskable-512.png
+│   └── og-image.png
 └── README.md
-```
 
 <div dir="rtl">
 
@@ -74,17 +97,25 @@ web/
 
 ## ۶. اجرا و تست
 
-دستورهای واقعی را تیم در هفته‌ی ۱ (`W1-WEB-1`) اینجا و در بخش «Commands» فایل `AGENTS.md` می‌نویسد.
+تمام دستورها را از پوشه‌ی `web/` اجرا کن.
 
-| کار                                                              | دستور                    |
-| ---------------------------------------------------------------- | ------------------------ |
-| نصب وابستگی‌ها                                                   | در هفته‌ی ۱ اضافه می‌شود |
-| اجرای سرور توسعه                                                 | در هفته‌ی ۱ اضافه می‌شود |
-| ساختن کلاینت API                                                 | در هفته‌ی ۱ اضافه می‌شود |
-| lint و بررسی نوع                                                 | در هفته‌ی ۱ اضافه می‌شود |
-| تست‌ها (Vitest)                                                  | در هفته‌ی ۱ اضافه می‌شود |
-| تست سرتاسری (Playwright، در <span dir="ltr">`tests/e2e/`</span>) | در هفته‌ی ۵ اضافه می‌شود |
-| build تولید                                                      | در هفته‌ی ۱ اضافه می‌شود |
+| کار                         | دستور                  |
+| --------------------------- | ---------------------- |
+| نصب وابستگی‌ها              | `npm install`          |
+| اجرای سرور توسعه            | `npm run dev`          |
+| بررسی کد با ESLint          | `npm run lint`         |
+| بررسی قالب‌بندی فایل‌ها     | `npm run format:check` |
+| اصلاح قالب‌بندی فایل‌ها     | `npm run format`       |
+| اجرای تست‌ها                | `npm run test:run`     |
+| اجرای تست‌ها در حالت تعاملی | `npm run test`         |
+| ساخت نسخه‌ی تولید           | `npm run build`        |
+| مشاهده‌ی نسخه‌ی تولید       | `npm run preview`      |
+
+تست‌های واحد و رابط کاربری با Vitest و Testing Library اجرا می‌شوند.
+
+تست سرتاسری (Playwright، در <span dir="ltr">`tests/e2e/`</span>) در هفته‌ی پنجم اضافه می‌شود.
+
+ساخت کلاینت API نیز در `W1-WEB-5` انجام خواهد شد.
 
 ## ۷. کارهای فرانت در هر هفته
 
@@ -106,3 +137,4 @@ web/
 - [قواعد دستیارهای AI](../AGENTS.md) و [راهنمای مشارکت](../CONTRIBUTING.md).
 
 </div>
+```

@@ -1,36 +1,14 @@
-import i18n from 'i18next'
+﻿import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import fa from './fa'
+import en from './en'
 
 const resources = {
   fa: {
-    translation: {
-      welcome: 'به سرمیز خوش آمدید',
-      menu: 'منوی رستوران',
-      order: 'ثبت سفارش',
-      trackOrder: 'پیگیری سفارش',
-
-      adminTitle: 'پنل مدیریت سرمیز',
-      guestTitle: 'منوی مشتری سرمیز',
-      menuTitle: 'منوی رستوران',
-      orderTitle: 'پیگیری سفارش',
-      pricingTitle: 'قیمت‌های سرمیز',
-      panelTitle: 'پنل رستوران سرمیز',
-    },
+    translation: fa,
   },
   en: {
-    translation: {
-      welcome: 'Welcome to Sarmiz',
-      menu: 'Restaurant Menu',
-      order: 'Place Order',
-      trackOrder: 'Track Order',
-
-      adminTitle: 'Sarmiz Admin Panel',
-      guestTitle: 'Sarmiz Guest Menu',
-      menuTitle: 'Restaurant Menu',
-      orderTitle: 'Order Tracking',
-      pricingTitle: 'Sarmiz Pricing',
-      panelTitle: 'Restaurant Panel',
-    },
+    translation: en,
   },
 }
 

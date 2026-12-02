@@ -1,4 +1,5 @@
-import { lazy } from 'react'
+﻿import { lazy } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export const HomePage = lazy(() => import('../routes/landing/HomePage'))
 export const GuestPage = lazy(() => import('../routes/guest/GuestPage'))
@@ -6,7 +7,9 @@ export const PanelPage = lazy(() => import('../routes/panel/PanelPage'))
 export const AdminPage = lazy(() => import('../routes/admin/AdminPage'))
 
 export function Loading() {
-  return <p>در حال بارگذاری...</p>
+  const { t } = useTranslation()
+
+  return <p>{t('loading')}</p>
 }
 
 export const PricingPage = lazy(() => import('../routes/landing/PricingPage'))
