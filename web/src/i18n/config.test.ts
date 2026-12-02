@@ -1,8 +1,14 @@
 import { waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import i18n from './config'
+import fa from './fa.json'
+import en from './en.json'
 
 describe('i18n configuration', () => {
+  it('has matching translation keys in Persian and English', () => {
+    expect(Object.keys(fa).sort()).toEqual(Object.keys(en).sort())
+  })
+
   it('updates the document language and direction', async () => {
     await waitFor(() => {
       expect(i18n.isInitialized).toBe(true)
