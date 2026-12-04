@@ -1,4 +1,4 @@
-﻿<div dir="rtl">
+<div dir="rtl">
 
 # اپ وب (`web`)
 
@@ -21,7 +21,7 @@
 | <span dir="ltr">`/panel/*`</span>، از جمله <span dir="ltr">`/panel/kitchen`</span>                            | صاحب کسب‌وکار و آشپزخانه | ورود با کد یک‌بارمصرف                                         |
 | <span dir="ltr">`/admin/*`</span>                                                                             | ادمین Tecso              | فقط با claim به نام `adm`                                     |
 
-در وضعیت فعلی، مسیر `/panel/*` به `PanelPage` و مسیر `/admin/*` به `AdminPage` متصل است. مسیر `/panel/kitchen` در این مرحله زیرمسیری از پنل است و صفحه‌ی مستقل آشپزخانه هنوز پیاده‌سازی نشده است. تعیین و پیاده‌سازی زیرصفحه‌های مستقل پنل در تسک‌های بعدی انجام می‌شود.
+در وضعیت فعلی، مسیر <span dir="ltr">`/panel/*`</span> به `PanelPage` و مسیر <span dir="ltr">`/admin/*`</span> به `AdminPage` متصل است. مسیر <span dir="ltr">`/panel/kitchen`</span> در این مرحله زیرمسیری از پنل است و صفحه‌ی مستقل آشپزخانه هنوز پیاده‌سازی نشده است. تعیین و پیاده‌سازی زیرصفحه‌های مستقل پنل در تسک‌های بعدی انجام می‌شود.
 
 ## ۳. قاعده‌هایی که نباید بشکنند
 
@@ -84,7 +84,6 @@ web/
 │   └── og-image.png
 └── README.md
 
-<div dir="rtl">
 
 هیچ فایلی در `routes/guest` از `routes/panel` یا `routes/admin` import نمی‌کند.
 
@@ -136,5 +135,4 @@ web/
 - [فصل ۱۷: تست](../docs/guide/17-testing.md) و [پوشه‌ی طراحی](../docs/design/README.md).
 - [قواعد دستیارهای AI](../AGENTS.md) و [راهنمای مشارکت](../CONTRIBUTING.md).
 
-</div>
 ```
