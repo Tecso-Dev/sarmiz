@@ -1,4 +1,4 @@
-﻿import { lazy } from 'react'
+import { lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export const HomePage = lazy(() => import('../routes/landing/HomePage'))
