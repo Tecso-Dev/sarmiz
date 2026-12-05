@@ -1,0 +1,115 @@
+name: web
+
+# Checks the web app in web/: lint, formatting, tests, the production build and the Docker image.
+# The image job builds the image, starts it and checks what Nginx sends back.
+# Task W1-PA-5 (issue #19) adds the shared CI for all services; this workflow can move into it then.
+
+on:
+  pull_request:
+    paths:
+      - "web/**"
+      - ".github/workflows/web.yml"
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/web.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: npm ci --ignore-scripts
+      - name: Lint
+        run: npm run lint
+      - name: Formatting
+        run: npm run format:check
+      - name: Tests
+        run: npm run test:run
+      - name: Build
+        run: npm run build
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build -t sarmiz-web web
+      - name: Start the container
+        run: docker run -d --name web -p 8080:8080 sarmiz-web
+      - name: Check what Nginx sends back
+        run: |
+          set -euo pipefail
+          base=http://localhost:8080
+
+          fail() {
+            echo "FAIL: $*" >&2
+            exit 1
+          }
+
+          # Wait until Nginx answers (up to 30 seconds).
+          curl --silent --show-error --fail --output /dev/null \
+            --retry 30 --retry-delay 1 --retry-connrefused "$base/"
+
+          # The app shell is served for / and for deep links; the browser router takes over.
+          for path in / /t/abc123 /m/demo /panel/kitchen; do
+            code=$(curl --silent --output /tmp/page.html --write-out '%{http_code}' "$base$path")
+            [ "$code" = "200" ] || fail "$path returned $code, expected 200"
+            grep --quiet 'id="root"' /tmp/page.html || fail "$path did not return the app shell"
+            echo "ok: $path returns the app shell"
+          done
+
+          # index.html is never cached, also when it is served for a deep link.
+          for path in / /index.html /t/abc123; do
+            headers=$(curl --silent --dump-header - --output /dev/null "$base$path")
+            grep --ignore-case --quiet '^cache-control: no-cache' <<<"$headers" \
+              || fail "$path is missing Cache-Control: no-cache"
+            echo "ok: $path is not cached"
+          done
+
+          # Hashed files under /assets/ are cached for a year, and text files are compressed.
+          index=$(curl --silent "$base/")
+          js=$(grep --only-matching --max-count=1 '/assets/[^"]*\.js' <<<"$index")
+          css=$(grep --only-matching --max-count=1 '/assets/[^"]*\.css' <<<"$index")
+          [ -n "$js" ] && [ -n "$css" ] || fail "index.html does not list a script and a stylesheet"
+          for asset in "$js" "$css"; do
+            headers=$(curl --silent --dump-header - --output /dev/null \
+              --header 'Accept-Encoding: gzip' "$base$asset")
+            grep --ignore-case --quiet '^cache-control: .*immutable' <<<"$headers" \
+              || fail "$asset is not cached as immutable"
+            grep --ignore-case --quiet '^content-encoding: gzip' <<<"$headers" \
+              || fail "$asset is not compressed"
+            echo "ok: $asset is immutable and compressed"
+          done
+
+          # A file that does not exist under /assets/ is a 404, not the app shell.
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' "$base/assets/missing.js")
+          [ "$code" = "404" ] || fail "/assets/missing.js returned $code, expected 404"
+          echo "ok: a missing asset returns 404"
+
+          # The container must not run as root.
+          uid=$(docker exec web id -u)
+          [ "$uid" != "0" ] || fail "the container runs as root"
+          echo "ok: the container runs as user $uid"
+      - name: Container log
+        if: failure()
+        run: docker logs web

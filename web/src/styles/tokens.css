@@ -1,0 +1,16 @@
+:root {
+  /* Brand colors */
+  --color-cream: #fbf6ec;
+  --color-espresso: #2b1d14;
+  --color-saffron: #e8a013;
+
+  /* Semantic colors */
+  --color-background: var(--color-cream);
+  --color-text: var(--color-espresso);
+  --color-heading: var(--color-espresso);
+  --color-border: rgba(43, 29, 20, 0.15);
+
+  /* Typography */
+  --font-sans: 'Vazirmatn', sans-serif;
+  --font-heading: 'Vazirmatn', sans-serif;
+}

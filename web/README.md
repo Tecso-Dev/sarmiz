@@ -14,14 +14,14 @@
 
 هر گروه lazy بارگذاری می‌شود تا کد پنل و ادمین به گوشی مهمان نرسد.
 
-| مسیر | مخاطب | نکته |
-|---|---|---|
-| <span dir="ltr">`/`</span> و <span dir="ltr">`/pricing`</span> | بازدیدکننده | از پیش به HTML ساخته می‌شود (prerender) برای موتورهای جست‌وجو |
-| <span dir="ltr">`/t/:qrToken`</span>، <span dir="ltr">`/m/:slug`</span>، <span dir="ltr">`/o/:orderId`</span> | مهمان | بدون ورود؛ بودجه‌ی کارایی سخت |
-| <span dir="ltr">`/panel/*`</span>، از جمله <span dir="ltr">`/panel/kitchen`</span> | صاحب کسب‌وکار و آشپزخانه | ورود با کد یک‌بارمصرف |
-| <span dir="ltr">`/admin/*`</span> | ادمین Tecso | فقط با claim به نام `adm` |
+| مسیر                                                                                                          | مخاطب                    | نکته                                                          |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------- |
+| <span dir="ltr">`/`</span> و <span dir="ltr">`/pricing`</span>                                                | بازدیدکننده              | از پیش به HTML ساخته می‌شود (prerender) برای موتورهای جست‌وجو |
+| <span dir="ltr">`/t/:qrToken`</span>، <span dir="ltr">`/m/:slug`</span>، <span dir="ltr">`/o/:orderId`</span> | مهمان                    | بدون ورود؛ بودجه‌ی کارایی سخت                                 |
+| <span dir="ltr">`/panel/*`</span>، از جمله <span dir="ltr">`/panel/kitchen`</span>                            | صاحب کسب‌وکار و آشپزخانه | ورود با کد یک‌بارمصرف                                         |
+| <span dir="ltr">`/admin/*`</span>                                                                             | ادمین Tecso              | فقط با claim به نام `adm`                                     |
 
-مسیر زیرصفحه‌های پنل را تیم در `W1-WEB-1` تعیین می‌کند و همین‌جا اضافه می‌کند.
+در وضعیت فعلی، مسیر <span dir="ltr">`/panel/*`</span> به `PanelPage` و مسیر <span dir="ltr">`/admin/*`</span> به `AdminPage` متصل است. مسیر <span dir="ltr">`/panel/kitchen`</span> در این مرحله زیرمسیری از پنل است و صفحه‌ی مستقل آشپزخانه هنوز پیاده‌سازی نشده است. تعیین و پیاده‌سازی زیرصفحه‌های مستقل پنل در تسک‌های بعدی انجام می‌شود.
 
 ## ۳. قاعده‌هایی که نباید بشکنند
 
@@ -41,23 +41,50 @@
 
 رنگ‌ها و فونت از [راهنمای برند](../docs/brand/README.md) می‌آیند. لوگو و favicon آماده‌اند: محتوای <span dir="ltr">`docs/brand/logo/web/`</span> را در <span dir="ltr">`public/`</span> کپی کن ([راهنمای لوگو](../docs/brand/logo/README.md)).
 
-## ۴. ساختار پوشه (پیشنهاد اولیه)
+## ۴. ساختار فعلی پوشه‌ها
 
 </div>
 
 ```text
 web/
 ├── src/
-│   ├── app/            router, providers, error boundaries
-│   ├── routes/         guest/, panel/, admin/, landing/
-│   ├── features/       menu, cart, orders, kitchen, auth, venue, payment, import
-│   ├── components/ui/  Button, Input, Card, Sheet, Modal, Toast, Skeleton, EmptyState
-│   ├── api/            generated/ (do not edit), client.ts, errors.ts, queryKeys.ts
-│   ├── realtime/       WebSocket, backoff, event handling
-│   ├── i18n/           fa.json, en.json
-│   ├── lib/            money, format, storage helpers
-│   └── styles/         tokens.css
-├── public/             fonts (Vazirmatn), logo files from docs/brand/logo/web/, static files
+│   ├── app/
+│   │   ├── LanguageSwitcher.tsx
+│   │   ├── LanguageSwitcher.test.tsx
+│   │   ├── routeComponents.tsx
+│   │   ├── routeComponents.test.tsx
+│   │   └── router.tsx
+│   ├── assets/fonts/
+│   │   ├── OFL.txt
+│   │   ├── Vazirmatn-Regular.woff2
+│   │   └── Vazirmatn-Bold.woff2
+│   ├── i18n/
+│   │   ├── config.ts
+│   │   ├── config.test.ts
+│   │   ├── fa.json
+│   │   └── en.json
+│   ├── routes/
+│   │   ├── admin/      AdminPage.tsx
+│   │   ├── guest/      GuestPage.tsx, MenuPage.tsx, OrderPage.tsx
+│   │   ├── landing/    HomePage.tsx, PricingPage.tsx
+│   │   ├── panel/      PanelPage.tsx
+│   │   └── pages.test.tsx
+│   ├── styles/         tokens.css
+│   ├── test/           setup.ts
+│   ├── index.css
+│   └── main.tsx
+├── public/
+│   ├── apple-touch-icon.png
+│   ├── favicon.ico
+│   ├── favicon.svg
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── icon-maskable-512.png
+│   └── og-image.png
+├── index.html, package.json, vite.config.ts, eslint.config.js, tsconfig*.json
+├── Dockerfile
+├── nginx.conf
+├── .dockerignore
 └── README.md
 ```
 
@@ -74,28 +101,47 @@ web/
 
 ## ۶. اجرا و تست
 
-دستورهای واقعی را تیم در هفته‌ی ۱ (`W1-WEB-1`) اینجا و در بخش «Commands» فایل `AGENTS.md` می‌نویسد.
+تمام دستورها را از پوشه‌ی <span dir="ltr">`web/`</span> اجرا کن.
 
-| کار | دستور |
-|---|---|
-| نصب وابستگی‌ها | در هفته‌ی ۱ اضافه می‌شود |
-| اجرای سرور توسعه | در هفته‌ی ۱ اضافه می‌شود |
-| ساختن کلاینت API | در هفته‌ی ۱ اضافه می‌شود |
-| lint و بررسی نوع | در هفته‌ی ۱ اضافه می‌شود |
-| تست‌ها (Vitest) | در هفته‌ی ۱ اضافه می‌شود |
-| تست سرتاسری (Playwright، در <span dir="ltr">`tests/e2e/`</span>) | در هفته‌ی ۵ اضافه می‌شود |
-| build تولید | در هفته‌ی ۱ اضافه می‌شود |
+| کار                         | دستور                                                 |
+| --------------------------- | ----------------------------------------------------- |
+| نصب وابستگی‌ها              | `npm ci`                                              |
+| اجرای سرور توسعه            | `npm run dev`                                         |
+| بررسی کد با ESLint          | `npm run lint`                                        |
+| بررسی قالب‌بندی فایل‌ها     | `npm run format:check`                                |
+| اصلاح قالب‌بندی فایل‌ها     | `npm run format`                                      |
+| اجرای تست‌ها                | `npm run test:run`                                    |
+| اجرای تست‌ها در حالت تعاملی | `npm run test`                                        |
+| ساخت نسخه‌ی تولید           | `npm run build`                                       |
+| مشاهده‌ی نسخه‌ی تولید       | `npm run preview`                                     |
+| ساخت تصویر Docker           | <span dir="ltr">`docker build -t sarmiz-web .`</span> |
+| اجرای تصویر Docker          | `docker run --rm -p 8080:8080 sarmiz-web`             |
+
+تست‌های واحد و رابط کاربری با Vitest و Testing Library اجرا می‌شوند.
+
+**تصویر Docker.** `web/Dockerfile` اپ را با Node ۲۴ می‌سازد و فقط فایل‌های ثابت را در تصویر نهایی Nginx می‌گذارد. این تصویر با کاربر غیر root کار می‌کند و روی پورت ۸۰۸۰ گوش می‌دهد (نه ۸۰)؛ پس برای دیدن اپ در `http://localhost:8080` از <span dir="ltr">`-p 8080:8080`</span> استفاده کن. تنظیم Nginx در `web/nginx.conf` است:
+
+- متن‌های فشرده‌پذیر (JavaScript، CSS، JSON، SVG) با gzip فرستاده می‌شوند.
+- `index.html` کش نمی‌شود (`no-cache`) تا نسخه‌ی تازه فوراً دیده شود.
+- فایل‌های <span dir="ltr">`/assets/`</span> نام هش‌دار دارند و یک سال کش می‌شوند (`immutable`). اگر فایلی نباشد، جواب ۴۰۴ است، نه صفحه‌ی اپ.
+- هر مسیر دیگر (مثل <span dir="ltr">`/t/abc`</span>) به `index.html` برمی‌گردد تا لینک مستقیم و رفرش کار کنند.
+
+همین ساخت و اجرا در CI هم امتحان می‌شود (<span dir="ltr">`.github/workflows/web.yml`</span>).
+
+تست سرتاسری (Playwright، در <span dir="ltr">`tests/e2e/`</span>) در هفته‌ی پنجم اضافه می‌شود.
+
+ساخت کلاینت API نیز در `W1-WEB-5` انجام خواهد شد.
 
 ## ۷. کارهای فرانت در هر هفته
 
-| هفته | کارها | تحویل |
-|---|---|---|
-| ۱ | `W1-WEB-1`، `W1-WEB-2`، `W1-WEB-3`، `W1-WEB-4`، `W1-WEB-5` | [week-1/web.md](../docs/handoffs/week-1/web.md) |
-| ۲ | `W2-WEB-1`، `W2-WEB-2`، `W2-WEB-3`، `W2-WEB-4`، `W2-WEB-5` | [week-2/web.md](../docs/handoffs/week-2/web.md) |
-| ۳ | `W3-WEB-1`، `W3-WEB-2`، `W3-WEB-3`، `W3-WEB-4` | [week-3/web.md](../docs/handoffs/week-3/web.md) |
-| ۴ | `W4-WEB-1`، `W4-WEB-2`، `W4-WEB-3`، `W4-WEB-4` | [week-4/web.md](../docs/handoffs/week-4/web.md) |
-| ۵ | `W5-WEB-1`، `W5-WEB-2`، `W5-WEB-3`، `W5-WEB-4`، `W5-WEB-5` | [week-5/web.md](../docs/handoffs/week-5/web.md) |
-| ۶ | کارهای مشترک `W6-ALL-1` تا `W6-ALL-6` | [week-6/README.md](../docs/handoffs/week-6/README.md) |
+| هفته | کارها                                                      | تحویل                                                 |
+| ---- | ---------------------------------------------------------- | ----------------------------------------------------- |
+| ۱    | `W1-WEB-1`، `W1-WEB-2`، `W1-WEB-3`، `W1-WEB-4`، `W1-WEB-5` | [week-1/web.md](../docs/handoffs/week-1/web.md)       |
+| ۲    | `W2-WEB-1`، `W2-WEB-2`، `W2-WEB-3`، `W2-WEB-4`، `W2-WEB-5` | [week-2/web.md](../docs/handoffs/week-2/web.md)       |
+| ۳    | `W3-WEB-1`، `W3-WEB-2`، `W3-WEB-3`، `W3-WEB-4`             | [week-3/web.md](../docs/handoffs/week-3/web.md)       |
+| ۴    | `W4-WEB-1`، `W4-WEB-2`، `W4-WEB-3`، `W4-WEB-4`             | [week-4/web.md](../docs/handoffs/week-4/web.md)       |
+| ۵    | `W5-WEB-1`، `W5-WEB-2`، `W5-WEB-3`، `W5-WEB-4`، `W5-WEB-5` | [week-5/web.md](../docs/handoffs/week-5/web.md)       |
+| ۶    | کارهای مشترک `W6-ALL-1` تا `W6-ALL-6`                      | [week-6/README.md](../docs/handoffs/week-6/README.md) |
 
 `W1-WEB-3` بازبینی منتور می‌خواهد. `W4-WEB-3` (بخش داشبورد) و `W5-WEB-2` اختیاری‌اند.
 

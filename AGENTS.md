@@ -107,6 +107,11 @@ The team adds the real commands here in week 1, once the local environment exist
 | Run one service | to be added in week 1 |
 | Run all tests | to be added in week 1 |
 | Generate code from proto | to be added in week 1 |
+| Start web development server | `cd web && npm run dev` |
+| Run web lint | `cd web && npm run lint` |
+| Check web formatting | `cd web && npm run format:check` |
+| Run web tests | `cd web && npm run test:run` |
+| Build web app | `cd web && npm run build` |
 | Check documents | `python3 scripts/rtl.py && python3 scripts/check-markdown.py && python3 scripts/check-links.py` |
 
 ## Ending a session

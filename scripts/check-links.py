@@ -16,7 +16,10 @@ SKIP_PREFIXES = ("http://", "https://", "mailto:", "#")
 
 def main() -> int:
     broken = []
-    files = sorted(p for p in ROOT.rglob("*.md") if ".git" not in p.parts)
+    files = sorted(
+        p for p in ROOT.rglob("*.md")
+        if ".git" not in p.parts and "node_modules" not in p.parts
+    )
     for md in files:
         in_code = False
         for lineno, line in enumerate(md.read_text(encoding="utf-8").splitlines(), 1):
