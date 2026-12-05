@@ -48,11 +48,11 @@
 ```text
 web/
 ├── src/
-│   ├── api/            client.ts
 │   ├── app/
 │   │   ├── LanguageSwitcher.tsx
 │   │   ├── LanguageSwitcher.test.tsx
 │   │   ├── routeComponents.tsx
+│   │   ├── routeComponents.test.tsx
 │   │   └── router.tsx
 │   ├── assets/fonts/
 │   │   ├── OFL.txt
@@ -61,8 +61,8 @@ web/
 │   ├── i18n/
 │   │   ├── config.ts
 │   │   ├── config.test.ts
-│   │   ├── fa.ts
-│   │   └── en.ts
+│   │   ├── fa.json
+│   │   └── en.json
 │   ├── routes/
 │   │   ├── admin/      AdminPage.tsx
 │   │   ├── guest/      GuestPage.tsx, MenuPage.tsx, OrderPage.tsx
@@ -71,9 +71,8 @@ web/
 │   │   └── pages.test.tsx
 │   ├── styles/         tokens.css
 │   ├── test/           setup.ts
-│   ├── main.tsx
-│   └── index.css
-│
+│   ├── index.css
+│   └── main.tsx
 ├── public/
 │   ├── apple-touch-icon.png
 │   ├── favicon.ico
@@ -82,8 +81,14 @@ web/
 │   ├── icon-512.png
 │   ├── icon-maskable-512.png
 │   └── og-image.png
+├── index.html, package.json, vite.config.ts, eslint.config.js, tsconfig*.json
+├── Dockerfile
+├── nginx.conf
+├── .dockerignore
 └── README.md
+```
 
+<div dir="rtl">
 
 هیچ فایلی در `routes/guest` از `routes/panel` یا `routes/admin` import نمی‌کند.
 
@@ -96,21 +101,32 @@ web/
 
 ## ۶. اجرا و تست
 
-تمام دستورها را از پوشه‌ی `web/` اجرا کن.
+تمام دستورها را از پوشه‌ی <span dir="ltr">`web/`</span> اجرا کن.
 
-| کار                         | دستور                  |
-| --------------------------- | ---------------------- |
-| نصب وابستگی‌ها              | `npm ci`          |
-| اجرای سرور توسعه            | `npm run dev`          |
-| بررسی کد با ESLint          | `npm run lint`         |
-| بررسی قالب‌بندی فایل‌ها     | `npm run format:check` |
-| اصلاح قالب‌بندی فایل‌ها     | `npm run format`       |
-| اجرای تست‌ها                | `npm run test:run`     |
-| اجرای تست‌ها در حالت تعاملی | `npm run test`         |
-| ساخت نسخه‌ی تولید           | `npm run build`        |
-| مشاهده‌ی نسخه‌ی تولید       | `npm run preview`      |
+| کار                         | دستور                                                 |
+| --------------------------- | ----------------------------------------------------- |
+| نصب وابستگی‌ها              | `npm ci`                                              |
+| اجرای سرور توسعه            | `npm run dev`                                         |
+| بررسی کد با ESLint          | `npm run lint`                                        |
+| بررسی قالب‌بندی فایل‌ها     | `npm run format:check`                                |
+| اصلاح قالب‌بندی فایل‌ها     | `npm run format`                                      |
+| اجرای تست‌ها                | `npm run test:run`                                    |
+| اجرای تست‌ها در حالت تعاملی | `npm run test`                                        |
+| ساخت نسخه‌ی تولید           | `npm run build`                                       |
+| مشاهده‌ی نسخه‌ی تولید       | `npm run preview`                                     |
+| ساخت تصویر Docker           | <span dir="ltr">`docker build -t sarmiz-web .`</span> |
+| اجرای تصویر Docker          | `docker run --rm -p 8080:8080 sarmiz-web`             |
 
 تست‌های واحد و رابط کاربری با Vitest و Testing Library اجرا می‌شوند.
+
+**تصویر Docker.** `web/Dockerfile` اپ را با Node ۲۴ می‌سازد و فقط فایل‌های ثابت را در تصویر نهایی Nginx می‌گذارد. این تصویر با کاربر غیر root کار می‌کند و روی پورت ۸۰۸۰ گوش می‌دهد (نه ۸۰)؛ پس برای دیدن اپ در `http://localhost:8080` از <span dir="ltr">`-p 8080:8080`</span> استفاده کن. تنظیم Nginx در `web/nginx.conf` است:
+
+- متن‌های فشرده‌پذیر (JavaScript، CSS، JSON، SVG) با gzip فرستاده می‌شوند.
+- `index.html` کش نمی‌شود (`no-cache`) تا نسخه‌ی تازه فوراً دیده شود.
+- فایل‌های <span dir="ltr">`/assets/`</span> نام هش‌دار دارند و یک سال کش می‌شوند (`immutable`). اگر فایلی نباشد، جواب ۴۰۴ است، نه صفحه‌ی اپ.
+- هر مسیر دیگر (مثل <span dir="ltr">`/t/abc`</span>) به `index.html` برمی‌گردد تا لینک مستقیم و رفرش کار کنند.
+
+همین ساخت و اجرا در CI هم امتحان می‌شود (<span dir="ltr">`.github/workflows/web.yml`</span>).
 
 تست سرتاسری (Playwright، در <span dir="ltr">`tests/e2e/`</span>) در هفته‌ی پنجم اضافه می‌شود.
 
@@ -135,4 +151,4 @@ web/
 - [فصل ۱۷: تست](../docs/guide/17-testing.md) و [پوشه‌ی طراحی](../docs/design/README.md).
 - [قواعد دستیارهای AI](../AGENTS.md) و [راهنمای مشارکت](../CONTRIBUTING.md).
 
-```
+</div>
