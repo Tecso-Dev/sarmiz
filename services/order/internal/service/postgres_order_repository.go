@@ -27,14 +27,104 @@ func NewPostgresOrderRepository(db *sql.DB) *PostgresOrderRepository {
 	return &PostgresOrderRepository{db: db}
 }
 
+func (r *PostgresOrderRepository) FindIdempotent(
+	ctx context.Context,
+	order domain.Order,
+) (RepositoryCreateResult, bool, error) {
+	key := strings.TrimSpace(order.IdempotencyKey)
+	if key == "" {
+		return RepositoryCreateResult{}, false, nil
+	}
+
+	var existing domain.Order
+	var existingHash string
+	var createdAt time.Time
+	var expiresAt sql.NullTime
+
+	err := r.db.QueryRowContext(ctx, `
+		SELECT
+			id,
+			venue_id,
+			COALESCE(branch_id::TEXT, ''),
+			COALESCE(table_id::TEXT, ''),
+			COALESCE(table_label, ''),
+			business_date,
+			code,
+			"type",
+			status,
+			payment_method,
+			payment_status,
+			subtotal_rial,
+			total_rial,
+			COALESCE(note, ''),
+			COALESCE(locale, ''),
+			created_at,
+			updated_at,
+			expires_at,
+			COALESCE(idempotency_request_hash, '')
+		FROM orders
+		WHERE venue_id = $1
+		  AND idempotency_key = $2
+	`,
+		order.VenueID,
+		key,
+	).Scan(
+		&existing.ID,
+		&existing.VenueID,
+		&existing.BranchID,
+		&existing.TableID,
+		&existing.TableLabel,
+		&existing.BusinessDate,
+		&existing.Code,
+		&existing.Type,
+		&existing.Status,
+		&existing.PaymentMethod,
+		&existing.PaymentStatus,
+		&existing.SubtotalRial,
+		&existing.TotalRial,
+		&existing.Note,
+		&existing.Locale,
+		&createdAt,
+		&existing.UpdatedAt,
+		&expiresAt,
+		&existingHash,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return RepositoryCreateResult{}, false, nil
+	}
+	if err != nil {
+		return RepositoryCreateResult{}, false,
+			fmt.Errorf("find order by idempotency key: %w", err)
+	}
+
+	if time.Since(createdAt) >= 24*time.Hour {
+		return RepositoryCreateResult{}, false, nil
+	}
+
+	if existingHash != order.IdempotencyRequestHash {
+		return RepositoryCreateResult{}, false, ErrIdempotencyConflict
+	}
+
+	if expiresAt.Valid {
+		value := expiresAt.Time
+		existing.ExpiresAt = &value
+	}
+
+	return RepositoryCreateResult{
+		Order:   existing,
+		Created: false,
+	}, true, nil
+}
+
 func (r *PostgresOrderRepository) Create(
 	ctx context.Context,
 	order domain.Order,
 	items []domain.OrderItem,
-) (domain.Order, error) {
+) (RepositoryCreateResult, error) {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
-		return domain.Order{}, fmt.Errorf("begin order transaction: %w", err)
+		return RepositoryCreateResult{}, fmt.Errorf("begin order transaction: %w", err)
 	}
 	defer func() {
 		_ = tx.Rollback()
@@ -47,12 +137,13 @@ func (r *PostgresOrderRepository) Create(
 		if _, err := tx.ExecContext(ctx, `
         SELECT pg_advisory_xact_lock(hashtextextended($1, 0))
     `, lockKey); err != nil {
-			return domain.Order{}, fmt.Errorf("lock idempotency key: %w", err)
+			return RepositoryCreateResult{}, fmt.Errorf("lock idempotency key: %w", err)
 		}
 
 		var existing domain.Order
 		var existingHash string
 		var createdAt time.Time
+		var existingExpiresAt sql.NullTime
 
 		err := tx.QueryRowContext(ctx, `
         SELECT
@@ -73,6 +164,7 @@ func (r *PostgresOrderRepository) Create(
             COALESCE(locale, ''),
             created_at,
             updated_at,
+            expires_at,
             COALESCE(idempotency_request_hash, '')
         FROM orders
         WHERE venue_id = $1
@@ -99,19 +191,28 @@ func (r *PostgresOrderRepository) Create(
 			&existing.Locale,
 			&createdAt,
 			&existing.UpdatedAt,
+			&existingExpiresAt,
 			&existingHash,
 		)
 
 		switch {
 		case err == nil:
+			if existingExpiresAt.Valid {
+				expiresAt := existingExpiresAt.Time
+				existing.ExpiresAt = &expiresAt
+			}
+
 			if time.Since(createdAt) < 24*time.Hour {
 				if existingHash != order.IdempotencyRequestHash {
-					return domain.Order{}, ErrIdempotencyConflict
+					return RepositoryCreateResult{}, ErrIdempotencyConflict
 				}
 
 				// Return the original order without creating another one.
 				// The deferred rollback closes this read-only transaction.
-				return existing, nil
+				return RepositoryCreateResult{
+					Order:   existing,
+					Created: false,
+				}, nil
 			}
 
 			// The key has expired. Release it within this transaction.
@@ -124,14 +225,14 @@ func (r *PostgresOrderRepository) Create(
               AND id = $2
         `, order.VenueID, existing.ID)
 			if err != nil {
-				return domain.Order{}, fmt.Errorf("release expired idempotency key: %w", err)
+				return RepositoryCreateResult{}, fmt.Errorf("release expired idempotency key: %w", err)
 			}
 
 		case errors.Is(err, sql.ErrNoRows):
 			// First use of this key; continue with normal order creation.
 
 		default:
-			return domain.Order{}, fmt.Errorf("check idempotency key: %w", err)
+			return RepositoryCreateResult{}, fmt.Errorf("check idempotency key: %w", err)
 		}
 	}
 
@@ -146,7 +247,7 @@ func (r *PostgresOrderRepository) Create(
 		RETURNING last_code
 	`, order.VenueID, order.BusinessDate).Scan(&order.Code)
 	if err != nil {
-		return domain.Order{}, fmt.Errorf("allocate daily order code: %w", err)
+		return RepositoryCreateResult{}, fmt.Errorf("allocate daily order code: %w", err)
 	}
 
 	// 2. Insert the order and retrieve its database-generated fields.
@@ -167,7 +268,9 @@ func (r *PostgresOrderRepository) Create(
 			note,
 			locale,
 			idempotency_key,
-    		idempotency_request_hash
+			idempotency_request_hash,
+			order_token_hash,
+			expires_at
 		)
 		VALUES (
 			$1,
@@ -185,7 +288,9 @@ func (r *PostgresOrderRepository) Create(
 			$13,
 			$14,
 			NULLIF($15, ''),
-			NULLIF($16, '')
+			NULLIF($16, ''),
+			NULLIF($17, ''),
+			$18
 		)
 		RETURNING id, created_at, updated_at
 	`,
@@ -205,16 +310,18 @@ func (r *PostgresOrderRepository) Create(
 		order.Locale,
 		order.IdempotencyKey,
 		order.IdempotencyRequestHash,
+		order.OrderTokenHash,
+		order.ExpiresAt,
 	).Scan(&order.ID, &order.CreatedAt, &order.UpdatedAt)
 	if err != nil {
-		return domain.Order{}, fmt.Errorf("insert order: %w", err)
+		return RepositoryCreateResult{}, fmt.Errorf("insert order: %w", err)
 	}
 
 	// 3. Insert all item snapshots.
 	for _, item := range items {
 		nameSnapshot, err := json.Marshal(item.NameSnapshot)
 		if err != nil {
-			return domain.Order{}, fmt.Errorf("marshal item name snapshot: %w", err)
+			return RepositoryCreateResult{}, fmt.Errorf("marshal item name snapshot: %w", err)
 		}
 
 		optionsSnapshot := item.OptionsSnapshot
@@ -224,7 +331,7 @@ func (r *PostgresOrderRepository) Create(
 
 		optionsJSON, err := json.Marshal(optionsSnapshot)
 		if err != nil {
-			return domain.Order{}, fmt.Errorf("marshal item options snapshot: %w", err)
+			return RepositoryCreateResult{}, fmt.Errorf("marshal item options snapshot: %w", err)
 		}
 
 		_, err = tx.ExecContext(ctx, `
@@ -254,7 +361,7 @@ func (r *PostgresOrderRepository) Create(
 			item.Note,
 		)
 		if err != nil {
-			return domain.Order{}, fmt.Errorf("insert order item: %w", err)
+			return RepositoryCreateResult{}, fmt.Errorf("insert order item: %w", err)
 		}
 	}
 
@@ -280,7 +387,7 @@ func (r *PostgresOrderRepository) Create(
 
 	payloadJSON, err := json.Marshal(eventPayload)
 	if err != nil {
-		return domain.Order{}, fmt.Errorf("marshal order-created event: %w", err)
+		return RepositoryCreateResult{}, fmt.Errorf("marshal order-created event: %w", err)
 	}
 
 	_, err = tx.ExecContext(ctx, `
@@ -288,13 +395,16 @@ func (r *PostgresOrderRepository) Create(
 		VALUES ($1, $2, $3::JSONB)
 	`, order.VenueID, "order.created.v1", string(payloadJSON))
 	if err != nil {
-		return domain.Order{}, fmt.Errorf("insert outbox event: %w", err)
+		return RepositoryCreateResult{}, fmt.Errorf("insert outbox event: %w", err)
 	}
 
 	// 5. Commit only after the order, items and outbox event all succeed.
 	if err := tx.Commit(); err != nil {
-		return domain.Order{}, fmt.Errorf("commit order transaction: %w", err)
+		return RepositoryCreateResult{}, fmt.Errorf("commit order transaction: %w", err)
 	}
 
-	return order, nil
+	return RepositoryCreateResult{
+		Order:   order,
+		Created: true,
+	}, nil
 }

@@ -69,6 +69,8 @@ type Order struct {
 
 	IdempotencyKey         string
 	IdempotencyRequestHash string
+	OrderTokenHash         string
+	ExpiresAt              *time.Time
 }
 type OrderItem struct {
 	ID      string

@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -47,12 +49,26 @@ type Catalog interface {
 	) (map[string]CatalogItem, error)
 }
 
+type CreateOrderResult struct {
+	Order      domain.Order
+	OrderToken string
+}
+
+type RepositoryCreateResult struct {
+	Order   domain.Order
+	Created bool
+}
+
 type OrderRepository interface {
+	FindIdempotent(
+		ctx context.Context,
+		order domain.Order,
+	) (RepositoryCreateResult, bool, error)
 	Create(
 		ctx context.Context,
 		order domain.Order,
 		items []domain.OrderItem,
-	) (domain.Order, error)
+	) (RepositoryCreateResult, error)
 }
 
 type CreateOrderService struct {
@@ -123,24 +139,24 @@ func hashCreateOrderRequest(input CreateOrderInput) (string, error) {
 func (s *CreateOrderService) Create(
 	ctx context.Context,
 	input CreateOrderInput,
-) (domain.Order, error) {
+) (CreateOrderResult, error) {
 	if input.VenueID == "" {
-		return domain.Order{}, fmt.Errorf("venue ID is required")
+		return CreateOrderResult{}, fmt.Errorf("venue ID is required")
 	}
 
 	if len(input.Items) == 0 {
-		return domain.Order{}, fmt.Errorf("order must contain at least one item")
+		return CreateOrderResult{}, fmt.Errorf("order must contain at least one item")
 	}
 
 	if input.Type != domain.OrderTypeDineIn &&
 		input.Type != domain.OrderTypePickup &&
 		input.Type != domain.OrderTypeDelivery {
-		return domain.Order{}, fmt.Errorf("invalid order type")
+		return CreateOrderResult{}, fmt.Errorf("invalid order type")
 	}
 
 	if input.PaymentMethod != domain.PaymentMethodOnline &&
 		input.PaymentMethod != domain.PaymentMethodCounter {
-		return domain.Order{}, fmt.Errorf("invalid payment method")
+		return CreateOrderResult{}, fmt.Errorf("invalid payment method")
 	}
 
 	itemIDs := make([]string, 0, len(input.Items))
@@ -148,13 +164,13 @@ func (s *CreateOrderService) Create(
 
 	for _, item := range input.Items {
 		if item.ItemID == "" {
-			return domain.Order{}, fmt.Errorf("item ID is required")
+			return CreateOrderResult{}, fmt.Errorf("item ID is required")
 		}
 		if item.Quantity <= 0 {
-			return domain.Order{}, fmt.Errorf("quantity must be greater than zero")
+			return CreateOrderResult{}, fmt.Errorf("quantity must be greater than zero")
 		}
 		if seen[item.ItemID] {
-			return domain.Order{}, fmt.Errorf("duplicate item ID: %s", item.ItemID)
+			return CreateOrderResult{}, fmt.Errorf("duplicate item ID: %s", item.ItemID)
 		}
 
 		seen[item.ItemID] = true
@@ -164,7 +180,7 @@ func (s *CreateOrderService) Create(
 
 	tehran, err := time.LoadLocation("Asia/Tehran")
 	if err != nil {
-		return domain.Order{}, fmt.Errorf("load Tehran timezone: %w", err)
+		return CreateOrderResult{}, fmt.Errorf("load Tehran timezone: %w", err)
 	}
 
 	businessDate := now.In(tehran)
@@ -195,11 +211,19 @@ func (s *CreateOrderService) Create(
 	if idempotencyKey != "" {
 		requestHash, err := hashCreateOrderRequest(input)
 		if err != nil {
-			return domain.Order{}, err
+			return CreateOrderResult{}, fmt.Errorf("hash create order request: %w", err)
 		}
 
 		order.IdempotencyKey = idempotencyKey
 		order.IdempotencyRequestHash = requestHash
+
+		existing, found, err := s.repo.FindIdempotent(ctx, order)
+		if err != nil {
+			return CreateOrderResult{}, fmt.Errorf("find idempotent order: %w", err)
+		}
+		if found {
+			return CreateOrderResult{Order: existing.Order}, nil
+		}
 	}
 
 	catalogCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
@@ -207,11 +231,13 @@ func (s *CreateOrderService) Create(
 	cancel()
 
 	if err != nil {
-		return domain.Order{}, fmt.Errorf("get catalog items: %w", err)
+		return CreateOrderResult{}, fmt.Errorf("get catalog items: %w", err)
 	}
 
 	if input.PaymentMethod == domain.PaymentMethodOnline {
 		order.Status = domain.OrderStatusAwaitingPayment
+		expiresAt := now.Add(15 * time.Minute)
+		order.ExpiresAt = &expiresAt
 	}
 
 	items := make([]domain.OrderItem, 0, len(input.Items))
@@ -219,18 +245,18 @@ func (s *CreateOrderService) Create(
 	for _, requestedItem := range input.Items {
 		catalogItem, exists := catalogItems[requestedItem.ItemID]
 		if !exists {
-			return domain.Order{}, fmt.Errorf(
+			return CreateOrderResult{}, fmt.Errorf(
 				"catalog item not found: %s",
 				requestedItem.ItemID,
 			)
 		}
 
 		if catalogItem.UnitPriceRial < 0 {
-			return domain.Order{}, fmt.Errorf("catalog returned a negative price")
+			return CreateOrderResult{}, fmt.Errorf("catalog returned a negative price")
 		}
 
 		if catalogItem.NameSnapshot["fa"] == "" {
-			return domain.Order{}, fmt.Errorf(
+			return CreateOrderResult{}, fmt.Errorf(
 				"catalog item %s has no Persian name",
 				requestedItem.ItemID,
 			)
@@ -239,7 +265,7 @@ func (s *CreateOrderService) Create(
 		quantity := int64(requestedItem.Quantity)
 		if catalogItem.UnitPriceRial > 0 &&
 			quantity > int64(^uint64(0)>>1)/catalogItem.UnitPriceRial {
-			return domain.Order{}, fmt.Errorf("item total overflows int64")
+			return CreateOrderResult{}, fmt.Errorf("item total overflows int64")
 		}
 
 		lineTotal := catalogItem.UnitPriceRial * quantity
@@ -255,11 +281,11 @@ func (s *CreateOrderService) Create(
 		}
 
 		if err := item.Validate(); err != nil {
-			return domain.Order{}, fmt.Errorf("validate item %s: %w", item.ItemID, err)
+			return CreateOrderResult{}, fmt.Errorf("validate item %s: %w", item.ItemID, err)
 		}
 
 		if order.SubtotalRial > int64(^uint64(0)>>1)-lineTotal {
-			return domain.Order{}, fmt.Errorf("order total overflows int64")
+			return CreateOrderResult{}, fmt.Errorf("order total overflows int64")
 		}
 
 		order.SubtotalRial += lineTotal
@@ -268,10 +294,23 @@ func (s *CreateOrderService) Create(
 
 	order.TotalRial = order.SubtotalRial
 
+	// Generate a 128-bit token. Only its SHA-256 hash is persisted.
+	tokenBytes := make([]byte, 16)
+	if _, err := rand.Read(tokenBytes); err != nil {
+		return CreateOrderResult{}, fmt.Errorf("generate order token: %w", err)
+	}
+	orderToken := base64.RawURLEncoding.EncodeToString(tokenBytes)
+	tokenHash := sha256.Sum256([]byte(orderToken))
+	order.OrderTokenHash = hex.EncodeToString(tokenHash[:])
+
 	created, err := s.repo.Create(ctx, order, items)
 	if err != nil {
-		return domain.Order{}, fmt.Errorf("create order: %w", err)
+		return CreateOrderResult{}, fmt.Errorf("create order: %w", err)
 	}
 
-	return created, nil
+	result := CreateOrderResult{Order: created.Order}
+	if created.Created {
+		result.OrderToken = orderToken
+	}
+	return result, nil
 }
