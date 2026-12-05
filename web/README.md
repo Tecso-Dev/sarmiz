@@ -47,8 +47,18 @@
 
 ```text
 web/
+├── .dockerignore
+├── Dockerfile
+├── nginx.conf
+├── public/
+│   ├── apple-touch-icon.png
+│   ├── favicon.ico
+│   ├── favicon.svg
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── icon-maskable-512.png
+│   └── og-image.png
 ├── src/
-│   ├── api/            client.ts
 │   ├── app/
 │   │   ├── LanguageSwitcher.tsx
 │   │   ├── LanguageSwitcher.test.tsx
@@ -61,29 +71,31 @@ web/
 │   ├── i18n/
 │   │   ├── config.ts
 │   │   ├── config.test.ts
-│   │   ├── fa.ts
-│   │   └── en.ts
+│   │   ├── fa.json
+│   │   └── en.json
 │   ├── routes/
-│   │   ├── admin/      AdminPage.tsx
-│   │   ├── guest/      GuestPage.tsx, MenuPage.tsx, OrderPage.tsx
-│   │   ├── landing/    HomePage.tsx, PricingPage.tsx
-│   │   ├── panel/      PanelPage.tsx
+│   │   ├── admin/
+│   │   │   └── AdminPage.tsx
+│   │   ├── guest/
+│   │   │   ├── GuestPage.tsx
+│   │   │   ├── MenuPage.tsx
+│   │   │   └── OrderPage.tsx
+│   │   ├── landing/
+│   │   │   ├── HomePage.tsx
+│   │   │   └── PricingPage.tsx
+│   │   ├── panel/
+│   │   │   └── PanelPage.tsx
 │   │   └── pages.test.tsx
-│   ├── styles/         tokens.css
-│   ├── test/           setup.ts
+│   ├── styles/
+│   │   └── tokens.css
+│   ├── test/
+│   │   └── setup.ts
 │   ├── main.tsx
 │   └── index.css
-│
-├── public/
-│   ├── apple-touch-icon.png
-│   ├── favicon.ico
-│   ├── favicon.svg
-│   ├── icon-192.png
-│   ├── icon-512.png
-│   ├── icon-maskable-512.png
-│   └── og-image.png
 └── README.md
+```
 
+<div dir="rtl">
 
 هیچ فایلی در `routes/guest` از `routes/panel` یا `routes/admin` import نمی‌کند.
 
@@ -96,11 +108,11 @@ web/
 
 ## ۶. اجرا و تست
 
-تمام دستورها را از پوشه‌ی `web/` اجرا کن.
+تمام دستورها را از پوشه‌ی <span dir="ltr">`web/`</span> اجرا کن.
 
 | کار                         | دستور                  |
 | --------------------------- | ---------------------- |
-| نصب وابستگی‌ها              | `npm ci`          |
+| نصب وابستگی‌ها              | `npm ci`               |
 | اجرای سرور توسعه            | `npm run dev`          |
 | بررسی کد با ESLint          | `npm run lint`         |
 | بررسی قالب‌بندی فایل‌ها     | `npm run format:check` |
@@ -116,7 +128,43 @@ web/
 
 ساخت کلاینت API نیز در `W1-WEB-5` انجام خواهد شد.
 
-## ۷. کارهای فرانت در هر هفته
+## ۷. ساخت و اجرای Docker
+
+تمام دستورهای زیر را از پوشه‌ی <span dir="ltr">`web/`</span> اجرا کن.
+
+ساخت image:
+
+</div>
+
+```powershell
+docker build -t sarmiz-web .
+```
+
+<div dir="rtl">
+
+اجرای کانتینر:
+
+</div>
+
+```powershell
+docker run --rm -d --name sarmiz-web-test -p 8080:8080 sarmiz-web
+```
+
+<div dir="rtl">
+
+پس از اجرای موفق کانتینر، اپ را در نشانی `http://localhost:8080` باز کن.
+
+برای توقف کانتینر:
+
+</div>
+
+```powershell
+docker stop sarmiz-web-test
+```
+
+<div dir="rtl">
+
+## ۸. کارهای فرانت در هر هفته
 
 | هفته | کارها                                                      | تحویل                                                 |
 | ---- | ---------------------------------------------------------- | ----------------------------------------------------- |
@@ -129,10 +177,10 @@ web/
 
 `W1-WEB-3` بازبینی منتور می‌خواهد. `W4-WEB-3` (بخش داشبورد) و `W5-WEB-2` اختیاری‌اند.
 
-## ۸. بیشتر بخوان
+## ۹. بیشتر بخوان
 
 - [فصل ۵: فرانت‌اند](../docs/guide/05-frontend.md) و [فصل ۲۲: چندزبانگی، راست‌به‌چپ و دسترس‌پذیری](../docs/guide/22-i18n-rtl-accessibility.md).
 - [فصل ۱۷: تست](../docs/guide/17-testing.md) و [پوشه‌ی طراحی](../docs/design/README.md).
 - [قواعد دستیارهای AI](../AGENTS.md) و [راهنمای مشارکت](../CONTRIBUTING.md).
 
-```
+</div>
