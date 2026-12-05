@@ -113,6 +113,7 @@ The team adds the real commands here in week 1, once the local environment exist
 | Run web tests | `cd web && npm run test:run` |
 | Build web app | `cd web && npm run build` |
 | Check documents | `python3 scripts/rtl.py && python3 scripts/check-markdown.py && python3 scripts/check-links.py` |
+
 ## Ending a session
 
 When the developer says the session is over, write a short handoff note they can paste into `docs/handoffs/week-N/notes/`: what was done, what is not done, decisions made, open questions, and the exact next step. The next session, with you or another assistant, starts from that note.
