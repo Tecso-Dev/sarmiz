@@ -1,3 +1,4 @@
+
 {
   "welcome": "به سرمیز خوش آمدید",
   "menu": "منوی رستوران",
@@ -9,5 +10,27 @@
   "orderTitle": "پیگیری سفارش",
   "pricingTitle": "قیمت‌های سرمیز",
   "panelTitle": "پنل رستوران سرمیز",
-  "loading": "در حال بارگذاری..."
+  "loading": "در حال بارگذاری...",
+  "menuEditorTitle": "مدیریت منو",
+  "menuEditorDescription": "دسته‌بندی‌ها و محصولات رستوران خود را مدیریت کنید",
+  "categories": "دسته‌بندی‌ها",
+  "allCategories": "همه",
+  "products": "محصولات",
+  "addProduct": "افزودن محصول",
+  "productName": "نام محصول",
+  "productNamePlaceholder": "مثلاً قهوه آمریکانو",
+  "productPrice": "قیمت (تومان)",
+  "productPricePlaceholder": "مثلاً ۱۲۰۰۰۰",
+  "add": "افزودن",
+  "available": "موجود",
+  "unavailable": "ناموجود",
+  "drinks": "نوشیدنی",
+  "mainCourses": "غذای اصلی",
+  "desserts": "دسر",
+  "priceUnit": "تومان",
+  "emptyProducts": "محصولی در این دسته‌بندی وجود ندارد",
+  "requiredFields": "نام و قیمت محصول را وارد کنید",
+  "sampleAmericano": "قهوه آمریکانو",
+  "sampleSaffronTea": "چای زعفرانی",
+  "sampleChocolateCake": "کیک شکلاتی"
 }

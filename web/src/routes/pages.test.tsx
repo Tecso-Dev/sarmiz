@@ -20,7 +20,7 @@ const pages = [
     expected: ['Welcome to Sarmiz', 'Restaurant Menu'],
   },
   { name: 'PricingPage', Page: PricingPage, expected: ['Sarmiz Pricing'] },
-  { name: 'PanelPage', Page: PanelPage, expected: ['Restaurant Panel'] },
+  { name: 'PanelPage', Page: PanelPage, expected: ['Menu Management'] },
 ]
 
 describe('Pages in English', () => {

@@ -1,3 +1,4 @@
+
 {
   "welcome": "Welcome to Sarmiz",
   "menu": "Restaurant Menu",
@@ -9,5 +10,27 @@
   "orderTitle": "Order Tracking",
   "pricingTitle": "Sarmiz Pricing",
   "panelTitle": "Restaurant Panel",
-  "loading": "Loading..."
+  "loading": "Loading...",
+  "menuEditorTitle": "Menu Management",
+  "menuEditorDescription": "Manage your restaurant categories and products",
+  "categories": "Categories",
+  "allCategories": "All",
+  "products": "Products",
+  "addProduct": "Add Product",
+  "productName": "Product Name",
+  "productNamePlaceholder": "e.g. Americano",
+  "productPrice": "Price (Toman)",
+  "productPricePlaceholder": "e.g. 120000",
+  "add": "Add",
+  "available": "Available",
+  "unavailable": "Unavailable",
+  "drinks": "Drinks",
+  "mainCourses": "Main Courses",
+  "desserts": "Desserts",
+  "priceUnit": "Toman",
+  "emptyProducts": "There are no products in this category",
+  "requiredFields": "Please enter the product name and price",
+  "sampleAmericano": "Americano",
+  "sampleSaffronTea": "Saffron Tea",
+  "sampleChocolateCake": "Chocolate Cake"
 }
