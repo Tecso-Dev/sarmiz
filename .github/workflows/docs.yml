@@ -32,3 +32,5 @@ jobs:
         run: python3 scripts/check-markdown.py
       - name: Internal links
         run: python3 scripts/check-links.py
+      - name: Status page dates match the schedule
+        run: python3 scripts/status/check_baseline.py
