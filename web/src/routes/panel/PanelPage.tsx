@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -41,9 +40,7 @@ function PanelPage() {
     },
   ])
 
-  const [selectedCategory, setSelectedCategory] = useState<
-    Category | 'all'
-  >('all')
+  const [selectedCategory, setSelectedCategory] = useState<Category | 'all'>('all')
 
   const [name, setName] = useState('')
   const [price, setPrice] = useState('')
@@ -51,19 +48,13 @@ function PanelPage() {
   const visibleProducts =
     selectedCategory === 'all'
       ? products
-      : products.filter(
-          (product) => product.category === selectedCategory,
-        )
+      : products.filter((product) => product.category === selectedCategory)
 
   function handleAddProduct() {
     const trimmedName = name.trim()
     const numericPrice = Number(price)
 
-    if (
-      !trimmedName ||
-      !Number.isSafeInteger(numericPrice) ||
-      numericPrice <= 0
-    ) {
+    if (!trimmedName || !Number.isSafeInteger(numericPrice) || numericPrice <= 0) {
       return
     }
 
@@ -71,15 +62,11 @@ function PanelPage() {
       id: Date.now(),
       name: trimmedName,
       price: numericPrice,
-      category:
-        selectedCategory === 'all' ? 'drinks' : selectedCategory,
+      category: selectedCategory === 'all' ? 'drinks' : selectedCategory,
       available: true,
     }
 
-    setProducts((currentProducts) => [
-      ...currentProducts,
-      newProduct,
-    ])
+    setProducts((currentProducts) => [...currentProducts, newProduct])
 
     setName('')
     setPrice('')
@@ -89,12 +76,8 @@ function PanelPage() {
     <main className="min-h-screen bg-[var(--color-background)] p-6 text-[var(--color-text)]">
       <div className="mx-auto max-w-5xl space-y-8">
         <header className="space-y-2">
-          <h1 className="text-3xl font-bold">
-            {t('menuEditorTitle')}
-          </h1>
-          <p className="text-sm opacity-70">
-            {t('menuEditorDescription')}
-          </p>
+          <h1 className="text-3xl font-bold">{t('menuEditorTitle')}</h1>
+          <p className="text-sm opacity-70">{t('menuEditorDescription')}</p>
         </header>
 
         <section className="space-y-3">
@@ -153,18 +136,14 @@ function PanelPage() {
                       : 'bg-orange-100 text-orange-800'
                   }`}
                 >
-                  {product.available
-                    ? t('available')
-                    : t('unavailable')}
+                  {product.available ? t('available') : t('unavailable')}
                 </span>
               </article>
             ))}
           </div>
 
           {visibleProducts.length === 0 && (
-            <p className="text-sm opacity-70">
-              {t('emptyProducts')}
-            </p>
+            <p className="text-sm opacity-70">{t('emptyProducts')}</p>
           )}
         </section>
 
@@ -173,9 +152,7 @@ function PanelPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-2">
-              <span className="block text-sm font-medium">
-                {t('productName')}
-              </span>
+              <span className="block text-sm font-medium">{t('productName')}</span>
               <input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
@@ -185,9 +162,7 @@ function PanelPage() {
             </label>
 
             <label className="space-y-2">
-              <span className="block text-sm font-medium">
-                {t('productPrice')}
-              </span>
+              <span className="block text-sm font-medium">{t('productPrice')}</span>
               <input
                 type="number"
                 min="1"
