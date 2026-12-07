@@ -115,8 +115,9 @@ def clock(iso_utc: str, tz: str) -> str:
     return b(f"{date_fa(t.date())}، ساعت {fa_digits(hhmm)}", f"{date_en(t.date())}, {hhmm} Tehran time")
 
 
-def wk(n) -> str:
-    return b(f"هفته {fa_digits(n)}", f"Week {n}")
+def stage_tag(n) -> str:
+    """The stage code, M0 to M6: the same in both languages and always left to right."""
+    return f'<span class="ltr">M{int(n)}</span>'
 
 
 def chip(kind: str, fa: str, en: str) -> str:
@@ -128,7 +129,7 @@ PR_CHIP = {"mentor_own": ("muted", "PR خودِ منتور", "Mentor’s own PR"
            "merged": ("ok", "merge شد", "Merged"), "closed": ("bad", "بسته شد", "Closed")}
 TASK_CHIP = {"done": ("ok", "انجام شد", "Done"), "review": ("info", "در بازبینی", "In review"),
              "started": ("warn", "در دست انجام", "In progress"), "open": ("muted", "باز", "Open")}
-MILESTONE_CHIP = {"done": ("ok", "تمام", "Done"), "current": ("accent", "هفته‌ی جاری", "Current week"),
+MILESTONE_CHIP = {"done": ("ok", "تمام", "Done"), "current": ("accent", "مرحله‌ی جاری", "Current stage"),
                   "overdue": ("bad", "از موعد گذشته", "Past due"), "upcoming": ("muted", "در راه", "Upcoming")}
 DECISION_CHIP = {"pending": ("muted", "هنوز بازبینی نشده", "Not reviewed yet"), "passed": ("ok", "برقرار", "Passed"),
                  "partly": ("warn", "نیمه‌برقرار", "Partly met"), "failed": ("bad", "برقرار نیست", "Not met")}
@@ -150,24 +151,27 @@ def meter(done, total, label_fa, label_en):
 
 def sec_hero(s, cfg):
     lv = s["level"]
+    bl = s["baseline"]
     if lv["phase"] == "before":
-        position = b("پروژه هنوز شروع نشده است.", "The project has not started yet.")
+        position = b("برنامه هنوز شروع نشده است.", "The plan has not started yet.")
     elif lv["phase"] == "after":
-        position = b("برنامه‌ی ۶ هفته تمام شده است.", "The six-week plan is over.")
+        position = b("زمان برنامه‌ی MVP (تا M6) تمام شده است.", "The planned time for the MVP (up to M6) is over.")
     else:
-        d = (b(f"روز {num(lv['day'])} از {num(lv['working_days'])}", f"day {num(lv['day'])} of {num(lv['working_days'])}")
+        d = (b(f"روز کاری {num(lv['day'])} از {num(lv['days'])}", f"working day {num(lv['day'])} of {num(lv['days'])}")
              if not lv["weekend"] else b("پایان هفته", "weekend"))
-        position = b(f"هفته {num(lv['week'])} از {num(lv['weeks'])}، {d}.", f"Week {num(lv['week'])} of {num(lv['weeks'])}, {d}.")
+        position = b(f"مرحله‌ی {num(lv['stage'])} از {num(lv['stages'])}، {d}.", f"Stage {num(lv['stage'])} of {num(lv['stages'])}, {d}.")
     lede = (f'<p class="lede">{position} '
             f'{b(f"{num(lv['done'])} از {num(lv['planned'])} کار انجام شده است ({num(lv['percent'])}٪).", f"{num(lv['done'])} of {num(lv['planned'])} planned tasks are done ({num(lv['percent'])}%).")}'
             f'</p>')
+    dates = (f'<p class="note">{b("خط مبنای", "Baseline")} {num(bl["version"])} · {b("پایان این مرحله", "This stage ends")}: {day(lv["due"])} · '
+             f'{b("MVP آماده", "MVP ready")}: {day(bl["mvp_ready"])} · {b("تعهد", "Commitment")}: {day(bl["commitment"])}</p>')
     segs = []
     for m in s["milestones"]:
         if m["n"] < 1:
             continue
         done_pct = int(m["done"] * 100 / m["planned"]) if m["planned"] else 0
         segs.append(
-            f'<li class="seg" data-state="{E(m["state"])}"><div class="t"><b>{wk(m["n"])}</b>'
+            f'<li class="seg" data-state="{E(m["state"])}"><div class="t"><b>{stage_tag(m["n"])}</b>'
             f'<span class="muted">{b(E(m["fa"]), E(m["en"]))}</span></div>'
             f'<div class="meter" aria-hidden="true"><i style="width:{done_pct}%"></i></div>'
             f'<div class="c">{num(m["done"])} / {num(m["planned"])}</div></li>')
@@ -179,9 +183,9 @@ def sec_hero(s, cfg):
         kind, fa, en = ("info", "در حال اجرا", "running") if running else (("ok", "سبز", "passing") if ok else ("bad", "قرمز", "failing"))
         health = f' · <a href="{E(h.get("url", "#"))}">{b("بررسی مستندات روی main", "docs check on main")}</a> {chip(kind, fa, en)}'
     return (f'<section class="hero" id="level" aria-labelledby="h-level"><h1 id="h-level">{b("وضعیت پروژه", "Project status")}</h1>{lede}'
-            f'<p class="note">{b(E(lv["goal_fa"]), E(lv["goal_en"]))}</p>'
+            f'<p class="note">{b(E(lv["goal_fa"]), E(lv["goal_en"]))}</p>{dates}'
             f'{meter(lv["done"], lv["planned"], "پیشرفت کل", "Overall progress")}'
-            f'<ol class="track" aria-label="{E("مراحل · weeks")}">{"".join(segs)}</ol>'
+            f'<ol class="track" aria-label="{E("مراحل · stages")}">{"".join(segs)}</ol>'
             f'<p class="updated">{b("آخرین به‌روزرسانی", "Last updated")}: {clock(s["generated_at"], cfg["timezone"])} '
             f'(<time data-ts="{E(s["generated_at"])}">{b("", "")}</time>) '
             f'<span id="stale" hidden>{chip("bad", "این صفحه چند ساعت است به‌روز نشده.", "This page has not updated for a few hours.")}</span>{health}</p>'
@@ -199,13 +203,13 @@ def sec_milestones(s):
         crit = (b(f" · {num(r['met'])} از {num(r['total'])} معیار", f" · {num(r['met'])} of {num(r['total'])} criteria") if r["total"] else "")
         link = f'<a href="{E(m["url"])}">{b("milestone در GitHub", "GitHub milestone")}</a>' if m["url"] else ""
         cards.append(
-            f'<article class="card"><header><h3>{wk(m["n"])} · {b(E(m["fa"]), E(m["en"]))}</h3>{chip(kind, fa, en)}</header>'
+            f'<article class="card"><header><h3>{stage_tag(m["n"])} · {b(E(m["fa"]), E(m["en"]))}</h3>{chip(kind, fa, en)}</header>'
             f'<p class="dates">{dates}</p><p class="goal">{b(E(m["goal_fa"]), E(m["goal_en"]))}</p>'
             f'{meter(m["done"], m["planned"], "کارهای این مرحله", "Tasks in this stage")}'
             f'<p class="nums">{b(f"{num(m['done'])} از {num(m['planned'])} کار انجام شده", f"{num(m['done'])} of {num(m['planned'])} planned tasks done")}{extra}</p>'
-            f'<p class="rev">{b("بازبینی هفتگی", "Weekly review")}: {chip(rk, rfa, ren)}{crit}</p>{link}</article>')
-    return (f'<section class="sec" id="milestones" aria-labelledby="h-ms"><h2 id="h-ms">{b("همه‌ی مرحله‌ها (milestoneها)", "All milestones")}</h2>'
-            f'<p class="note">{b("پیشرفت فقط از کارهای برنامه‌ریزی‌شده حساب می‌شود؛ کارهای حذف‌شده و کارهای انتشار ۲ شمرده نمی‌شوند.", "Progress counts planned tasks only; cut tasks and Release 2 tasks are not counted.")}</p>'
+            f'<p class="rev">{b("بازبینی مرحله", "Stage review")}: {chip(rk, rfa, ren)}{crit}</p>{link}</article>')
+    return (f'<section class="sec" id="milestones" aria-labelledby="h-ms"><h2 id="h-ms">{b("همه‌ی مرحله‌ها (milestoneها)", "All stages (milestones)")}</h2>'
+            f'<p class="note">{b("پیشرفت فقط از کارهای برنامه‌ریزی‌شده‌ی MVP حساب می‌شود؛ کارهای حذف‌شده، کارهای فاز ۲ و کارهای انتشار ۲ شمرده نمی‌شوند.", "Progress counts planned MVP tasks only; cut tasks, phase 2 tasks and Release 2 tasks are not counted.")}</p>'
             f'<div class="grid">{"".join(cards)}</div></section>')
 
 
@@ -227,8 +231,8 @@ def table(headers, rows):
     return f'<div class="scroll"><table class="stack"><thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
 
 
-def sec_week(s, cfg):
-    tw = s["this_week"]
+def sec_stage(s, cfg):
+    tw = s["this_stage"]
     parts = []
     headers = [("کار", "Task"), ("عنوان", "Title"), ("صاحب", "Owner"), ("وضعیت", "Status")]
     for g in tw["groups"]:
@@ -240,12 +244,12 @@ def sec_week(s, cfg):
             rows.append([(f'<a class="ltr" href="{E(t["url"])}">{ident}</a>', "num"), (f'<bdi>{E(t["title"])}</bdi>', ""),
                          (owners_html(t["owners"]), ""), (chip(kind, fa, en) + mentor, "")])
         parts.append(f'<p class="role">{role_name(cfg, g["role"])}</p>{table(headers, rows)}')
-    body = "".join(parts) or f'<p class="muted">{b("هنوز کاری برای این هفته ثبت نشده.", "No tasks for this week yet.")}</p>'
-    week1_note = (f'<p class="note">{b("همه‌ی تیم این هفته منتظر محیط محلی، شاسی مشترک و CI هستند؛ اگر چیزی عقب است همان روز در گروه بگو.", "In week 1 everyone waits for the local environment, the shared kit and CI; if something slips, say so in the group the same day.")}</p>'
-                  if tw["week"] == 1 else "")
-    return (f'<section class="sec" id="week" aria-labelledby="h-week"><h2 id="h-week">{b("کارهای این هفته", "This week’s tasks")} '
+    body = "".join(parts) or f'<p class="muted">{b("هنوز کاری برای این مرحله ثبت نشده.", "No tasks for this stage yet.")}</p>'
+    stage1_note = (f'<p class="note">{b("در این مرحله همه‌ی تیم منتظر محیط محلی، شاسی مشترک و CI هستند؛ اگر چیزی عقب است همان روز در گروه بگو.", "In this stage everyone waits for the local environment, the shared kit and CI; if something slips, say so in the group the same day.")}</p>'
+                   if tw["stage"] == 1 else "")
+    return (f'<section class="sec" id="stage" aria-labelledby="h-stage"><h2 id="h-stage">{b("کارهای این مرحله", "Tasks of this stage")} '
             f'<span class="chip">{num(tw["done"])} / {num(tw["total"])}</span></h2>'
-            f'{week1_note}{body}</section>')
+            f'{stage1_note}{body}</section>')
 
 
 def sec_prs(s):
@@ -284,7 +288,7 @@ def sec_reviews(s, cfg):
     return f'<section class="sec" id="reviews" aria-labelledby="h-rev"><h2 id="h-rev">{b("گزارش بازبینی‌ها", "Review log")}</h2>{body}</section>'
 
 
-def sec_weekly(s):
+def sec_stage_reviews(s):
     items = []
     for m in s["milestones"]:
         r = m["review"]
@@ -296,11 +300,11 @@ def sec_weekly(s):
         note = f'<p class="note">{b(E(r["note_fa"]), E(r["note_en"] or r["note_fa"]))}</p>' if (r["note_fa"] or r["note_en"]) else ""
         when = f' · {day(r["date"])}' if r["date"] else ""
         counts = b(f"{num(r['met'])} از {num(r['total'])}", f"{num(r['met'])} of {num(r['total'])}") if r["total"] else ""
-        items.append(f'<details class="wk"{" open" if m["state"] == "current" else ""}><summary><b>{wk(m["n"])} · {b(E(m["fa"]), E(m["en"]))}</b>'
+        items.append(f'<details class="wk"{" open" if m["state"] == "current" else ""}><summary><b>{stage_tag(m["n"])} · {b(E(m["fa"]), E(m["en"]))}</b>'
                      f'{chip(rk, rfa, ren)}<span class="muted">{counts}{when}</span></summary>'
                      f'<p class="note">{b(E(m["goal_fa"]), E(m["goal_en"]))}</p><ul class="crit">{crit}</ul>{note}</details>')
-    return (f'<section class="sec" id="weekly" aria-labelledby="h-wk"><h2 id="h-wk">{b("بازبینی هفتگی (معیارهای پایان هفته)", "Weekly review (finish criteria)")}</h2>'
-            f'<p class="note">{b("منتور بعد از هر بازبینی یا دمو نتیجه را ثبت می‌کند.", "The mentor records the result after each review or demo.")}</p>{"".join(items)}</section>')
+    return (f'<section class="sec" id="stage-reviews" aria-labelledby="h-sr"><h2 id="h-sr">{b("بازبینی مرحله‌ها (معیارهای عبور از هر دروازه)", "Stage reviews (criteria to pass each gate)")}</h2>'
+            f'<p class="note">{b("منتور معیارها را بعد از دموی هر چهارشنبه به‌روز می‌کند و نتیجه‌ی مرحله را در پایان آن ثبت می‌کند.", "The mentor updates the criteria after each Wednesday demo and records the result of the stage at its end.")}</p>{"".join(items)}</section>')
 
 
 def sec_people(s, cfg):
@@ -334,8 +338,8 @@ def sec_footer(s, cfg):
 
 
 def render_page(status: dict, cfg: dict) -> str:
-    body = "".join([sec_hero(status, cfg), sec_milestones(status), sec_week(status, cfg), sec_prs(status),
-                    sec_reviews(status, cfg), sec_weekly(status), sec_people(status, cfg), sec_footer(status, cfg)])
+    body = "".join([sec_hero(status, cfg), sec_milestones(status), sec_stage(status, cfg), sec_prs(status),
+                    sec_reviews(status, cfg), sec_stage_reviews(status), sec_people(status, cfg), sec_footer(status, cfg)])
     return (f'<!doctype html>\n<html lang="fa" dir="rtl" data-lang="fa" data-generated="{E(status["generated_at"])}" data-stale-hours="{cfg["stale_after_hours"]}">\n'
             f'<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">'

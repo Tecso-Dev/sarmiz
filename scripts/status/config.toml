@@ -7,8 +7,7 @@ students = ["Moh4mmadNSZ", "sahandmusanezhad", "elshan85-mhz"]
 pages_url = "https://tecso-dev.github.io/sarmiz/"
 timezone = "Asia/Tehran"
 
-# Week 1 starts on this Saturday. A week runs Saturday to Wednesday (the demo is on day 5).
-week1_start = "2026-11-21"
+# A working week runs Saturday to Wednesday; Thursday and Friday are the weekend.
 working_days = 5
 
 # The page shows a warning when it has not been rebuilt for this many hours.
@@ -23,52 +22,78 @@ web = { fa = "فرانت", en = "Front-end" }
 menu = { fa = "ورود و منو", en = "Login and menu" }
 orders = { fa = "سفارش و زیرساخت", en = "Orders and infrastructure" }
 
-# Names and goals of the seven stages. The goals are copied from docs/plan.md (section 6).
-[[weeks]]
-n = 0
-fa = "آماده‌سازی منتور"
-en = "Mentor preparation"
-goal_fa = "دسترسی‌ها، دامنه، سرور و حساب‌ها آماده است و جلسه‌ی شروع برگزار شده."
-goal_en = "Access, domain, server and accounts are ready and the kickoff meeting has been held."
+# Baseline v2 (docs/pm/baseline.md). Both dates are in the milestone table of docs/pm/schedule.md (section 1);
+# scripts/status/check_baseline.py compares them with that table when a pull request changes either file.
+[baseline]
+version = 2
+mvp_ready = "2027-03-09"   # the end of M6
+commitment = "2027-04-05"  # with the 30% reserve
 
-[[weeks]]
+# The stages M0 to M6. A stage runs from `start` to `due`, both days included, and the next one starts the day after.
+# M1 to M6 end on the dates of that milestone table. M0 is the preparation before the kickoff meeting of baseline v2
+# (Saturday 2026-12-12) and ends the day before it. A GitHub milestone belongs to a stage when its title starts with
+# "M<n>" (or the old "Week <n>"). The stage dates here are the only dates the page uses.
+# A date changes only through a change request (docs/pm/change-control.md): here, in docs/pm/schedule.md and on the
+# GitHub milestone, in the same step.
+[[stages]]
+n = 0
+fa = "آماده‌سازی و بازتنظیم"
+en = "Preparation and re-baseline"
+start = "2026-11-14"
+due = "2026-12-11"
+goal_fa = "همه‌چیز برای جلسه‌ی شروع آماده است؛ خط مبنای ۲ را همه خوانده‌اند و نقش‌ها و دسترسی‌ها روشن است."
+goal_en = "Everything is ready for the kickoff meeting: everyone has read baseline v2, and roles and access are clear."
+
+[[stages]]
 n = 1
 fa = "پایه"
 en = "Foundation"
+start = "2026-12-12"
+due = "2027-01-09"
 goal_fa = "محیط محلی با یک دستور بالا می‌آید، CI سبز است، طرح داده و قراردادها تأیید منتور را دارند، و ورود با کد پیامکی از راه gateway روی محیط محلی کار می‌کند."
 goal_en = "The local environment starts with one command, CI is green, the data design and contracts are approved by the mentor, and login by SMS code works through the gateway locally."
 
-[[weeks]]
+[[stages]]
 n = 2
-fa = "منو"
-en = "Menu"
-goal_fa = "روی سرور واقعی با دامنه و TLS، یک QR چاپ‌شده روی گوشی یک منوی واقعی باز می‌کند."
-goal_en = "On the real server with a domain and TLS, a printed QR opens a real menu on a phone."
+fa = "منو روی staging"
+en = "Menu on staging"
+start = "2027-01-10"
+due = "2027-02-02"
+goal_fa = "روی staging، یک مالک تازه بدون کمک در کمتر از ۱۰ دقیقه منوی ده‌قلمی را منتشر می‌کند و QR چاپ‌شده روی گوشی منوی درست همان میز را باز می‌کند."
+goal_en = "On staging, a new owner publishes a ten-item menu without help in under 10 minutes, and a printed QR opens that table's menu on a phone."
 
-[[weeks]]
+[[stages]]
 n = 3
-fa = "سفارش"
-en = "Ordering"
-goal_fa = "سفارشی که مهمان با گوشی ثبت می‌کند، در کمتر از ۲ ثانیه روی صفحه‌ی آشپزخانه دیده می‌شود."
-goal_en = "An order a guest places on a phone shows on the kitchen screen in under 2 seconds."
+fa = "سفارش روی صفحه‌ی آشپزخانه"
+en = "Order on the kitchen screen"
+start = "2027-02-03"
+due = "2027-02-28"
+goal_fa = "مهمان از اسکن QR تا ثبت سفارش کمتر از ۱ دقیقه وقت می‌گذارد و سفارشش در کمتر از ۲ ثانیه روی صفحه‌ی آشپزخانه دیده می‌شود."
+goal_en = "A guest takes under 1 minute from the QR scan to placing an order, and the order shows on the kitchen screen in under 2 seconds."
 
-[[weeks]]
+[[stages]]
 n = 4
-fa = "پرداخت و مدیریت"
-en = "Payment and management"
-goal_fa = "پرداخت آزمایشی سفارش را دقیقاً یک بار «پرداخت‌شده» می‌کند و منتور کد پرداخت را بازبینی کرده است."
-goal_en = "A test payment marks the order paid exactly once, and the mentor has reviewed the payment code."
+fa = "MVP کامل"
+en = "Complete MVP"
+start = "2027-03-01"
+due = "2027-03-03"
+goal_fa = "پرداخت پای صندوق و وضعیت زنده کار می‌کند؛ وضعیت سفارش و پرداخت فقط با انتقال‌های مجاز عوض می‌شود و مهمان وضعیت زنده‌ی سفارشش را می‌بیند."
+goal_en = "Pay-at-the-counter and live status work: order and payment status change only through allowed transitions, and the guest sees the live status of their order."
 
-[[weeks]]
+[[stages]]
 n = 5
-fa = "ویترین"
-en = "Showcase"
-goal_fa = "یک نفر غریبه بدون کمک، دمو را از اسکن QR تا پرداخت آزمایشی کامل امتحان می‌کند."
-goal_en = "A stranger tries the demo from the QR scan to a test payment without any help."
+fa = "دروازه‌های داده‌ی واقعی"
+en = "Real-data gates"
+start = "2027-03-04"
+due = "2027-03-07"
+goal_fa = "جداسازی کسب‌وکارها، بازبینی امنیتی کامل و پشتیبان‌گیری با یک بازیابی واقعی برقرار است و بسته‌ی راه‌اندازی آماده است؛ پس با داده‌ی واقعی یک کافه می‌شود کار کرد."
+goal_en = "Business isolation, the full security review and backup with one real restore are in place and the go-live package is ready, so real café data can be used."
 
-[[weeks]]
+[[stages]]
 n = 6
-fa = "محکم‌کاری و انتشار"
-en = "Hardening and release"
-goal_fa = "همه‌ی معیارهای «تمام شد» (بخش ۷ طرح پروژه) برقرار است."
-goal_en = "All the 'done' criteria (section 7 of the project plan) are met."
+fa = "MVP آماده"
+en = "MVP ready"
+start = "2027-03-08"
+due = "2027-03-09"
+goal_fa = "همه‌ی کارها با تستشان merge شده‌اند، CI روی main سبز است، روز شکار باگ انجام شده و هر ۱۰ معیار پذیرش MVP برقرار است."
+goal_en = "All tasks are merged with their tests, CI on main is green, the bug-hunt day is done, and all ten MVP acceptance criteria are met."

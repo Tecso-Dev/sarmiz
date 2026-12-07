@@ -65,7 +65,7 @@ def cmd_build(args) -> int:
         pathlib.Path(args.events).write_text(json.dumps(events, ensure_ascii=False), encoding="utf-8")
 
     lv = status["level"]
-    print(f"built {out}/index.html: week {lv['week']} day {lv['day']}, {lv['done']}/{lv['planned']} planned tasks done ({lv['percent']}%), "
+    print(f"built {out}/index.html: stage M{lv['stage']} day {lv['day']}/{lv['days']}, {lv['done']}/{lv['planned']} planned tasks done ({lv['percent']}%), "
           f"{len(status['prs']['open'])} open PRs, {len(events)} new events"
           + (" (first run: nothing announced)" if prev is None else ""))
 

@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 TASK_ID_RE = re.compile(r"\b[A-Z][A-Z0-9]*-[A-Z]+-\d+\b")  # W1-ORD-1, W6-ALL-6, W0-M-1
 TASK_PREFIX_RE = re.compile(r"^[A-Z][A-Z0-9]*-[A-Z]+-\d+:\s*")
+STAGE_TITLE_RE = re.compile(r"^(?:M|Week )(\d+)\b")  # GitHub milestone "M3: ..." (baseline v2) or "Week 3: ..." (baseline v1)
 CLOSES_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.I)
 ROLE_ORDER = {"orders": 0, "menu": 1, "web": 2, "": 3}
 DECISIONS = ("APPROVED", "CHANGES_REQUESTED")
@@ -32,25 +33,43 @@ def natural_key(text: str):
     return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", text or "")]
 
 
-def week_start(cfg, n: int) -> dt.date:
-    return dt.date.fromisoformat(cfg["week1_start"]) + dt.timedelta(days=7 * (n - 1))
+def stage_of_title(title: str):
+    """The stage number a GitHub milestone title names ("M3: ..." or "Week 3: ..."), or None."""
+    match = STAGE_TITLE_RE.match(title or "")
+    return int(match.group(1)) if match else None
 
 
-def week_end(cfg, n: int) -> dt.date:
-    return week_start(cfg, n) + dt.timedelta(days=cfg["working_days"] - 1)
+def stage_dates(cfg, n: int):
+    """First and last day of stage n (both included). The dates live in the config, not in a calendar rule."""
+    stage = next(s for s in cfg["stages"] if s["n"] == n)
+    return dt.date.fromisoformat(stage["start"]), dt.date.fromisoformat(stage["due"])
+
+
+def is_workday(cfg, day: dt.date) -> bool:
+    """Saturday is the first working day and `working_days` counts from there (5 = Saturday to Wednesday)."""
+    return (day.weekday() - 5) % 7 < cfg["working_days"]
+
+
+def workdays_between(cfg, first: dt.date, last: dt.date) -> int:
+    """How many working days there are from `first` to `last`, both included (0 when `last` is before `first`)."""
+    return sum(1 for i in range((last - first).days + 1) if is_workday(cfg, first + dt.timedelta(days=i)))
 
 
 def level_now(cfg, today: dt.date) -> dict:
-    """Which week and day the project is in. Week 0 means the project has not started yet."""
-    last = max(w["n"] for w in cfg["weeks"])
-    first = week_start(cfg, 1)
-    if today < first:
-        return {"week": 0, "day": 0, "weekend": False, "phase": "before"}
-    index = (today - first).days // 7 + 1
-    if index > last:
-        return {"week": last, "day": cfg["working_days"], "weekend": False, "phase": "after"}
-    day = (today - week_start(cfg, index)).days + 1  # 1..7, Saturday = 1
-    return {"week": index, "day": min(day, cfg["working_days"]), "weekend": day > cfg["working_days"], "phase": "running"}
+    """Which stage the project is in and which working day of it ("day" of "days").
+    phase: "before" (the first stage has not started), "running", or "after" (past the end of the last stage)."""
+    stages = sorted(cfg["stages"], key=lambda s: s["n"])
+    first_n, last_n = stages[0]["n"], stages[-1]["n"]
+    start, due = stage_dates(cfg, first_n)
+    if today < start:
+        return {"stage": first_n, "day": 0, "days": workdays_between(cfg, start, due), "weekend": False, "phase": "before"}
+    for s in stages:
+        start, due = stage_dates(cfg, s["n"])
+        if today <= due:
+            return {"stage": s["n"], "day": workdays_between(cfg, start, today), "days": workdays_between(cfg, start, due),
+                    "weekend": not is_workday(cfg, today), "phase": "running"}
+    days = workdays_between(cfg, *stage_dates(cfg, last_n))
+    return {"stage": last_n, "day": days, "days": days, "weekend": False, "phase": "after"}
 
 
 # ---------------------------------------------------------------- issues and tasks
@@ -58,12 +77,11 @@ def level_now(cfg, today: dt.date) -> dict:
 def normalize_issue(raw: dict) -> dict:
     labels = [l["name"] for l in raw.get("labels", [])]
     milestone = (raw.get("milestone") or {}).get("title") or ""
-    wk = re.match(r"Week (\d+)", milestone)
     closed = (raw.get("state") or "").upper() == "CLOSED"
     reason = (raw.get("stateReason") or "").upper()
     cut = closed and reason in ("NOT_PLANNED", "DUPLICATE")
     release2 = "release-2" in labels or milestone == "Release 2"
-    week = int(wk.group(1)) if wk else None
+    stage = stage_of_title(milestone)  # a task in "Phase 2" or "Release 2" (or in no milestone) has no stage
     match = TASK_ID_RE.match(raw["title"])
     return {
         "number": raw["number"],
@@ -73,11 +91,11 @@ def normalize_issue(raw: dict) -> dict:
         "state": "closed" if closed else "open",
         "cut": cut,
         "release2": release2,
-        "week": week,
+        "stage": stage,
         "role": next((l.split(":", 1)[1] for l in labels if l.startswith("role:")), ""),
         "owners": [a["login"] for a in raw.get("assignees", [])],
         "mentor_review": "mentor-review" in labels,
-        "planned": (not cut) and (not release2) and week is not None,
+        "planned": (not cut) and (not release2) and stage is not None,
         "done": closed and not cut,
         "status": "done" if (closed and not cut) else "open",
     }
@@ -187,19 +205,19 @@ def review_log(prs: list, limit: int) -> list:
     return rows[:limit]
 
 
-# ---------------------------------------------------------------- weeks, people, summary
+# ---------------------------------------------------------------- stages, people, summary
 
-def weekly_reviews(parsed_toml: dict) -> dict:
-    """Weekly review file (docs/status/reviews.toml) as {week: {...}} with criteria counts."""
+def stage_reviews(parsed_toml: dict) -> dict:
+    """Stage review file (docs/status/reviews.toml) as {stage number: {...}} with criteria counts."""
     out = {}
-    for week in (parsed_toml or {}).get("week", []):
+    for stage in (parsed_toml or {}).get("stage", []):
         criteria = [{"fa": c.get("fa", ""), "en": c.get("en", ""), "status": c.get("status", "pending")}
-                    for c in week.get("criteria", [])]
-        out[int(week["n"])] = {
-            "date": week.get("date", ""),
-            "decision": week.get("decision", "pending"),
-            "note_fa": week.get("note_fa", ""),
-            "note_en": week.get("note_en", ""),
+                    for c in stage.get("criteria", [])]
+        out[int(stage["n"])] = {
+            "date": stage.get("date", ""),
+            "decision": stage.get("decision", "pending"),
+            "note_fa": stage.get("note_fa", ""),
+            "note_en": stage.get("note_en", ""),
             "criteria": criteria,
             "met": sum(1 for c in criteria if c["status"] == "met"),
             "total": len(criteria),
@@ -207,32 +225,29 @@ def weekly_reviews(parsed_toml: dict) -> dict:
     return out
 
 
-def build_milestones(cfg, tasks, milestones_raw, weekly, today, level) -> list:
+def build_milestones(cfg, tasks, milestones_raw, reviews, today, level) -> list:
+    """One row per stage. The dates come from the config; the GitHub milestone is only used for its link."""
     rows = []
-    for w in cfg["weeks"]:
-        n = w["n"]
-        mine = [t for t in tasks if t["week"] == n and t["planned"]]
+    for s in cfg["stages"]:
+        n = s["n"]
+        mine = [t for t in tasks if t["stage"] == n and t["planned"]]
         planned, done = len(mine), sum(1 for t in mine if t["done"])
         in_review = sum(1 for t in mine if t["status"] == "review")
-        raw = next((m for m in milestones_raw if re.match(rf"Week {n}\b", m.get("title", ""))), {})
-        # Without a GitHub due date: a week ends on its last working day; week 0 ends the day before week 1 starts.
-        fallback = week_end(cfg, n) if n >= 1 else week_start(cfg, 1) - dt.timedelta(days=1)
-        due = (raw.get("due_on") or "")[:10] or fallback.isoformat()
-        start = week_start(cfg, n).isoformat() if n >= 1 else ""
+        raw = next((m for m in milestones_raw if stage_of_title(m.get("title", "")) == n), {})
         if planned and done == planned:
             state = "done"
-        elif n == level["week"] and level["phase"] != "before":
+        elif n == level["stage"] and level["phase"] != "before":
             state = "current"
-        elif due and dt.date.fromisoformat(due) < today:
+        elif dt.date.fromisoformat(s["due"]) < today:
             state = "overdue"
         else:
             state = "upcoming"
         rows.append({
-            "n": n, "fa": w["fa"], "en": w["en"], "goal_fa": w["goal_fa"], "goal_en": w["goal_en"],
-            "start": start, "due": due, "planned": planned, "done": done, "in_review": in_review,
+            "n": n, "fa": s["fa"], "en": s["en"], "goal_fa": s["goal_fa"], "goal_en": s["goal_en"],
+            "start": s["start"], "due": s["due"], "planned": planned, "done": done, "in_review": in_review,
             "open": planned - done, "state": state,
             "url": f"https://github.com/{cfg['repo']}/milestone/{raw['number']}" if raw.get("number") else "",
-            "review": weekly.get(n, {"date": "", "decision": "pending", "note_fa": "", "note_en": "", "criteria": [], "met": 0, "total": 0}),
+            "review": reviews.get(n, {"date": "", "decision": "pending", "note_fa": "", "note_en": "", "criteria": [], "met": 0, "total": 0}),
         })
     return rows
 
@@ -266,18 +281,18 @@ def build_status(raw: dict, cfg: dict, now: dt.datetime) -> dict:
     tasks = [normalize_issue(i) for i in raw["issues"]]
     prs = [normalize_pr(p, cfg, now) for p in raw["prs"]]
     link_prs(tasks, prs)
-    weekly = weekly_reviews(raw.get("reviews_toml"))
-    milestones = build_milestones(cfg, tasks, raw.get("milestones", []), weekly, today, level)
+    reviews = stage_reviews(raw.get("reviews_toml"))
+    milestones = build_milestones(cfg, tasks, raw.get("milestones", []), reviews, today, level)
 
     planned = [t for t in tasks if t["planned"]]
     done = sum(1 for t in planned if t["done"])
-    current = next((m for m in milestones if m["n"] == level["week"]), milestones[0])
+    current = next((m for m in milestones if m["n"] == level["stage"]), milestones[0])
 
     groups = []
-    week_tasks = sorted((t for t in planned if t["week"] == level["week"]),
-                        key=lambda t: (ROLE_ORDER.get(t["role"], 9), natural_key(t["task_id"])))
+    stage_tasks = sorted((t for t in planned if t["stage"] == level["stage"]),
+                         key=lambda t: (ROLE_ORDER.get(t["role"], 9), natural_key(t["task_id"])))
     for role in ("orders", "menu", "web", ""):
-        items = [t for t in week_tasks if t["role"] == role]
+        items = [t for t in stage_tasks if t["role"] == role]
         if items:
             groups.append({"role": role, "tasks": items})
 
@@ -291,12 +306,14 @@ def build_status(raw: dict, cfg: dict, now: dt.datetime) -> dict:
         "pages_url": cfg["pages_url"],
         "stale_after_hours": cfg["stale_after_hours"],
         "level": {**level, "name_fa": current["fa"], "name_en": current["en"], "goal_fa": current["goal_fa"],
-                  "goal_en": current["goal_en"], "planned": len(planned), "done": done,
+                  "goal_en": current["goal_en"], "start": current["start"], "due": current["due"],
+                  "planned": len(planned), "done": done,
                   "percent": int(done * 100 / len(planned)) if planned else 0,
-                  "weeks": max(w["n"] for w in cfg["weeks"]), "working_days": cfg["working_days"]},
+                  "stages": max(s["n"] for s in cfg["stages"])},
+        "baseline": dict(cfg["baseline"]),
         "milestones": milestones,
-        "this_week": {"week": level["week"], "groups": groups,
-                      "done": sum(1 for t in week_tasks if t["done"]), "total": len(week_tasks)},
+        "this_stage": {"stage": level["stage"], "groups": groups,
+                       "done": sum(1 for t in stage_tasks if t["done"]), "total": len(stage_tasks)},
         "prs": {"open": open_prs, "merged": merged[:cfg["recent_merged"]]},
         "reviews": review_log(prs, cfg["review_log_size"]),
         "people": build_people(cfg, tasks, prs, raw.get("roles", {})),

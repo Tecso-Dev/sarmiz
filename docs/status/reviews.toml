@@ -1,178 +1,156 @@
-# Weekly review results. The status page and the pinned status issue read this file.
+# Stage review results. The status page and the pinned status issue read this file.
 #
-# After each weekly review or demo the mentor records the result here (or asks Claude to):
+# Every stage M0 to M6 has a block here with its finish criteria. They are copied from the acceptance criteria in
+# docs/pm/scope.md and the milestone table in docs/pm/schedule.md (baseline v2). After each Wednesday demo the mentor
+# (or Claude, on the mentor's word) sets the status of the criteria that changed. When a stage ends, at its gate,
+# the mentor also sets the decision of the stage.
 #   decision = "pending" | "passed" | "partly" | "failed"
-#   date     = "2026-11-25"                    (the day of the review; empty while not reviewed)
+#   date     = "2027-01-09"                    (the day the stage was reviewed; empty while not reviewed)
 #   status   = "pending" | "met" | "not_met"   (for every criterion)
-#   note_fa / note_en = a short note for the students (optional)
-# The criteria are copied from docs/plan.md (section 6) and the week pages in docs/handoffs/.
+#   note_fa / note_en = a short note for the builders (optional)
 # Edit this file with a normal commit; the page updates by itself right after the push.
 
-[[week]]
+[[stage]]
 n = 0
 date = ""
 decision = "pending"
 note_fa = ""
 note_en = ""
-[[week.criteria]]
-fa = "نام نهایی و دامنه قطعی و دامنه خریده شده است."
-en = "The final name and domain are decided and the domain is bought."
+[[stage.criteria]]
+fa = "هر دو سازنده پیش از جلسه‌ی شروع منشور، محدوده، خط مبنا، برنامه‌ی زمانی و WBS را (در docs/pm) خوانده‌اند."
+en = "Both builders have read the charter, scope, baseline, schedule and WBS (in docs/pm) before the kickoff meeting."
 status = "pending"
-[[week.criteria]]
-fa = "سه عضو تیم دسترسی write به ریپو دارند و «تیم و تقسیم کار» را خوانده‌اند. نقش‌ها را خودشان روز اول هفته‌ی ۱ انتخاب می‌کنند."
-en = "The three team members have write access to the repo and have read the Team and roles page. They choose the roles themselves on day 1 of week 1."
+[[stage.criteria]]
+fa = "هر دو سازنده دسترسی write به ریپو دارند، «تیم و تقسیم کار» را خوانده‌اند و تقسیم کار تازه (CR-001) را پیش از جلسه دیده‌اند."
+en = "Both builders have write access to the repo, have read the Team and roles page, and have seen the new split of work (CR-001) before the meeting."
 status = "pending"
-[[week.criteria]]
-fa = "سرور داخل ایران آماده است و دسترسی SSH روز اول به صاحب «سفارش و زیرساخت» داده می‌شود."
-en = "The server in Iran is ready, and SSH access goes to the Orders and infrastructure owner on day 1."
-status = "pending"
-[[week.criteria]]
-fa = "حساب sandbox زرین‌پال ساخته شده و از زرین‌پال پرسیده‌ای کدام مدل تسویه مجاز است."
-en = "The Zarinpal sandbox account exists and Zarinpal has been asked which settlement model is allowed."
-status = "pending"
-[[week.criteria]]
-fa = "حساب سرویس پیامک ساخته شده است."
-en = "The SMS service account exists."
-status = "pending"
-[[week.criteria]]
+[[stage.criteria]]
 fa = "درباره‌ی دیده‌شدن ریپو تصمیم گرفته شده است: عمومی می‌ماند و GitHub قفل شاخه‌ی main را اجبار می‌کند."
 en = "The repo visibility is decided: it stays public and GitHub enforces branch protection on main."
 status = "met"
-[[week.criteria]]
+[[stage.criteria]]
 fa = "گروه هشدار در بله یا تلگرام ساخته شده و همه‌ی تیم عضوش هستند."
 en = "The alert group exists in Bale or Telegram and the whole team is in it."
 status = "pending"
 
-[[week]]
+[[stage]]
 n = 1
 date = ""
 decision = "pending"
 note_fa = ""
 note_en = ""
-[[week.criteria]]
+[[stage.criteria]]
 fa = "روی یک clone تازه، یک دستور زیرساخت محلی را بالا می‌آورد و CI روی PRها اجرا می‌شود و سبز است."
 en = "On a fresh clone, one command starts the local infrastructure, and CI runs on pull requests and is green."
 status = "pending"
-[[week.criteria]]
+[[stage.criteria]]
 fa = "طرح داده‌ی identity، catalog و orders و قرارداد proto identity و catalog تأیید منتور را دارند."
 en = "The data design of identity, catalog and orders and the proto contracts of identity and catalog are approved by the mentor."
 status = "pending"
-[[week.criteria]]
-fa = "روی محیط محلی، کد ورود از راه gateway درخواست و تأیید می‌شود و کوکی‌های sz_at و sz_rt درست تنظیم می‌شوند."
-en = "On the local environment, a login code is requested and verified through the gateway, and the sz_at and sz_rt cookies are set correctly."
+[[stage.criteria]]
+fa = "روی محیط محلی، کد ورود از راه gateway درخواست و تأیید می‌شود، کوکی‌های sz_at و sz_rt درست تنظیم می‌شوند و ورود با کد غلط ۵ بار قفل می‌شود (AC-1)."
+en = "On the local environment, a login code is requested and verified through the gateway, the sz_at and sz_rt cookies are set correctly, and login with a wrong code locks after 5 tries (AC-1)."
 status = "pending"
-[[week.criteria]]
+[[stage.criteria]]
 fa = "اپ web با توکن‌های طراحی و اجزای پایه اجرا می‌شود و wireframeها تأیید منتور را دارند."
 en = "The web app runs with the design tokens and base components, and the wireframes are approved by the mentor."
 status = "pending"
-[[week.criteria]]
-fa = "دسترسی سرور به registry و DNS یک بار سنجیده شده و نتیجه‌اش در گروه تیم نوشته شده است."
-en = "Server access to the registry and to DNS has been measured once and the result is written in the team group."
+[[stage.criteria]]
+fa = "سرعت واقعی سه هفته‌ی اخیر در ثبت اندازه‌گیری خط مبنا نوشته شده و حامی دروازه‌ی G1 را بررسی کرده است."
+en = "The real speed of the last three weeks is written in the baseline's measurement log and the sponsor has reviewed gate G1."
 status = "pending"
 
-[[week]]
+[[stage]]
 n = 2
 date = ""
 decision = "pending"
 note_fa = ""
 note_en = ""
-[[week.criteria]]
-fa = "روی staging با دامنه و TLS، یک QR چاپ‌شده روی گوشی یک منوی واقعی باز می‌کند، با دسته‌ها، قیمت‌ها و تغییر زبان بین fa و en."
-en = "On staging with a domain and TLS, a printed QR opens a real menu on a phone, with categories, prices and a language switch between fa and en."
+[[stage.criteria]]
+fa = "روی staging با دامنه‌ی موقت و TLS، QR چاپ‌شده روی گوشی منوی درست همان میز را باز می‌کند؛ منو فارسی و راست‌به‌چپ است، بزرگ‌ترین محتوای صفحه روی ۴G کمتر از ۲ ثانیه می‌آید و جاوااسکریپت مسیر مهمان حداکثر ۱۵۰ کیلوبایت gzip است (AC-3)."
+en = "On staging with the interim domain and TLS, a printed QR opens that table's menu on a phone; the menu is Persian and right-to-left, the largest contentful paint on 4G is under 2 seconds, and the JavaScript of the guest path is at most 150 KB gzip (AC-3)."
 status = "pending"
-[[week.criteria]]
+[[stage.criteria]]
+fa = "یک مالک تازه، بدون کمک و با زمان‌سنج، در کمتر از ۱۰ دقیقه ثبت‌نام می‌کند و منوی ده‌قلمی را منتشر می‌کند؛ آزمایش با یک غریبه روی staging انجام شده است (AC-2)."
+en = "A new owner, without help and timed with a stopwatch, signs up and publishes a ten-item menu in under 10 minutes; the test was run with a stranger on staging (AC-2)."
+status = "pending"
+[[stage.criteria]]
 fa = "هر merge به main خودکار روی staging مستقر می‌شود."
 en = "Every merge to main is deployed to staging automatically."
 status = "pending"
 
-[[week]]
+[[stage]]
 n = 3
 date = ""
 decision = "pending"
 note_fa = ""
 note_en = ""
-[[week.criteria]]
-fa = "روی staging، یک نفر QR یک میز را با گوشی اسکن می‌کند، سبد می‌سازد و سفارش «پرداخت پای صندوق» ثبت می‌کند. روی تبلت آشپزخانه، سفارش با صدای اعلان در کمتر از ۲ ثانیه ظاهر می‌شود. زمان با کرنومتر و از روی لاگ‌های همان request_id سنجیده می‌شود."
-en = "On staging, one person scans a table's QR with a phone, builds a cart and places a pay-at-the-counter order. On the kitchen tablet the order appears with a notification sound in under 2 seconds, timed with a stopwatch and from the logs of the same request_id."
+[[stage.criteria]]
+fa = "از اسکن QR تا ثبت سفارش کمتر از ۱ دقیقه است؛ مبلغ را سرور از قیمت ذخیره‌شده حساب می‌کند، ارسال تکراری با همان Idempotency-Key فقط یک سفارش می‌سازد و کد سفارش هر روز برای هر کسب‌وکار از ۱ شروع می‌شود (AC-4)."
+en = "From the QR scan to a placed order takes under 1 minute; the server computes the amount from the stored price, a repeated submission with the same Idempotency-Key creates only one order, and the order code starts at 1 each day for each business (AC-4)."
 status = "pending"
-[[week.criteria]]
-fa = "منوی مهمان عکس، گزینه‌ها و برند کسب‌وکار را نشان می‌دهد."
-en = "The guest menu shows photos, options and the venue's branding."
-status = "pending"
-[[week.criteria]]
-fa = "سند طراحی پرداخت (W3-ORD-4) تأیید منتور را دارد."
-en = "The payment design document (W3-ORD-4) is approved by the mentor."
+[[stage.criteria]]
+fa = "روی تبلت آشپزخانه، سفارش مهمان با صدای اعلان در کمتر از ۲ ثانیه ظاهر می‌شود و بعد از قطع و وصل اتصال هیچ سفارشی گم نمی‌شود. زمان با کرنومتر و از روی لاگ‌های همان request_id سنجیده می‌شود (AC-5)."
+en = "On the kitchen tablet, a guest's order appears with a notification sound in under 2 seconds, and after the connection drops and returns no order is lost. The time is measured with a stopwatch and from the logs of the same request_id (AC-5)."
 status = "pending"
 
-[[week]]
+[[stage]]
 n = 4
 date = ""
 decision = "pending"
 note_fa = ""
 note_en = ""
-[[week.criteria]]
-fa = "روی staging، مهمان سفارش آنلاین می‌دهد و در محیط آزمایشی درگاه پرداخت می‌کند."
-en = "On staging, a guest places an online order and pays in the gateway's test environment."
+[[stage.criteria]]
+fa = "وضعیت سفارش و پرداخت طبق SPEC بخش ۷٫۳ عوض می‌شود و انتقال غیرمجاز رد می‌شود؛ تست‌های جدول‌محور سبزند (AC-6)."
+en = "Order and payment status change as SPEC section 7.3 says and a forbidden transition is rejected; the table-driven tests are green (AC-6)."
 status = "pending"
-[[week.criteria]]
-fa = "آشپزخانه سفارش را فقط بعد از تأیید پرداخت می‌بیند."
-en = "The kitchen sees the order only after the payment is verified."
+[[stage.criteria]]
+fa = "مهمان وضعیت زنده‌ی سفارشش را می‌بیند و ثبت «پرداخت‌شده پای صندوق» فقط یک بار اثر دارد (AC-6)."
+en = "The guest sees the live status of their order, and marking an order 'paid at the counter' takes effect only once (AC-6)."
 status = "pending"
-[[week.criteria]]
-fa = "اگر callback دوباره صدا زده شود یا کار تطبیق (reconciliation) همان پرداخت را دوباره بررسی کند، هیچ چیزی دو بار ثبت نمی‌شود: یک ردیف verified در payments، یک رویداد order.paid، و payments_verified_total فقط یکی بالا رفته است."
-en = "If the callback is called again or the reconciliation job re-checks the same payment, nothing is recorded twice: one verified row in payments, one order.paid event, and payments_verified_total goes up by only one."
-status = "pending"
-[[week.criteria]]
-fa = "PRهای W4-ORD-1 و W4-ORD-2 تأیید منتور را دارند."
-en = "The PRs for W4-ORD-1 and W4-ORD-2 are approved by the mentor."
+[[stage.criteria]]
+fa = "منتور کد پرداخت پای صندوق را بازبینی کرده است (AC-6)."
+en = "The mentor has reviewed the pay-at-the-counter code (AC-6)."
 status = "pending"
 
-[[week]]
+[[stage]]
 n = 5
 date = ""
 decision = "pending"
 note_fa = ""
 note_en = ""
-[[week.criteria]]
-fa = "یک نفر غریبه، یعنی کسی بیرون از تیم سرمیز که تا حالا محصول را ندیده، روی گوشی خودش از صفحه‌ی معرفی وارد دمو می‌شود، سفارش می‌دهد، در محیط آزمایشی زرین‌پال پرداخت می‌کند و وضعیت سفارشش را می‌بیند. هیچ‌کس از تیم در این مدت حرف نمی‌زند و دستش به گوشی نمی‌خورد."
-en = "A stranger, someone outside the Sarmiz team who has never seen the product, enters the demo from the landing page on their own phone, places an order, pays in Zarinpal's test environment and sees their order status. Nobody from the team speaks or touches the phone during this."
+[[stage.criteria]]
+fa = "مجموعه‌ی تست جداسازی کسب‌وکارها (دو کسب‌وکار، هر endpoint پنل) سبز است و منبع کسب‌وکار دیگر not_found می‌دهد (AC-7)."
+en = "The business isolation test suite (two businesses, every panel endpoint) is green, and another business's resource answers not_found (AC-7)."
 status = "pending"
-[[week.criteria]]
-fa = "همین دمو روی production هم بالاست، با استقرار دستی تأییدشده."
-en = "The same demo is also up on production, with a manually approved deployment."
+[[stage.criteria]]
+fa = "بازبینی امنیتی کامل بدون مورد جدی باز انجام شده است؛ هیچ راز، کد یک‌بارمصرف، توکن یا شماره‌ی کامل در ریپو یا لاگ نیست و هشدار وابستگی باز با شدت بالا نداریم (AC-8)."
+en = "The full security review is done with no serious open finding; no secret, one-time code, token or full number is in the repo or the logs, and there is no open high-severity dependency alert (AC-8)."
 status = "pending"
-[[week.criteria]]
-fa = "هشدارهای اصلی به گروه تیم می‌رسند و یک خطای عمدی در GlitchTip دیده می‌شود."
-en = "The main alerts reach the team group and a deliberate error shows up in GlitchTip."
+[[stage.criteria]]
+fa = "پشتیبان شبانه روی ماشین جدا اجرا شده و یک بازیابی واقعی از آن امتحان شده است (AC-9)."
+en = "The nightly backup has run on a separate machine and one real restore from it has been tested (AC-9)."
+status = "pending"
+[[stage.criteria]]
+fa = "بسته‌ی راه‌اندازی آماده است (GL-AC-1 تا GL-AC-4): آدرس عمومی با دامنه و TLS و پیامک واقعی، صفحه‌های قوانین استفاده و حریم خصوصی، توافق با کافه‌ی آزمایشی، و QR و پایه‌ی میز چاپ‌شده. این دروازه‌ی G3 است."
+en = "The go-live package is ready (GL-AC-1 to GL-AC-4): a public address with domain, TLS and real SMS, the terms of use and privacy pages, the agreement with the pilot café, and the printed QR codes and table stands. This is gate G3."
 status = "pending"
 
-[[week]]
+[[stage]]
 n = 6
 date = ""
 decision = "pending"
 note_fa = ""
 note_en = ""
-[[week.criteria]]
-fa = "صاحب یک کسب‌وکار تازه، بدون کمک، در کمتر از ۱۰ دقیقه ثبت‌نام می‌کند و یک منوی ده‌قلمی را منتشر می‌کند."
-en = "A new venue owner signs up without help in under 10 minutes and publishes a ten-item menu."
+[[stage.criteria]]
+fa = "روز شکار باگ انجام شده و باگ جدی بازی نمانده است."
+en = "The bug-hunt day is done and no serious bug is left open."
 status = "pending"
-[[week.criteria]]
-fa = "مهمان از اسکن QR تا ثبت سفارش کمتر از ۱ دقیقه زمان می‌گذارد."
-en = "A guest takes under 1 minute from scanning the QR to placing an order."
+[[stage.criteria]]
+fa = "همه‌ی کارها با تستشان merge شده‌اند، CI روی main سبز است، مستنداتی که تغییر کارها غلط کرده به‌روز شده‌اند و هر PR ورود و پرداخت بازبینی منتور داشته است (AC-10)."
+en = "All tasks are merged with their tests, CI on main is green, the documents that the changes made wrong are updated, and every login and payment PR has had the mentor's review (AC-10)."
 status = "pending"
-[[week.criteria]]
-fa = "منوی مهمان روی اینترنت موبایل در کمتر از ۲ ثانیه باز می‌شود."
-en = "The guest menu opens in under 2 seconds on mobile internet."
-status = "pending"
-[[week.criteria]]
-fa = "یک پرداخت واقعی از اول تا آخر درست کار می‌کند."
-en = "One real payment works from start to end."
-status = "pending"
-[[week.criteria]]
-fa = "دموی عمومی کافه و دموی عمومی رستوران بالاست."
-en = "The public cafe demo and the public restaurant demo are up."
-status = "pending"
-[[week.criteria]]
-fa = "بازبینی امنیتی هیچ مورد جدیِ بازی ندارد."
-en = "The security review has no serious open finding."
+[[stage.criteria]]
+fa = "هر ۱۰ معیار پذیرش MVP (AC-1 تا AC-10) برقرار است و حامی «MVP آماده» را تأیید کرده است."
+en = "All ten MVP acceptance criteria (AC-1 to AC-10) are met and the sponsor has accepted 'MVP ready'."
 status = "pending"

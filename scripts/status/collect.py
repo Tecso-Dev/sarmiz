@@ -32,7 +32,7 @@ def team_roles() -> dict:
     return roles
 
 
-def weekly_review_file() -> dict:
+def stage_review_file() -> dict:
     path = ROOT / "docs" / "status" / "reviews.toml"
     return tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
@@ -56,6 +56,6 @@ def collect(cfg: dict) -> dict:
         "milestones": milestones or [],
         "prs": [p for p in prs if p],
         "roles": team_roles(),
-        "reviews_toml": weekly_review_file(),
+        "reviews_toml": stage_review_file(),
         "main_health": main_health(repo),
     }
