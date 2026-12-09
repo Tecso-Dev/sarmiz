@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1120"
+     viewBox="0 0 1500 1120" role="img" aria-labelledby="title desc">
+  <title id="title">Sarmiz — Cart and Checkout Phone Wireframe v1</title>
+  <desc id="desc">چهار پنل مستقل شامل حالت اصلی سبد خرید، بارگذاری، سبد خالی و خطای ثبت سفارش.</desc>
+  <defs>
+    <style>
+      text { font-family: Tahoma, Arial, sans-serif; fill: #333; }
+      .heading { font-size: 26px; font-weight: bold; }
+      .subheading { font-size: 14px; fill: #666; }
+      .panel-title { font-size: 19px; font-weight: bold; }
+      .panel { fill: #fff; stroke: #aaa; stroke-width: 2; }
+      .phone { fill: #fff; stroke: #222; stroke-width: 3; }
+      .screen { fill: #fff; stroke: #aaa; stroke-width: 1.6; }
+      .rule { stroke: #c5c5c5; stroke-width: 1.2; }
+      .card { fill: #fff; stroke: #bbb; stroke-width: 1.3; }
+      .soft { fill: #f0f0f0; stroke: #c9c9c9; stroke-width: 1; }
+      .button { fill: #e8e8e8; stroke: #888; stroke-width: 1.4; }
+      .outline-button { fill: #fff; stroke: #aaa; stroke-width: 1.3; }
+      .skeleton { fill: #e6e6e6; }
+      .rtl { direction: rtl; unicode-bidi: plaintext; text-anchor: start; }
+      .center { text-anchor: middle; }
+      .tiny { font-size: 10px; }
+      .small { font-size: 11px; }
+      .body { font-size: 12px; }
+      .strong { font-size: 14px; font-weight: bold; }
+      .muted { fill: #777; }
+    </style>
+  </defs>
+
+  <rect width="1500" height="1120" fill="#f5f5f5"/>
+  <text x="750" y="48" class="heading center">Sarmiz — Cart &amp; Checkout Phone Wireframe v1</text>
+  <text x="750" y="75" class="subheading center">Low-fidelity layout only • Persian RTL • Mobile-first • Review draft</text>
+
+  <!-- 1. Main state panel -->
+  <rect x="35" y="115" width="700" height="465" rx="16" class="panel"/>
+  <text x="385" y="151" class="panel-title center rtl">۱. حالت اصلی سبد خرید</text>
+  <rect x="250" y="170" width="270" height="390" rx="25" class="phone"/>
+  <rect x="262" y="184" width="246" height="362" rx="14" class="screen"/>
+  <rect x="347" y="192" width="76" height="4" rx="2" fill="#c8c8c8"/>
+  <text x="493" y="218" class="tiny rtl muted">بازگشت به منو ←</text>
+  <text x="385" y="241" class="strong center rtl">سبد خرید</text>
+  <text x="493" y="260" class="tiny rtl muted">میز ۱۲ • از طریق QR</text>
+  <line x1="276" y1="269" x2="494" y2="269" class="rule"/>
+
+  <!-- Product card 1 -->
+  <rect x="276" y="276" width="218" height="82" rx="6" class="card"/>
+  <rect x="284" y="284" width="43" height="43" rx="3" class="soft"/>
+  <text x="485" y="290" class="body rtl" font-weight="bold">پاستا آلفردو</text>
+  <text x="485" y="305" class="tiny rtl muted">اندازه بزرگ</text>
+  <text x="485" y="319" class="tiny rtl muted">افزودنی: پنیر اضافه</text>
+  <text x="485" y="336" class="small rtl">۳۲۰٬۰۰۰ تومان</text>
+  <rect x="284" y="329" width="22" height="21" rx="3" class="button"/>
+  <text x="295" y="344" class="small center">−</text>
+  <rect x="310" y="329" width="25" height="21" rx="3" class="soft"/>
+  <text x="322" y="344" class="small center">۱</text>
+  <rect x="339" y="329" width="22" height="21" rx="3" class="button"/>
+  <text x="350" y="344" class="small center">+</text>
+  <text x="485" y="353" class="tiny rtl muted">حذف کالا</text>
+
+  <!-- Product card 2 -->
+  <rect x="276" y="364" width="218" height="55" rx="6" class="card"/>
+  <rect x="284" y="371" width="40" height="40" rx="3" class="soft"/>
+  <text x="485" y="380" class="body rtl" font-weight="bold">لیموناد</text>
+  <text x="485" y="395" class="small rtl">۸۰٬۰۰۰ تومان</text>
+  <rect x="339" y="402" width="22" height="19" rx="3" class="button"/>
+  <text x="350" y="416" class="small center">−</text>
+  <rect x="364" y="402" width="24" height="19" rx="3" class="soft"/>
+  <text x="376" y="416" class="small center">۱</text>
+  <rect x="391" y="402" width="22" height="19" rx="3" class="button"/>
+  <text x="402" y="416" class="small center">+</text>
+  <text x="485" y="421" class="tiny rtl muted">حذف کالا</text>
+
+  <!-- Summary and note -->
+  <rect x="276" y="426" width="218" height="52" rx="5" class="soft"/>
+  <text x="485" y="439" class="tiny rtl">جمع جزء: ۴۰۰٬۰۰۰ تومان</text>
+  <text x="485" y="452" class="tiny rtl muted">هزینه اضافی: فقط در صورت اعلام سرور</text>
+  <text x="485" y="468" class="small rtl" font-weight="bold">مبلغ نهایی: مبلغ تأییدشده سرور</text>
+  <text x="493" y="484" class="tiny rtl">یادداشت سفارش (اختیاری)</text>
+  <rect x="276" y="489" width="218" height="20" rx="4" class="card"/>
+  <text x="485" y="503" class="tiny rtl muted">توضیحات دلخواه...</text>
+  <rect x="276" y="538" width="218" height="0" fill="none"/>
+  <rect x="276" y="513" width="218" height="23" rx="5" class="button"/>
+  <text x="385" y="529" class="small center rtl" font-weight="bold">ثبت سفارش</text>
+  <text x="385" y="542" class="tiny center rtl muted">پیش از ثبت، اقلام و مبلغ را بررسی کنید</text>
+  <rect x="276" y="0" width="0" height="0" fill="none"/>
+
+  <!-- 2. Loading panel -->
+  <rect x="765" y="115" width="700" height="465" rx="16" class="panel"/>
+  <text x="1115" y="151" class="panel-title center rtl">۲. حالت بارگذاری (Loading)</text>
+  <rect x="980" y="170" width="270" height="390" rx="25" class="phone"/>
+  <rect x="992" y="184" width="246" height="362" rx="14" class="screen"/>
+  <rect x="1077" y="192" width="76" height="4" rx="2" fill="#c8c8c8"/>
+  <text x="1115" y="241" class="strong center rtl">سبد خرید</text>
+  <line x1="1006" y1="255" x2="1224" y2="255" class="rule"/>
+  <rect x="1006" y="267" width="218" height="105" rx="6" class="card"/>
+  <rect x="1016" y="278" width="48" height="48" rx="3" class="skeleton"/>
+  <rect x="1080" y="280" width="130" height="10" rx="4" class="skeleton"/>
+  <rect x="1100" y="298" width="110" height="8" rx="4" class="skeleton"/>
+  <rect x="1120" y="314" width="90" height="8" rx="4" class="skeleton"/>
+  <rect x="1016" y="341" width="30" height="20" rx="3" class="skeleton"/>
+  <rect x="1052" y="341" width="30" height="20" rx="3" class="skeleton"/>
+  <rect x="1088" y="341" width="30" height="20" rx="3" class="skeleton"/>
+  <rect x="1006" y="382" width="218" height="76" rx="6" class="card"/>
+  <rect x="1016" y="380" width="48" height="48" rx="3" class="skeleton"/>
+  <rect x="1080" y="395" width="130" height="10" rx="4" class="skeleton"/>
+  <rect x="1100" y="413" width="110" height="8" rx="4" class="skeleton"/>
+  <rect x="1016" y="430" width="30" height="17" rx="3" class="skeleton"/>
+  <rect x="1052" y="430" width="30" height="17" rx="3" class="skeleton"/>
+  <rect x="1088" y="430" width="30" height="17" rx="3" class="skeleton"/>
+  <rect x="1006" y="468" width="218" height="42" rx="5" class="soft"/>
+  <rect x="1020" y="478" width="190" height="7" rx="3" class="skeleton"/>
+  <rect x="1045" y="493" width="165" height="7" rx="3" class="skeleton"/>
+  <rect x="1006" y="518" width="218" height="15" rx="4" class="skeleton"/>
+  <text x="1115" y="542" class="tiny center rtl">در حال ثبت سفارش...</text>
+
+  <!-- 3. Empty panel -->
+  <rect x="35" y="605" width="700" height="465" rx="16" class="panel"/>
+  <text x="385" y="641" class="panel-title center rtl">۳. حالت سبد خالی (Empty)</text>
+  <rect x="250" y="660" width="270" height="390" rx="25" class="phone"/>
+  <rect x="262" y="674" width="246" height="362" rx="14" class="screen"/>
+  <rect x="347" y="682" width="76" height="4" rx="2" fill="#c8c8c8"/>
+  <text x="385" y="731" class="strong center rtl">سبد خرید</text>
+  <line x1="276" y1="745" x2="494" y2="745" class="rule"/>
+  <!-- basket icon -->
+  <path d="M325 820 L445 820 L432 875 L338 875 Z" fill="none" stroke="#777" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M343 820 L362 785 M427 820 L408 785 M342 842 L430 842" fill="none" stroke="#777" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="356" cy="889" r="5" fill="#777"/>
+  <circle cx="414" cy="889" r="5" fill="#777"/>
+  <text x="385" y="932" class="strong center rtl">سبد خرید خالی است</text>
+  <text x="385" y="957" class="body center rtl">هنوز محصولی اضافه نکرده‌اید</text>
+  <rect x="294" y="980" width="182" height="38" rx="6" class="button"/>
+  <text x="385" y="1004" class="body center rtl" font-weight="bold">رفتن به منو</text>
+
+  <!-- 4. Error panel -->
+  <rect x="765" y="605" width="700" height="465" rx="16" class="panel"/>
+  <text x="1115" y="641" class="panel-title center rtl">۴. حالت خطا (Error)</text>
+  <rect x="980" y="660" width="270" height="390" rx="25" class="phone"/>
+  <rect x="992" y="674" width="246" height="362" rx="14" class="screen"/>
+  <rect x="1077" y="682" width="76" height="4" rx="2" fill="#c8c8c8"/>
+  <text x="1115" y="731" class="strong center rtl">ثبت سفارش</text>
+  <line x1="1006" y1="745" x2="1224" y2="745" class="rule"/>
+  <circle cx="1115" cy="825" r="36" fill="none" stroke="#888" stroke-width="3"/>
+  <path d="M1100 810 L1130 840 M1130 810 L1100 840" stroke="#888" stroke-width="4" stroke-linecap="round"/>
+  <text x="1115" y="890" class="strong center rtl">ثبت سفارش انجام نشد</text>
+  <text x="1115" y="916" class="body center rtl">هنگام ثبت سفارش خطایی رخ داد.</text>
+  <text x="1115" y="938" class="small center rtl">لطفاً اتصال را بررسی و دوباره تلاش کنید.</text>
+  <text x="1115" y="960" class="small center rtl" font-weight="bold">اقلام سبد شما حفظ شده‌اند</text>
+  <rect x="1020" y="977" width="190" height="30" rx="5" class="button"/>
+  <text x="1115" y="997" class="small center rtl" font-weight="bold">تلاش دوباره</text>
+  <rect x="1020" y="1012" width="190" height="26" rx="5" class="outline-button"/>
+  <text x="1115" y="1030" class="small center rtl">بازگشت به سبد</text>
+
+  <text x="750" y="1100" class="subheading center rtl">وایرفریم اولیه — مبلغ نهایی و هزینه‌های احتمالی فقط بر اساس پاسخ تأییدشده سرور نمایش داده می‌شوند؛ هیچ روش پرداختی فرض نشده است.</text>
+</svg>

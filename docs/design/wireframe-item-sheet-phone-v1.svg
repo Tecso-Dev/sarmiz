@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1120" viewBox="0 0 1500 1120">
+<defs>
+<style>
+.bg{fill:#f3f3f3}.frame{fill:#fff;stroke:#888;stroke-width:2}.phone{fill:#fff;stroke:#333;stroke-width:4}
+.box{fill:#f7f7f7;stroke:#777;stroke-width:1.5}.dark{fill:#ddd;stroke:#555;stroke-width:1.5}
+.line{stroke:#999;stroke-width:2;stroke-linecap:round}.txt{font-family:Arial,sans-serif;fill:#222;font-size:20px}
+.small{font-size:16px;fill:#444}.tiny{font-size:13px;fill:#555}.head{font-size:24px;font-weight:bold}
+.radio{fill:#fff;stroke:#555;stroke-width:2}.check{fill:#fff;stroke:#555;stroke-width:2}
+</style>
+</defs>
+<rect class="bg" width="1500" height="1120"/>
+<text class="txt head" x="60" y="52">Item Sheet — Mobile Wireframe (Low Fidelity)</text>
+<text class="txt small" x="60" y="82">Screen: item details / options / add to cart</text>
+
+<!-- Main item sheet -->
+<rect class="frame" x="40" y="115" width="690" height="950" rx="12"/>
+<text class="txt head" x="70" y="155">Main state — options and validation</text>
+<rect class="phone" x="245" y="180" width="300" height="820" rx="28"/>
+<rect class="box" x="265" y="205" width="260" height="42" rx="8"/>
+<text class="txt small" x="280" y="232">‹  بازگشت به منو</text>
+<rect class="box" x="265" y="260" width="260" height="150" rx="10"/>
+<text class="txt small" x="365" y="342">جایگاه تصویر غذا</text>
+<text class="txt head" x="265" y="450">پاستا آلفردو</text>
+<text class="txt small" x="265" y="480">توضیح کوتاه غذا در یک یا دو خط</text>
+<text class="txt small" x="265" y="515">قیمت پایه: ۲۸۰٬۰۰۰ تومان</text>
+<line class="line" x1="265" y1="535" x2="525" y2="535"/>
+<text class="txt" x="265" y="570">انتخاب اندازه *</text>
+<rect class="box" x="265" y="585" width="260" height="45" rx="7"/>
+<circle class="radio" cx="285" cy="607" r="8"/><circle cx="285" cy="607" r="4" fill="#555"/>
+<text class="txt small" x="305" y="613">معمولی</text>
+<text class="txt small" x="455" y="613">بدون هزینه</text>
+<rect class="box" x="265" y="638" width="260" height="45" rx="7"/>
+<circle class="radio" cx="285" cy="660" r="8"/>
+<text class="txt small" x="305" y="666">بزرگ</text>
+<text class="txt small" x="455" y="666">+ ۶۰٬۰۰۰</text>
+<text class="txt" x="265" y="720">افزودنی‌ها (اختیاری)</text>
+<rect class="box" x="265" y="735" width="260" height="42" rx="7"/>
+<rect class="check" x="277" y="747" width="17" height="17" rx="3"/>
+<text class="txt small" x="305" y="763">پنیر اضافه</text>
+<text class="txt small" x="455" y="763">+ ۳۰٬۰۰۰</text>
+<rect class="box" x="265" y="784" width="260" height="42" rx="7"/>
+<rect class="check" x="277" y="796" width="17" height="17" rx="3"/>
+<text class="txt small" x="305" y="812">قارچ اضافه</text>
+<text class="txt small" x="455" y="812">+ ۲۰٬۰۰۰</text>
+<text class="txt tiny" x="265" y="850">* انتخاب یک اندازه الزامی است</text>
+<text class="txt tiny" x="265" y="870">نمونه خطا: لطفاً اندازه را انتخاب کنید</text>
+<rect class="dark" x="265" y="885" width="260" height="48" rx="8"/>
+<text class="txt" x="325" y="916">افزودن به سبد خرید</text>
+<text class="txt tiny" x="265" y="960">تعداد:  −   ۱   +</text>
+
+<!-- Loading -->
+<rect class="frame" x="760" y="115" width="330" height="455" rx="12"/>
+<text class="txt head" x="785" y="155">Loading</text>
+<rect class="phone" x="820" y="180" width="210" height="350" rx="24"/>
+<rect class="box" x="840" y="200" width="170" height="32" rx="6"/>
+<rect class="box" x="840" y="245" width="170" height="105" rx="8"/>
+<rect class="box" x="840" y="365" width="120" height="14" rx="5"/>
+<rect class="box" x="840" y="390" width="170" height="12" rx="5"/>
+<rect class="box" x="840" y="425" width="170" height="34" rx="6"/>
+<rect class="box" x="840" y="470" width="170" height="38" rx="6"/>
+<text class="txt tiny" x="865" y="520">در حال بارگذاری…</text>
+
+<!-- Empty -->
+<rect class="frame" x="1110" y="115" width="350" height="455" rx="12"/>
+<text class="txt head" x="1135" y="155">Empty</text>
+<rect class="phone" x="1180" y="180" width="210" height="350" rx="24"/>
+<rect class="box" x="1200" y="200" width="170" height="32" rx="6"/>
+<rect class="box" x="1200" y="245" width="170" height="100" rx="8"/>
+<text class="txt small" x="1215" y="390">گزینه‌ای برای این غذا</text>
+<text class="txt small" x="1230" y="415">تعریف نشده است</text>
+<rect class="dark" x="1200" y="450" width="170" height="38" rx="6"/>
+<text class="txt tiny" x="1240" y="474">بازگشت به منو</text>
+
+<!-- Error -->
+<rect class="frame" x="760" y="610" width="700" height="455" rx="12"/>
+<text class="txt head" x="785" y="650">Error</text>
+<rect class="phone" x="1000" y="675" width="210" height="350" rx="24"/>
+<rect class="box" x="1020" y="695" width="170" height="32" rx="6"/>
+<rect class="box" x="1020" y="740" width="170" height="100" rx="8"/>
+<text class="txt small" x="1045" y="885">بارگذاری غذا ناموفق بود</text>
+<text class="txt tiny" x="1040" y="910">اتصال را بررسی و دوباره تلاش کنید</text>
+<rect class="dark" x="1020" y="935" width="170" height="38" rx="6"/>
+<text class="txt tiny" x="1075" y="959">تلاش دوباره</text>
+
+<text class="txt small" x="60" y="1095">Notes: Radio = choose one required size; Checkbox = choose zero or more extras. Low-fidelity layout, not final visual styling.</text>
+</svg>
