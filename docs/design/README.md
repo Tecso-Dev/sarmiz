@@ -37,17 +37,17 @@ final-guest-menu-phone-v1.png
 
 وایرفریم‌های محدوده‌ی `W1-WEB-3` ساخته شده‌اند:
 
-- [x] منوی مهمان (`/t/:qrToken`)
+- [x] منوی مهمان (<span dir="ltr">`/t/:qrToken`</span>)
   - [wireframe-guest-menu-phone-v1.svg](wireframe-guest-menu-phone-v1.svg)
 - [x] برگه‌ی آیتم با گزینه‌ها
   - [wireframe-item-sheet-phone-v1.svg](wireframe-item-sheet-phone-v1.svg)
 - [x] سبد و ثبت سفارش
   - [wireframe-cart-checkout-phone-v1.svg](wireframe-cart-checkout-phone-v1.svg)
-- [x] صفحه‌ی وضعیت سفارش (`/o/:orderId`)
+- [x] صفحه‌ی وضعیت سفارش (<span dir="ltr">`/o/:orderId`</span>)
   - [wireframe-order-status-phone-v1.svg](wireframe-order-status-phone-v1.svg)
 - [x] ویرایشگر منو در پنل
   - [wireframe-menu-editor-desktop-v1.svg](wireframe-menu-editor-desktop-v1.svg)
-- [x] صفحه‌ی آشپزخانه (`/panel/kitchen`)
+- [x] صفحه‌ی آشپزخانه (<span dir="ltr">`/panel/kitchen`</span>)
   - [wireframe-kitchen-tablet-v1.svg](wireframe-kitchen-tablet-v1.svg)
 
 هر شش وایرفریم شامل حالت‌های اصلی، بارگذاری، خالی و خطا هستند. منوی مهمان نیز در دو زبان فارسی (RTL) و انگلیسی (LTR) طراحی شده است.
