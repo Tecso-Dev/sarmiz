@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1780" viewBox="0 0 1600 1780" role="img" aria-labelledby="title desc">
+  <title id="title">Sarmiz — Kitchen Tablet Wireframe v1</title>
+  <desc id="desc">Low-fidelity Persian RTL landscape tablet kitchen screen with main, loading, empty, and error states.</desc>
+  <defs>
+    <style>
+      * { box-sizing: border-box; }
+      text { font-family: Vazirmatn, Tahoma, sans-serif; fill: #222; }
+      .canvas { fill: #f4f4f4; }
+      .frame { fill: #fff; stroke: #555; stroke-width: 2; }
+      .panel { fill: #fafafa; stroke: #777; stroke-width: 1.5; }
+      .card { fill: #fff; stroke: #888; stroke-width: 1.5; }
+      .muted { fill: #666; }
+      .light { fill: #e8e8e8; }
+      .line { stroke: #999; stroke-width: 1.5; }
+      .heavy { stroke: #555; stroke-width: 2; }
+      .title { font-size: 30px; font-weight: 700; }
+      .section { font-size: 22px; font-weight: 700; }
+      .body { font-size: 18px; }
+      .small { font-size: 15px; }
+      .tiny { font-size: 13px; }
+      .button { fill: #eee; stroke: #555; stroke-width: 1.5; }
+      .buttonText { font-size: 17px; font-weight: 600; }
+      .rtl { direction: rtl; unicode-bidi: plaintext; text-anchor: end; }
+      .center { text-anchor: middle; }
+      .left { text-anchor: start; }
+      .skeleton { fill: #e5e5e5; stroke: #d0d0d0; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect class="canvas" width="1600" height="1780"/>
+  <text x="800" y="48" class="title center">Sarmiz — وایرفریم آشپزخانه تبلت v1</text>
+  <text x="800" y="78" class="small muted center">Low-fidelity • Persian RTL • Landscape Tablet • /panel/kitchen</text>
+
+  <!-- MAIN STATE -->
+  <rect x="35" y="105" width="1530" height="1045" rx="12" class="frame"/>
+  <text x="1525" y="148" class="section rtl">۱. حالت اصلی — آشپزخانه (Main State)</text>
+  <rect x="60" y="172" width="1480" height="76" rx="7" class="panel"/>
+  <text x="1505" y="218" class="title rtl">آشپزخانه</text>
+  <text x="1040" y="216" class="body rtl">نام کافه</text>
+  <rect x="250" y="190" width="220" height="40" rx="20" class="light" stroke="#888"/>
+  <circle cx="440" cy="210" r="7" fill="#888"/>
+  <text x="420" y="216" class="small rtl">وضعیت اتصال</text>
+  <text x="95" y="216" class="small muted">Sarmiz</text>
+
+  <!-- Three columns, RTL order: new on right, preparing center, ready left -->
+  <rect x="1060" y="270" width="455" height="840" rx="8" class="panel"/>
+  <rect x="572" y="270" width="455" height="840" rx="8" class="panel"/>
+  <rect x="85" y="270" width="455" height="840" rx="8" class="panel"/>
+
+  <rect x="1060" y="270" width="455" height="66" rx="8" class="light"/>
+  <rect x="572" y="270" width="455" height="66" rx="8" class="light"/>
+  <rect x="85" y="270" width="455" height="66" rx="8" class="light"/>
+  <text x="1287" y="312" class="section center">سفارش‌های جدید</text>
+  <text x="799" y="312" class="section center">در حال آماده‌سازی</text>
+  <text x="312" y="312" class="section center">آماده تحویل</text>
+
+  <!-- New order card -->
+  <rect x="1080" y="355" width="415" height="340" rx="8" class="card"/>
+  <text x="1470" y="393" class="section rtl">سفارش #۱۰۲۴</text>
+  <text x="1470" y="425" class="body rtl">میز ۱۲</text>
+  <text x="1105" y="425" class="small left muted">زمان ثبت: نمونه</text>
+  <line x1="1100" y1="442" x2="1475" y2="442" class="line"/>
+  <text x="1470" y="480" class="body rtl">پاستا آلفردو</text>
+  <text x="1110" y="480" class="body left">× ۱</text>
+  <text x="1470" y="520" class="body rtl">لیموناد</text>
+  <text x="1110" y="520" class="body left">× ۱</text>
+  <rect x="1100" y="545" width="375" height="58" rx="5" class="light"/>
+  <text x="1455" y="581" class="small rtl">یادداشت: پنیر اضافه</text>
+  <rect x="1100" y="625" width="375" height="52" rx="6" class="button"/>
+  <text x="1287" y="658" class="buttonText center">شروع آماده‌سازی</text>
+
+  <!-- Preparing order card -->
+  <rect x="592" y="355" width="415" height="340" rx="8" class="card"/>
+  <text x="982" y="393" class="section rtl">سفارش #۱۰۲۱</text>
+  <text x="982" y="425" class="body rtl">میز ۰۸</text>
+  <text x="617" y="425" class="small left muted">زمان ثبت: نمونه</text>
+  <line x1="612" y1="442" x2="987" y2="442" class="line"/>
+  <text x="982" y="480" class="body rtl">پاستا آلفردو</text>
+  <text x="622" y="480" class="body left">× ۲</text>
+  <text x="982" y="520" class="body rtl">یادداشت: بدون پیاز</text>
+  <rect x="612" y="545" width="375" height="58" rx="5" class="light"/>
+  <text x="967" y="581" class="small rtl">در حال آماده‌سازی</text>
+  <rect x="612" y="625" width="375" height="52" rx="6" class="button"/>
+  <text x="799" y="658" class="buttonText center">علامت‌گذاری به‌عنوان آماده</text>
+
+  <!-- Ready order card -->
+  <rect x="105" y="355" width="415" height="340" rx="8" class="card"/>
+  <text x="495" y="393" class="section rtl">سفارش #۱۰۱۸</text>
+  <text x="495" y="425" class="body rtl">میز ۰۳</text>
+  <text x="130" y="425" class="small left muted">زمان ثبت: نمونه</text>
+  <line x1="125" y1="442" x2="500" y2="442" class="line"/>
+  <text x="495" y="480" class="body rtl">قهوه</text>
+  <text x="135" y="480" class="body left">× ۲</text>
+  <text x="495" y="520" class="body rtl">لیموناد</text>
+  <text x="135" y="520" class="body left">× ۱</text>
+  <rect x="125" y="545" width="375" height="58" rx="5" class="light"/>
+  <text x="480" y="581" class="small rtl">آماده تحویل</text>
+  <rect x="125" y="625" width="375" height="52" rx="6" class="button"/>
+  <text x="312" y="658" class="buttonText center">تحویل شد</text>
+
+  <!-- additional neutral card placeholders -->
+  <rect x="1080" y="715" width="415" height="150" rx="8" class="card"/>
+  <text x="1470" y="755" class="body rtl">کارت سفارش بعدی</text>
+  <line x1="1105" y1="775" x2="1470" y2="775" class="line"/>
+  <rect x="1105" y="795" width="350" height="18" rx="4" class="skeleton"/>
+  <rect x="1105" y="825" width="250" height="18" rx="4" class="skeleton"/>
+  <rect x="592" y="715" width="415" height="150" rx="8" class="card"/>
+  <text x="982" y="755" class="body rtl">کارت سفارش بعدی</text>
+  <line x1="617" y1="775" x2="982" y2="775" class="line"/>
+  <rect x="617" y="795" width="350" height="18" rx="4" class="skeleton"/>
+  <rect x="617" y="825" width="250" height="18" rx="4" class="skeleton"/>
+  <rect x="105" y="715" width="415" height="150" rx="8" class="card"/>
+  <text x="495" y="755" class="body rtl">کارت سفارش بعدی</text>
+  <line x1="130" y1="775" x2="495" y2="775" class="line"/>
+  <rect x="130" y="795" width="350" height="18" rx="4" class="skeleton"/>
+  <rect x="130" y="825" width="250" height="18" rx="4" class="skeleton"/>
+
+  <text x="800" y="1080" class="small muted center">نمایش سفارش‌های قابل آماده‌سازی؛ سفارش پرداخت‌نشده در این صفحه نمایش داده نمی‌شود.</text>
+
+  <!-- LOADING STATE -->
+  <rect x="35" y="1180" width="490" height="555" rx="12" class="frame"/>
+  <text x="500" y="1225" class="section rtl">۲. بارگذاری (Loading)</text>
+  <text x="280" y="1280" class="body center">در حال دریافت سفارش‌ها...</text>
+  <rect x="65" y="1310" width="430" height="115" rx="8" class="panel"/>
+  <rect x="85" y="1330" width="190" height="20" rx="4" class="skeleton"/>
+  <rect x="85" y="1365" width="370" height="16" rx="4" class="skeleton"/>
+  <rect x="85" y="1393" width="300" height="16" rx="4" class="skeleton"/>
+  <rect x="65" y="1440" width="430" height="115" rx="8" class="panel"/>
+  <rect x="85" y="1460" width="190" height="20" rx="4" class="skeleton"/>
+  <rect x="85" y="1495" width="370" height="16" rx="4" class="skeleton"/>
+  <rect x="85" y="1523" width="300" height="16" rx="4" class="skeleton"/>
+  <rect x="65" y="1570" width="430" height="115" rx="8" class="panel"/>
+  <rect x="85" y="1590" width="190" height="20" rx="4" class="skeleton"/>
+  <rect x="85" y="1625" width="370" height="16" rx="4" class="skeleton"/>
+  <rect x="85" y="1653" width="300" height="16" rx="4" class="skeleton"/>
+
+  <!-- EMPTY STATE -->
+  <rect x="555" y="1180" width="490" height="555" rx="12" class="frame"/>
+  <text x="1020" y="1225" class="section rtl">۳. حالت خالی (Empty)</text>
+  <circle cx="800" cy="1400" r="72" fill="#f0f0f0" stroke="#888" stroke-width="2"/>
+  <rect x="760" y="1368" width="80" height="60" rx="5" fill="none" stroke="#777" stroke-width="2"/>
+  <line x1="760" y1="1388" x2="840" y2="1388" class="line"/>
+  <text x="800" y="1515" class="body center">در حال حاضر سفارش فعالی وجود ندارد</text>
+  <text x="800" y="1550" class="small muted center">سفارش‌های جدید در اینجا نمایش داده می‌شوند.</text>
+
+  <!-- ERROR STATE -->
+  <rect x="1075" y="1180" width="490" height="555" rx="12" class="frame"/>
+  <text x="1540" y="1225" class="section rtl">۴. حالت خطا (Error)</text>
+  <circle cx="1320" cy="1400" r="72" fill="#f0f0f0" stroke="#888" stroke-width="2"/>
+  <text x="1320" y="1422" class="title center">!</text>
+  <text x="1320" y="1515" class="body center">دریافت سفارش‌ها ناموفق بود</text>
+  <text x="1320" y="1550" class="small muted center">اتصال را بررسی و دوباره تلاش کنید.</text>
+  <rect x="1200" y="1590" width="240" height="58" rx="7" class="button"/>
+  <text x="1320" y="1627" class="buttonText center">تلاش مجدد</text>
+
+  <text x="800" y="1760" class="tiny muted center">Sarmiz • Kitchen wireframe • v1</text>
+</svg>
