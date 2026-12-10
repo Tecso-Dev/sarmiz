@@ -103,7 +103,7 @@ The team adds the real commands here in week 1, once the local environment exist
 
 | Task | Command |
 |---|---|
-| Start local infrastructure | to be added in week 1 |
+| Start local infrastructure | `make setup` (first time), then `make up` |
 | Run one service | to be added in week 1 |
 | Run all tests | to be added in week 1 |
 | Generate code from proto | to be added in week 1 |
