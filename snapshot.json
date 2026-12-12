@@ -1,0 +1,146 @@
+{
+ "generated_at": "2026-12-12T12:09:34Z",
+ "prs": {
+  "119": {
+   "state": "open",
+   "title": "Platform/w1 pa 1 local environment",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/119",
+   "author": "Moh4mmadNSZ",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-12T12:09:19Z"
+   ]
+  },
+  "118": {
+   "state": "open",
+   "title": "feat(web): add design tokens and base UI components (W1-WEB-2)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/118",
+   "author": "elshan85-mhz",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-10T06:58:34Z"
+   ]
+  },
+  "117": {
+   "state": "open",
+   "title": "docs(design): add main page wireframes (W1-WEB-3)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/117",
+   "author": "elshan85-mhz",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-10T06:58:32Z"
+   ]
+  },
+  "116": {
+   "state": "merged",
+   "title": "docs(pm): align the plan banner and the status page with baseline v2 (W0-M-2)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/116",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "115": {
+   "state": "open",
+   "title": "feat(web): implement menu editor",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/115",
+   "author": "elshan85-mhz",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-07T08:13:43Z"
+   ]
+  },
+  "103": {
+   "state": "merged",
+   "title": "docs(pm): add the project management pack and baseline v2 (W0-M-2)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/103",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "101": {
+   "state": "open",
+   "title": "feat(order): implement CreateOrder (W2-ORD-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/101",
+   "author": "Moh4mmadNSZ",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-06T07:57:11Z"
+   ]
+  },
+  "100": {
+   "state": "merged",
+   "title": "build(deps-dev): bump minimatch from 11.0.9 to 11.0.10 in /web",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/100",
+   "author": "app/dependabot",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|APPROVED|2026-12-05T12:18:09Z"
+   ]
+  },
+  "99": {
+   "state": "merged",
+   "title": "build(deps-dev): bump cross-spawn from 7.0.6 to 7.1.2 in /web",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/99",
+   "author": "app/dependabot",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|APPROVED|2026-12-05T12:17:00Z"
+   ]
+  },
+  "98": {
+   "state": "merged",
+   "title": "docs(decisions): split roles between two people and apply the first cut (W0-M-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/98",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "97": {
+   "state": "merged",
+   "title": "docs(decisions): record hosting, database and SMS decisions (W0-M-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/97",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "96": {
+   "state": "merged",
+   "title": "docs(decisions): record final name and interim domain (W0-M-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/96",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "95": {
+   "state": "merged",
+   "title": "feat(web): scaffold React TypeScript app (W1-WEB-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/95",
+   "author": "elshan85-mhz",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|APPROVED|2026-12-05T12:01:42Z"
+   ]
+  },
+  "94": {
+   "state": "merged",
+   "title": "docs(brand): add logo set and redesign the README",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/94",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "92": {
+   "state": "merged",
+   "title": "feat(order): add order data model (W1-ORD-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/92",
+   "author": "Moh4mmadNSZ",
+   "requested": [
+    "sahandmusanezhad"
+   ],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-11-22T18:32:47Z",
+    "sobhanaz|APPROVED|2026-11-26T10:14:32Z"
+   ]
+  }
+ }
+}
