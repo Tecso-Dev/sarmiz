@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"strconv"
 	"strings"
+	"unicode"
 )
 
 // Load reads environment variables into a configuration struct.
@@ -30,15 +32,7 @@ func Load[T any]() (T, error) {
 
 		name := field.Tag.Get("env")
 		if name == "" {
-			name = strings.ToUpper(field.Name)
-		}
-
-		if target.Kind() != reflect.String {
-			return cfg, fmt.Errorf(
-				"config: field %s must be a string; unsupported type %s",
-				field.Name,
-				target.Kind(),
-			)
+			name = envName(field.Name)
 		}
 
 		raw, exists := os.LookupEnv(name)
@@ -49,10 +43,61 @@ func Load[T any]() (T, error) {
 			continue
 		}
 
-		target.SetString(raw)
+		if err := setValue(target, raw); err != nil {
+			return cfg, fmt.Errorf("config: environment variable %s: %w", name, err)
+		}
 	}
 
 	return cfg, nil
+}
+
+func envName(name string) string {
+	var result strings.Builder
+
+	for i, r := range name {
+		if unicode.IsUpper(r) && i > 0 {
+			prev := rune(name[i-1])
+			nextIsLower := i+1 < len(name) && unicode.IsLower(rune(name[i+1]))
+
+			if unicode.IsLower(prev) || unicode.IsDigit(prev) ||
+				(unicode.IsUpper(prev) && nextIsLower) {
+				result.WriteByte('_')
+			}
+		}
+
+		result.WriteRune(unicode.ToUpper(r))
+	}
+
+	return result.String()
+}
+
+func setValue(target reflect.Value, raw string) error {
+	switch target.Kind() {
+	case reflect.String:
+		target.SetString(raw)
+	case reflect.Bool:
+		value, err := strconv.ParseBool(raw)
+		if err != nil {
+			return fmt.Errorf("expected a boolean: %w", err)
+		}
+		target.SetBool(value)
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		value, err := strconv.ParseInt(raw, 10, target.Type().Bits())
+		if err != nil {
+			return fmt.Errorf("expected an integer: %w", err)
+		}
+		target.SetInt(value)
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		value, err := strconv.ParseUint(raw, 10, target.Type().Bits())
+		if err != nil {
+			return fmt.Errorf("expected an unsigned integer: %w", err)
+		}
+		target.SetUint(value)
+	default:
+		return fmt.Errorf("unsupported field type %s", target.Kind())
+	}
+
+	return nil
 }
 
 // MustLoad reads configuration and panics if validation fails.

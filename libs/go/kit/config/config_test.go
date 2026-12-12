@@ -53,17 +53,59 @@ func TestLoadAllowsMissingOptionalVariable(t *testing.T) {
 }
 
 type invalidConfig struct {
-	Port int `env:"APP_PORT"`
+	Values []string `env:"APP_VALUES"`
 }
 
 func TestLoadRejectsUnsupportedFieldType(t *testing.T) {
-	t.Setenv("APP_PORT", "")
+	t.Setenv("APP_VALUES", "one,two")
 
 	_, err := Load[invalidConfig]()
 	if err == nil {
 		t.Fatal("Load() error = nil, want unsupported-type error")
 	}
-	if !strings.Contains(err.Error(), "Port") {
+	if !strings.Contains(err.Error(), "APP_VALUES") {
 		t.Errorf("error = %q, want field name", err)
+	}
+}
+
+type typedConfig struct {
+	DatabaseURL    string
+	MaxConnections int
+	EnableMetrics  bool
+}
+
+func TestLoadConvertsFieldNamesAndTypes(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/test")
+	t.Setenv("MAX_CONNECTIONS", "10")
+	t.Setenv("ENABLE_METRICS", "true")
+
+	cfg, err := Load[typedConfig]()
+	if err != nil {
+		t.Fatalf("Load() error = %v", err)
+	}
+
+	if cfg.DatabaseURL != "postgres://localhost/test" {
+		t.Errorf("DatabaseURL = %q", cfg.DatabaseURL)
+	}
+	if cfg.MaxConnections != 10 {
+		t.Errorf("MaxConnections = %d, want 10", cfg.MaxConnections)
+	}
+	if !cfg.EnableMetrics {
+		t.Error("EnableMetrics = false, want true")
+	}
+}
+
+func TestLoadRejectsInvalidInteger(t *testing.T) {
+	t.Setenv("SERVICE_NAME", "order")
+	t.Setenv("MAX_CONNECTIONS", "many")
+
+	_, err := Load[struct {
+		MaxConnections int
+	}]()
+	if err == nil {
+		t.Fatal("Load() error = nil, want invalid integer error")
+	}
+	if !strings.Contains(err.Error(), "MAX_CONNECTIONS") {
+		t.Errorf("error = %q, want environment variable name", err)
 	}
 }
