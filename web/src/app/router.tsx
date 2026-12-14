@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { createBrowserRouter } from 'react-router'
 import {
   HomePage,
@@ -11,7 +11,7 @@ import {
   Loading,
 } from './routeComponents'
 
-const router = createBrowserRouter([
+const routes = [
   {
     path: '/',
     element: (
@@ -68,6 +68,21 @@ const router = createBrowserRouter([
       </Suspense>
     ),
   },
-])
+]
+
+if (import.meta.env.DEV) {
+  const ComponentShowcase = lazy(() => import('../routes/dev/ComponentShowcase'))
+
+  routes.push({
+    path: '/dev/components',
+    element: (
+      <Suspense fallback={<Loading />}>
+        <ComponentShowcase />
+      </Suspense>
+    ),
+  })
+}
+
+const router = createBrowserRouter(routes)
 
 export default router
