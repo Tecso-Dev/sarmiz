@@ -79,13 +79,21 @@ deploy/
 - [فصل ۲۱: پشتیبان‌گیری و بازیابی](../docs/guide/21-backup-and-recovery.md)
 - [مشخصات فنی](../docs/SPEC.md): بخش‌های ۵، ۱۲، ۱۴، ۱۵ و ۱۷.
 
-</div>
+
 
 ## ۶. محیط محلی (W1-PA-1)
+
+### پیش‌نیازهای Windows
+
+روش پیشنهادی در Windows 10/11، استفاده از WSL2 همراه با Docker Desktop است. Docker Desktop باید با WSL2 integration فعال و پشتیبانی از Linux containers تنظیم شده باشد. داخل توزیع Linux در WSL2 نیز باید Git، GNU Make، Bash و Docker CLI در دسترس باشند. دستورات زیر را از ترمینال WSL2 اجرا کنید، نه مستقیماً از PowerShell؛ زیرا `make setup` یک اسکریپت Bash را اجرا می‌کند.
+
+روش جایگزین، استفاده از Git Bash به همراه GNU Make و Docker CLI نصب‌شده و قابل دسترس است. در این حالت نیز Docker باید بتواند به Docker Engine مربوط به Linux containers متصل شود.
 
 ### راه‌اندازی
 
 از ریشه مخزن اجرا کنید:
+
+</div>
 
 ```bash
 make setup
@@ -94,7 +102,9 @@ make up
 make ps
 ```
 
-`make setup` فایل محلی `.env` را فقط در صورت نبودن آن می‌سازد. این فایل شامل اعتبارنامه‌های محلی است و نباید commit شود.
+<div dir="rtl">
+
+`make setup` فایل محلی <span dir="ltr">`.env`</span> را فقط در صورت نبودن آن می‌سازد. این فایل شامل اعتبارنامه‌های محلی است و نباید commit شود.
 
 برای توقف محیط از `make down`، مشاهده گزارش‌ها از `make logs` و بررسی جداسازی دسترسی دیتابیس‌ها از `make isolation` استفاده کنید.
 
@@ -114,3 +124,5 @@ make ps
 ### Object storage
 
 سرویس `bucket-init` دو bucket با نام‌های `sarmiz-media` و `sarmiz-imports` را در RustFS ایجاد می‌کند. این تنظیم برای توسعه محلی است؛ نسخه imageها و تنظیمات امنیتی محیط‌های استقرار باید جداگانه تعیین شوند.
+
+</div>
