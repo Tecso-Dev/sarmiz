@@ -50,7 +50,7 @@ services:
     restart: unless-stopped
 
   rustfs:
-    image: rustfs/rustfs:latest
+    image: rustfs/rustfs:1.0.7
     command: ["/data"]
     environment:
       RUSTFS_VOLUMES: /data
@@ -75,7 +75,7 @@ services:
     restart: unless-stopped
 
   bucket-init:
-    image: rustfs/rc:latest
+    image: rustfs/rc:v0.1.38
     depends_on:
       rustfs:
         condition: service_healthy
@@ -88,6 +88,7 @@ services:
         /usr/bin/rc alias set local http://rustfs:9000 "$$RUSTFS_ACCESS_KEY" "$$RUSTFS_SECRET_KEY"
         /usr/bin/rc mb --ignore-existing local/sarmiz-media
         /usr/bin/rc mb --ignore-existing local/sarmiz-imports
+        # Keep the service running so Compose can monitor bucket health with --wait.
         while true; do
           /usr/bin/rc ls local/sarmiz-media >/dev/null
           /usr/bin/rc ls local/sarmiz-imports >/dev/null
