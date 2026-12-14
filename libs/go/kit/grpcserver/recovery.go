@@ -1,0 +1,66 @@
+package grpcserver
+
+import (
+	"context"
+	"log/slog"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+// RecoveryUnaryInterceptor recovers panics from unary RPC handlers.
+func RecoveryUnaryInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
+	return func(
+		ctx context.Context,
+		req any,
+		info *grpc.UnaryServerInfo,
+		handler grpc.UnaryHandler,
+	) (resp any, err error) {
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				logPanic(logger, ctx, info.FullMethod)
+				resp = nil
+				err = status.Error(codes.Internal, "internal error")
+			}
+		}()
+
+		return handler(ctx, req)
+	}
+}
+
+// RecoveryStreamInterceptor recovers panics from streaming RPC handlers.
+func RecoveryStreamInterceptor(logger *slog.Logger) grpc.StreamServerInterceptor {
+	return func(
+		srv any,
+		stream grpc.ServerStream,
+		info *grpc.StreamServerInfo,
+		handler grpc.StreamHandler,
+	) (err error) {
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				logPanic(logger, stream.Context(), info.FullMethod)
+				err = status.Error(codes.Internal, "internal error")
+			}
+		}()
+
+		return handler(srv, stream)
+	}
+}
+
+func logPanic(logger *slog.Logger, ctx context.Context, method string) {
+	if logger == nil {
+		return
+	}
+
+	attrs := []any{
+		slog.String("grpc_method", method),
+		slog.String("event", "grpc_panic_recovered"),
+	}
+
+	if requestID := RequestID(ctx); requestID != "" {
+		attrs = append(attrs, slog.String("request_id", requestID))
+	}
+
+	logger.ErrorContext(ctx, "gRPC handler panic recovered", attrs...)
+}
