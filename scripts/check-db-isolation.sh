@@ -18,7 +18,7 @@ check_allowed() {
 
   if ! output=$("${compose[@]}" exec -T \
     -e PGPASSWORD="$password" postgres \
-    psql -X -w -h 127.0.0.1 -U "${role}_app" \
+    psql -X -w -h postgres -U "${role}_app" \
     -d "$db" -v ON_ERROR_STOP=1 -Atqc 'SELECT 1' 2>&1); then
     echo "FAIL: ${role}_app cannot access its own database: $db"
     echo "$output"
@@ -39,7 +39,7 @@ check_denied() {
 
   if output=$("${compose[@]}" exec -T \
     -e PGPASSWORD="$password" postgres \
-    psql -X -w -h 127.0.0.1 -U "${role}_app" \
+    psql -X -w -h postgres -U "${role}_app" \
     -d "$db" -v ON_ERROR_STOP=1 -Atqc 'SELECT 1' 2>&1); then
     echo "FAIL: ${role}_app unexpectedly accessed $db"
     exit 1
