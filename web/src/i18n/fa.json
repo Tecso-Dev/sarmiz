@@ -38,5 +38,9 @@
     "modalDescription": "این یک پنجره‌ی مودال نمونه است.",
     "sheetTitle": "شیت نمونه",
     "sheetDescription": "این یک پنل شیت نمونه است."
+  },
+  "common": {
+    "closeMessage": "بستن پیام",
+    "close": "بستن"
   }
 }

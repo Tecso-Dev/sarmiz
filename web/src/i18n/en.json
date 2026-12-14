@@ -38,5 +38,9 @@
     "modalDescription": "This is an example modal dialog.",
     "sheetTitle": "Example Sheet",
     "sheetDescription": "This is an example sheet panel."
+  },
+  "common": {
+    "closeMessage": "Close message",
+    "close": "Close"
   }
 }

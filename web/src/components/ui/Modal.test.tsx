@@ -1,10 +1,41 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import i18n from '../../i18n/config'
 import Modal from './Modal'
 
 describe('Modal', () => {
+  afterEach(async () => {
+    await act(async () => {
+      await i18n.changeLanguage('fa')
+    })
+  })
+
+  it('uses the Persian close label by default', () => {
+    render(
+      <Modal open onClose={() => {}} title="تأیید سفارش">
+        محتوای آزمایشی
+      </Modal>,
+    )
+
+    expect(screen.getByRole('button', { name: 'بستن' })).toBeInTheDocument()
+  })
+
+  it('uses the English close label by default', async () => {
+    await act(async () => {
+      await i18n.changeLanguage('en')
+    })
+
+    render(
+      <Modal open onClose={() => {}} title="Confirm order">
+        Test content
+      </Modal>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  })
+
   it('renders its title and children when open', () => {
     render(
       <Modal open onClose={() => {}} title="تأیید سفارش">

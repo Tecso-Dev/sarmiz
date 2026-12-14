@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import Dialog from './internal/Dialog'
 
@@ -10,14 +11,10 @@ type ModalProps = {
   className?: string
 }
 
-function Modal({
-  open,
-  onClose,
-  title,
-  children,
-  closeLabel = 'بستن',
-  className = '',
-}: ModalProps) {
+function Modal({ open, onClose, title, children, closeLabel, className = '' }: ModalProps) {
+  const { t } = useTranslation()
+  const resolvedCloseLabel = closeLabel ?? t('common.close')
+
   return (
     <Dialog
       open={open}
@@ -37,7 +34,7 @@ function Modal({
             onClick={onClose}
             className="min-h-11 min-w-11 rounded-lg text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso"
           >
-            {closeLabel}
+            {resolvedCloseLabel}
           </button>
         </header>
 

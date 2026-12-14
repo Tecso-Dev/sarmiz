@@ -1,10 +1,41 @@
-﻿import { fireEvent, render, screen } from '@testing-library/react'
+﻿import { act, fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import i18n from '../../i18n/config'
 import Sheet from './Sheet'
 
 describe('Sheet', () => {
+  afterEach(async () => {
+    await act(async () => {
+      await i18n.changeLanguage('fa')
+    })
+  })
+
+  it('uses the Persian close label by default', () => {
+    render(
+      <Sheet open onClose={() => {}} title="جزئیات غذا">
+        محتوای پنل
+      </Sheet>,
+    )
+
+    expect(screen.getByRole('button', { name: 'بستن' })).toBeInTheDocument()
+  })
+
+  it('uses the English close label by default', async () => {
+    await act(async () => {
+      await i18n.changeLanguage('en')
+    })
+
+    render(
+      <Sheet open onClose={() => {}} title="Food details">
+        Panel content
+      </Sheet>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  })
+
   it('restores focus to the opener when the sheet closes', async () => {
     const user = userEvent.setup()
 

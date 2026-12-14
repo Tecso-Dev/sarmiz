@@ -1,5 +1,6 @@
 ﻿import '@testing-library/jest-dom/vitest'
 import { beforeAll } from 'vitest'
+import '../i18n/config'
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () {

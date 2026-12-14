@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { HTMLAttributes } from 'react'
 
 type ToastProps = HTMLAttributes<HTMLDivElement> & {
@@ -11,10 +12,13 @@ function Toast({
   message,
   variant = 'info',
   onClose,
-  closeLabel = 'بستن پیام',
+  closeLabel,
   className = '',
   ...props
 }: ToastProps) {
+  const { t } = useTranslation()
+  const resolvedCloseLabel = closeLabel ?? t('common.closeMessage')
+
   const variants = {
     success: 'border-success text-success',
     error: 'border-error text-error',
@@ -36,7 +40,7 @@ function Toast({
         <button
           type="button"
           onClick={onClose}
-          aria-label={closeLabel}
+          aria-label={resolvedCloseLabel}
           className="min-h-11 min-w-11 shrink-0 rounded-lg text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso"
         >
           ×
