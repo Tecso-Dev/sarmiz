@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
-  title: sarmiz/example/v1/example.proto
-  version: version not set
+  title: Sarmiz API
+  version: 1.0.0
 paths:
   /api/v1/example:
     post:

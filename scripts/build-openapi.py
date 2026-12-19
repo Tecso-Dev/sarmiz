@@ -4,8 +4,9 @@
 Run `cd proto && buf generate` first. The grpc-gateway plugin writes one
 Swagger 2.0 JSON per proto file under proto/.gen/openapiv2/; this script
 merges them into a single document and converts it to OpenAPI 3 YAML with
-swagger2openapi (pinned version, run through npx). The result is committed
-and must never be hand-edited.
+swagger2openapi (pinned version, run through npx). The document metadata
+(title and version) is the fixed INFO constant below, not the per-proto
+values. The result is committed and must never be hand-edited.
 """
 import json
 import shutil
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SWAGGER_DIR = ROOT / "proto" / ".gen" / "openapiv2"
 OUT = ROOT / "docs" / "api" / "openapi.yaml"
 CONVERTER = "swagger2openapi@7.0.8"
+INFO = {"title": "Sarmiz API", "version": "1.0.0"}
 
 
 def load_inputs():
@@ -30,13 +32,13 @@ def load_inputs():
     return files
 
 
-def merge_files(files):
+def merge_files(files, swagger_dir=SWAGGER_DIR):
     paths, path_owner = {}, {}
     schemas, schema_owner = {}, {}
-    tags, info = {}, None
+    tags = {}
     for f in files:
         doc = json.loads(f.read_text(encoding="utf-8"))
-        rel = f.relative_to(SWAGGER_DIR)
+        rel = f.relative_to(swagger_dir)
         for path, op in doc.get("paths", {}).items():
             if path in paths and paths[path] != op:
                 sys.exit(f"path {path} in {rel} differs from the same path in {path_owner[path]}")
@@ -48,12 +50,10 @@ def merge_files(files):
             schemas.setdefault(name, schema)
             schema_owner.setdefault(name, rel)
         for tag in doc.get("tags", []):
-            tags[tag["name"]] = tag
-        if info is None:
-            info = doc.get("info", {})
+            tags.setdefault(tag["name"], tag)
     return {
         "swagger": "2.0",
-        "info": info,
+        "info": INFO,
         "tags": list(tags.values()),
         "paths": paths,
         "definitions": schemas,
