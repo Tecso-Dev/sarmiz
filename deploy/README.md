@@ -95,7 +95,9 @@ deploy/
 
 **در Linux:**
 
-فایل `/etc/docker/daemon.json` را باز کنید و آینه‌ای که برای شما کار می‌کند را اضافه کنید:
+فایل <span dir="ltr">`/etc/docker/daemon.json`</span> را باز کنید و آینه‌ای که برای شما کار می‌کند را اضافه کنید:
+
+</div>
 
 ```json
 {
@@ -103,11 +105,17 @@ deploy/
 }
 ```
 
+<div dir="rtl">
+
 سپس Docker را ری‌استارت کنید:
+
+</div>
 
 ```bash
 sudo systemctl restart docker
 ```
+
+<div dir="rtl">
 
 **در Docker Desktop (macOS یا Windows):**
 
