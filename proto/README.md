@@ -33,7 +33,7 @@ proto/
 
 `sarmiz/example/v1/example.proto` فقط نمونه‌ی مرجع ابزار است: نشان می‌دهد annotation HTTP، قواعد `protovalidate`، متد داخلی و تولید OpenAPI چطور نوشته می‌شوند. آن را پیاده‌سازی نکن، از `gateway` به آن مسیر نده، و مسیرها یا شماره‌ی فیلدهایش را مبنای سرویس واقعی نکن. قرارداد واقعی‌ها را `W1-CORE-4` و `W1-ORD-2` می‌سازند.
 
-فایل‌های Swagger میانی در <span dir="ltr">`proto/.gen/`</span> ساخته می‌شوند و commit نمی‌شوند؛ `scripts/build-openapi.py` آن‌ها را در `docs/api/openapi.yaml` می‌ریزد.
+فایل‌های Swagger میانی در <span dir="ltr">`proto/.gen/`</span> ساخته می‌شوند و commit نمی‌شوند؛ `scripts/build-openapi.py` آن‌ها را در `docs/api/openapi.yaml` می‌ریزد. عنوان و نسخه‌ی سند (`Sarmiz API`، `1.0.0`) در همین اسکریپت ثابت شده‌اند، نه در فایل‌های proto؛ پس همیشه در خروجی یکسان می‌مانند.
 
 `gateway` و `realtime` سرویس gRPC کسب‌وکاری ندارند و `ai` با HTTP داخلی کار می‌کند، پس پوشه‌ی proto ندارند.
 
@@ -68,7 +68,19 @@ GOTOOLCHAIN=go1.25.11 go install github.com/grpc-ecosystem/grpc-gateway/v2/proto
 
 استاندارد Go مخزن `go 1.25.0` است و `go1.25.11` نسخه‌ی cached برای اجرای قابل تکرار است. مبدل OpenAPI (`swagger2openapi` نسخه‌ی `7.0.8`) با `npx` اجرا می‌شود و نصب جداگانه نمی‌خواهد؛ فقط Node.js لازم است، همان toolchain بخش `web`.
 
-برای اولین بار باید دسترسی به `buf.build` داشته باشی تا وابستگی‌های BSR (`protovalidate` و `googleapis`) دانلود شوند؛ بعد از آن `buf.lock` و کش محلی کافی است. برای تازه‌کردن وابستگی‌ها `cd proto && buf dep update` را اجرا کن و `buf.lock` را در همان PR commit کن؛ نسخه‌ی ماژول <span dir="ltr">`buf.build/gen/go/bufbuild/protovalidate/...`</span> در `libs/go/gen/go.mod` باید با کامیت `protovalidate` در `buf.lock` هم‌خوان بماند. `W1-PA-5` بررسی می‌کند که CI هم دسترسی به این دو دارد.
+برای اولین بار باید دسترسی به `buf.build` داشته باشی تا وابستگی‌های BSR (`protovalidate` و `googleapis`) دانلود شوند؛ بعد از آن `buf.lock` و کش محلی کافی است. اولین اجرای `npx` هم باید به `registry.npmjs.org` برسد تا `swagger2openapi` دانلود شود؛ بعد از آن کش npm کافی است. `W1-PA-5` دسترسی CI به هر دو را بررسی می‌کند. با همین نسخه‌های قفل‌شده، تولید از یک مخزن تازه عیناً تکرارپذیر است و `check-openapi.py` (بخش ۵) درستی‌اش را می‌سنجد.
+
+رابطه‌ی سه نسخه با هم: `buf.lock` کامیت ماژول `protovalidate` در BSR را قفل می‌کند (الان `474a40234d2e4b0b8fb926d19160f307`)؛ نسخه‌ی ماژول Go در `libs/go/gen/go.mod` (`v1.36.12-20261204210525-474a40234d2e.2`) همان کامیت را در دنباله‌ی pseudo-version حمل می‌کند؛ و کد تولیدی با blank import از همین ماژول، runtime قواعد `protovalidate` را می‌گیرد. برای تازه‌کردن وابستگی: `cd proto && buf dep update` را اجرا کن و `buf.lock` را در همان PR commit کن؛ بعد در `libs/go/gen` این دستور را بزن:
+
+</div>
+
+```bash
+go get buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go@<COMMIT>
+```
+
+<div dir="rtl">
+
+به‌جای <span dir="ltr">`<COMMIT>`</span> کامیت تازه‌ی `protovalidate` در `buf.lock` را بگذار و بررسی کن دنباله‌ی pseudo-version نسخه‌ی تازه با همان کامیت یکی است.
 
 ## ۵. گردش کار `buf`
 
