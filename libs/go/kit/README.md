@@ -2,7 +2,7 @@
 
 # شاسی مشترک Go: `libs/go/kit`
 
-کدی که همه‌ی سرویس‌های Go سرمیز لازم دارند و فقط یک بار نوشته می‌شود: تنظیمات، لاگ، سرور gRPC، دیتابیس، رویدادها، خطاها و ابزار تست.
+کدی که همه‌ی سرویس‌های Go سرمیز لازم دارند و فقط یک بار نوشته می‌شود: تنظیمات، لاگ، سرور gRPC، health، دیتابیس، Redis و نگاشت خطا.
 
 [مشخصات فنی](../../../docs/SPEC.md) | [فصل ۷: سرویس‌های بک‌اند](../../../docs/guide/07-backend-services.md) | [قواعد دستیار AI](../../../AGENTS.md)
 
@@ -19,57 +19,228 @@
 
 ## ۲. بسته‌ها
 
-نام بسته‌ها پیشنهاد اولیه است؛ محتوای هر کدام از کارهای `W1-PA-2` و `W1-ORD-4` و بخش ۵ مشخصات فنی می‌آید.
-
-| بسته | چه چیزی دارد | کار |
+| بسته | چه چیزی دارد | وضعیت |
 |---|---|---|
-| `config` | خواندن تنظیمات از متغیر محیطی، خطای روشن برای مقدار جاافتاده | `W1-PA-2` |
-| `log` | `log/slog` با خروجی JSON و فیلدهای `time`، `level`، `service`، `env`، `request_id`، `trace_id`، `venue_id`، `user_id`، `msg`؛ پوشاندن شماره‌ی موبایل | `W1-PA-2` |
-| `grpcserver` | راه‌اندازی سرور gRPC با interceptorهای request id، recovery، لاگ، متریک و tracing؛ graceful shutdown | `W1-PA-2` |
-| `health` | <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> و سرویس health استاندارد gRPC | `W1-PA-2` |
-| `errors` | نگاشت خطاهای سرویس به کدهای gRPC در یک جا، بدون نشت جزئیات داخلی | `W1-PA-2` |
-| `db` | ساختن pool با pgx (شروع با ۱۰ اتصال برای هر pod)، کمک‌کننده‌ی تراکنش | `W1-PA-2` |
-| `redis` | ساختن client و کمک‌کننده‌های رایج | `W1-PA-2` |
-| `events` | envelope رویداد، ساختن subject با الگوی <span dir="ltr">`sarmiz.<service>.<entity>.<event>`</span>، نوشتن ردیف outbox در تراکنش، relay که ردیف‌ها را منتشر و `sent_at` را پر می‌کند، consumer بی‌اثر در تکرار (idempotent) با حذف تکراری بر اساس شناسه‌ی رویداد، متریک `outbox_lag_seconds` | `W1-ORD-4` |
-| `auth` | خواندن metadata مطمئن (`x-user-id`، `x-venue-id`، `x-role`، `x-guest-session`) از context | بخش ۵ مشخصات فنی |
-| `testkit` | راه‌اندازی PostgreSQL، Redis و NATS واقعی برای تست یکپارچه (testcontainers-go) | بخش ۵ مشخصات فنی |
+| `config` | خواندن تنظیمات از متغیر محیطی، خطای روشن برای مقدار لازمیِ جاافتاده | موجود |
+| `log` | `log/slog` با خروجی JSON و فیلدهای بخش ۱۲ مشخصات؛ پوشاندن شماره‌ی موبایل | موجود |
+| `errors` | نگاشت خطاهای سرویس به کد gRPC در یک جا، بدون نشت جزئیات داخلی | موجود |
+| `grpcserver` | سرور gRPC با interceptorهای request id، متریک، لاگ و recovery و خاموش شدن آرام | موجود |
+| `health` | <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> و سرویس health استاندارد gRPC | موجود |
+| `db` | pool از pgx (پیش‌فرض ۱۰ اتصال برای هر pod) و کمک‌کننده‌ی تراکنش | موجود |
+| `redis` | client ردیس با ping محدود به مهلت | موجود |
+| `events` | envelope رویداد، outbox، relay و مصرف‌کننده‌ی idempotent | `W1-ORD-4` |
+| `auth` | خواندن metadata مطمئن از context | بخش ۵ مشخصات |
+| `testkit` | PostgreSQL، Redis و NATS واقعی برای تست یکپارچه | بخش ۵ مشخصات |
 
 جدول `outbox` در دیتابیس خود هر سرویس است و migrationش در پوشه‌ی همان سرویس. شاسی فقط کد خواندن و نوشتنش را دارد.
 
-همراه شاسی یک قالب «سرویس تازه» هم مستند می‌شود (`W1-PA-2`): چیدمان پوشه‌ها مثل بخش ۵ مشخصات فنی و یک `main.go` نمونه. شکلش چیزی شبیه این است، فقط برای نشان دادن ایده:
+## ۳. قالب «سرویس تازه»
+
+هفت قدم زیر نشان می‌دهد چطور یک سرویس Go تازه روی شاسی ساخته می‌شود. پوشه‌ی `services/order` همین چیدمان را دارد. قدم‌ها را به‌ترتیب بردارید؛ کد قدم ۴ یک `main.go` کامل است که قدم‌های ۱ تا ۳ را به هم وصل می‌کند.
+
+### قدم ۱ — چیدمان پوشه‌ها
+
+</div>
+
+```
+services/<name>/
+├── cmd/
+│   └── server/
+│       └── main.go
+├── internal/
+│   ├── config/
+│   ├── handler/
+│   ├── service/
+│   ├── repository/
+│   └── model/
+├── migrations/
+├── go.mod
+└── README.md
+```
+
+<div dir="rtl">
+
+Handlerها فقط ترجمه و اعتبارسنجی‌اند؛ قاعده‌ی کسب‌وکار در `service` می‌نشیند و SQL در `repository`.
+
+### قدم ۲ — ماژول و workspace
+
+ماژول سرویس را بسازید و در فهرست `use` فایل `go.work` در ریشه‌ی ریپو اضافه کنید. داخل workspace، import کردن شاسی نیاز به `require` ندارد:
+
+</div>
+
+```
+module github.com/Tecso-Dev/sarmiz/services/<name>
+
+go 1.25.0
+```
+
+<div dir="rtl">
+
+### قدم ۳ — تنظیمات
+
+نام هر فیلد به‌طور خودکار به نام متغیر محیطی تبدیل می‌شود (`DatabaseURL` می‌شود `DATABASE_URL`)؛ تگ `env` نام را عوض می‌کند و تگ <span dir="ltr">`required:"true"`</span> باعث می‌شود سرویس با پیام روشن بالا نیاید اگر متغیر جا افتاده باشد:
 
 </div>
 
 ```go
-func main() {
-	ctx := context.Background()
-	cfg := config.MustLoad[Config]()
-	logger := log.New(cfg.Service, cfg.Env)
-	pool := db.MustConnect(ctx, cfg.DatabaseURL)
-	srv := grpcserver.New(logger, grpcserver.WithHealth(pool))
-	catalogv1.RegisterVenueServiceServer(srv, handler.NewVenue(service.NewVenue(repository.New(pool))))
-	grpcserver.Run(ctx, srv, cfg.GRPCAddr)
+// Package config loads the service configuration from environment
+// variables.
+package config
+
+// Config holds everything the service needs at startup.
+type Config struct {
+	Service     string `required:"true"`
+	Env         string `required:"true"`
+	GRPCAddr    string `required:"true"`
+	HTTPAddr    string
+	DatabaseURL string `required:"true"`
+	RedisAddr   string
 }
 ```
 
 <div dir="rtl">
 
-## ۳. قاعده‌ها
+### قدم ۴ — `main.go` کامل
+
+این الگو همان معیار پذیرش `W1-PA-2` است: سیگنال `SIGTERM` زمینه‌ی کانسل را می‌دهد، `Run` بعد از آن درخواست تازه نمی‌گیرد و درخواست‌های در جریان را تا مهلت تمام می‌کند، و health و متریک‌ها روی `HTTPAddr` بالا می‌آیند. بعد از تولید کد proto (کار `W1-PA-3`) سرویس خودتان را با `RegisterService` روی `srv` ثبت کنید:
+
+</div>
+
+```go
+package main
+
+import (
+	"context"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+
+	kitconfig "github.com/Tecso-Dev/sarmiz/libs/go/kit/config"
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/db"
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/grpcserver"
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/log"
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/redis"
+	"github.com/Tecso-Dev/sarmiz/services/<name>/internal/config"
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
+	defer stop()
+
+	cfg := kitconfig.MustLoad[config.Config]()
+	logger := log.New(cfg.Service, cfg.Env)
+
+	pool, err := db.Connect(ctx, cfg.DatabaseURL)
+	if err != nil {
+		logger.Error("database connection failed", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+	defer pool.Close()
+
+	srv := grpcserver.New(logger)
+	srv.Health().Register("postgres", func(ctx context.Context) error {
+		return pool.Ping(ctx)
+	})
+
+	if cfg.RedisAddr != "" {
+		client, err := redis.New(ctx, cfg.RedisAddr)
+		if err != nil {
+			logger.Error("redis connection failed", slog.String("error", err.Error()))
+			os.Exit(1)
+		}
+		defer client.Close()
+		srv.Health().Register("redis", func(ctx context.Context) error {
+			return client.Ping(ctx).Err()
+		})
+	}
+
+	// Register the generated service here, for example:
+	// sarmizv1.RegisterVenueServiceServer(srv, handler.NewVenue(...))
+
+	if err := srv.Run(ctx, cfg.GRPCAddr, cfg.HTTPAddr); err != nil {
+		logger.Error("server error", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+}
+```
+
+<div dir="rtl">
+
+اگر `HTTPAddr` خالی باشد، فقط سرور gRPC بالا می‌آید. بررسی‌های ثبت‌شده روی <span dir="ltr">`srv.Health()`</span> هم در <span dir="ltr">`/readyz`</span> اثر می‌کنند هم در سرویس health خود gRPC: سرویس آماده نیست یعنی `NOT_SERVING`.
+
+### قدم ۵ — Handler و نگاشت خطا
+
+خطاهای دامنه را با کد gRPC در لایه‌ی سرویس بسازید و در handler فقط با `ToGRPC` عبور دهید. `ToGRPC` کد را نگه می‌دارد ولی پیام را به پیام امن و عمومی تبدیل می‌کند؛ خطای ساده به `Internal` با پیام `internal error` می‌رسد و جزئیات داخلی هرگز به بیرون نمی‌رود:
+
+</div>
+
+```go
+import kiterrors "github.com/Tecso-Dev/sarmiz/libs/go/kit/errors"
+
+func (h *Handler) GetMenu(ctx context.Context, req *sarmizv1.GetMenuRequest) (*sarmizv1.GetMenuResponse, error) {
+	menu, err := h.service.GetMenu(ctx, req.GetVenueId())
+	if err != nil {
+		return nil, kiterrors.ToGRPC(err)
+	}
+	return &sarmizv1.GetMenuResponse{Menu: menu}, nil
+}
+```
+
+<div dir="rtl">
+
+### قدم ۶ — تراکنش
+
+همه‌ی نوشتن‌های یک عملیات در یک تراکنش با `InTx` انجام می‌شود؛ اگر تابع خطا بدهد rollback و وگرنه commit می‌شود:
+
+</div>
+
+```go
+err := db.InTx(ctx, pool, func(tx pgx.Tx) error {
+	if err := repo.InsertOrder(ctx, tx, order); err != nil {
+		return err
+	}
+	return repo.InsertOrderItems(ctx, tx, order.Items)
+})
+if err != nil {
+	return kiterrors.ToGRPC(err)
+}
+```
+
+<div dir="rtl">
+
+### قدم ۷ — تست
+
+تست‌ها table-driven با <span dir="ltr">`-race`</span> هستند. تست یکپارچه که به دیتابیس یا Redis واقعی نیاز دارد با متغیر محیطی gate می‌شود و بدون آن skip می‌شود، تا CI بدون زیرساخت هم سبز بماند:
+
+</div>
+
+```bash
+# یکپارچه‌سازی با PostgreSQL و Redis محلی (متغیرها را از .env بردارید):
+TEST_DATABASE_URL="postgres://user:pass@host:port/dbname?sslmode=disable" \
+REDIS_ADDR="host:port" \
+go test -race ./...
+```
+
+<div dir="rtl">
+
+## ۴. قاعده‌ها
 
 1. **کپی ممنوع.** هیچ سرویسی کد شاسی را داخل خودش کپی یا بازنویسی نمی‌کند. اگر چیزی کم است، به شاسی اضافه‌اش کن.
 2. **منطق کسب‌وکار ممنوع.** شاسی از قیمت، سفارش یا منو چیزی نمی‌داند و هیچ سرویسی را import نمی‌کند.
 3. **سازگاری.** همه‌ی سرویس‌ها به شاسی وابسته‌اند. تغییری که امضای یک تابع را عوض می‌کند، در همان PR همه‌ی استفاده‌ها را هم درست می‌کند و CI همه‌ی سرویس‌ها باید سبز باشد.
 4. **تست.** هر بسته تست دارد و با <span dir="ltr">`-race`</span> اجرا می‌شود؛ `events` تست یکپارچه با NATS واقعی.
 5. **امنیت.** شاسی هیچ‌وقت کد، توکن، credential یا شماره‌ی کامل را لاگ نمی‌کند. تغییر در `auth` بازبینی منتور می‌خواهد.
+6. **نسخه‌ی Go.** نسخه‌ی `go` در `go.mod` و `go.work` با استاندارد ریپو (فعلی ۱.۲۵) یکی است. وابستگی‌ای که نسخه‌ی بالاتر بخواهد، فقط با تصمیم تیم و در PR جداگانه بالا می‌رود.
 
-## ۴. چطور چیزی اضافه کنی
+## ۵. چطور چیزی اضافه کنی
 
 1. یک issue باز کن: چه چیزی کم است، کدام سرویس‌ها لازمش دارند و چرا جای آن در شاسی است، نه در یک سرویس.
 2. اگر فقط یک سرویس لازمش دارد، فعلاً در همان سرویس بماند. وقتی سرویس دوم هم خواست، به شاسی منتقلش کن.
 3. PR کوچک با تست بفرست. بخش پلتفرم و دست‌کم یکی از بخش‌های هسته یا سفارش بازبینی می‌کنند.
 4. همین README را در همان PR به‌روز کن.
 
-## ۵. در کدام هفته چه چیزی ساخته می‌شود
+## ۶. در کدام هفته چه چیزی ساخته می‌شود
 
 | هفته | کار | چه چیزی | تحویل |
 |---|---|---|---|
@@ -81,9 +252,8 @@ func main() {
 
 دستورهای اجرا و تست را تیم در هفته‌ی ۱ می‌سازد و در بخش Commands فایل [AGENTS.md](../../../AGENTS.md) می‌نویسد.
 
-## ۶. سؤال‌های باز
+## ۷. سؤال‌های باز
 
 - بسته‌های `auth` و `testkit` در بخش ۵ مشخصات فنی آمده‌اند ولی در فهرست `W1-PA-2` نیستند. پیشنهاد اولیه: بخش پلتفرم در همان کار بسازد. تابع کمکی scope کسب‌وکار در `W1-CORE-3` هم در صورت نیاز سرویس‌های دیگر به `auth` منتقل شود.
-- جای قالب «سرویس تازه» (پوشه‌ی جدا یا فقط مستند) را تیم در `W1-PA-2` تعیین می‌کند.
 
 </div>
