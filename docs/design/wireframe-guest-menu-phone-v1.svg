@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1120" viewBox="0 0 1500 1120">
+<defs>
+<style>
+.bg{fill:#f3f3f3}.frame{fill:#fff;stroke:#888;stroke-width:2}.phone{fill:#fff;stroke:#333;stroke-width:4}
+.box{fill:#f7f7f7;stroke:#777;stroke-width:1.5}.dark{fill:#ddd;stroke:#555;stroke-width:1.5}
+.txt{font:18px Arial,sans-serif;fill:#222}.small{font:14px Arial,sans-serif;fill:#444}
+.head{font:700 25px Arial,sans-serif;fill:#222}.label{font:700 20px Arial,sans-serif;fill:#222}
+</style>
+</defs>
+<rect class="bg" width="1500" height="1120"/>
+<text x="750" y="42" text-anchor="middle" class="head">Guest Menu — Phone Wireframe v1</text>
+<text x="750" y="70" text-anchor="middle" class="small">Low-fidelity layout only · Persian RTL and English LTR · Review draft</text>
+
+<!-- Persian RTL -->
+<rect x="30" y="100" width="440" height="470" rx="14" class="frame"/>
+<text x="250" y="135" text-anchor="middle" class="label">۱. منوی مهمان — فارسی (RTL)</text>
+<rect x="135" y="155" width="230" height="390" rx="22" class="phone"/>
+<rect x="151" y="173" width="198" height="354" rx="8" class="box"/>
+<rect x="165" y="185" width="7" height="30" fill="#E8A013"/>
+<rect x="177" y="185" width="30" height="30" class="dark"/>
+<text x="326" y="198" text-anchor="end" class="small">نام کافه</text>
+<text x="326" y="214" text-anchor="end" class="small">میز ۱۲</text>
+<rect x="215" y="190" width="48" height="20" class="box"/>
+<text x="239" y="204" text-anchor="middle" class="small">FA | EN</text>
+<rect x="165" y="225" width="170" height="44" class="box"/>
+<text x="250" y="252" text-anchor="middle" class="small">لوگو / کاور کافه</text>
+<text x="337" y="293" text-anchor="end" class="txt">منوی کافه</text>
+<rect x="165" y="303" width="170" height="28" class="box"/>
+<text x="326" y="322" text-anchor="end" class="small">جست‌وجو در منو</text>
+<rect x="165" y="339" width="52" height="22" class="dark"/>
+<rect x="223" y="339" width="55" height="22" class="box"/>
+<rect x="284" y="339" width="51" height="22" class="box"/>
+<text x="191" y="355" text-anchor="middle" class="small">همه</text>
+<text x="337" y="382" text-anchor="end" class="small">دسته‌بندی</text>
+<rect x="165" y="390" width="170" height="56" class="box"/>
+<rect x="174" y="398" width="42" height="40" class="dark"/>
+<text x="326" y="414" text-anchor="end" class="small">نام آیتم</text>
+<text x="326" y="434" text-anchor="end" class="small">توضیح · قیمت</text>
+<rect x="165" y="454" width="170" height="26" class="dark"/>
+<text x="250" y="472" text-anchor="middle" class="small">سبد خرید</text>
+<text x="250" y="507" text-anchor="middle" class="small">با سرمیز</text>
+
+<!-- English LTR -->
+<rect x="530" y="100" width="440" height="470" rx="14" class="frame"/>
+<text x="750" y="135" text-anchor="middle" class="label">2. Guest Menu — English (LTR)</text>
+<rect x="635" y="155" width="230" height="390" rx="22" class="phone"/>
+<rect x="651" y="173" width="198" height="354" rx="8" class="box"/>
+<rect x="665" y="185" width="7" height="30" fill="#E8A013"/>
+<rect x="677" y="185" width="30" height="30" class="dark"/>
+<text x="713" y="198" class="small">Cafe name</text>
+<text x="713" y="214" class="small">Table 12</text>
+<rect x="735" y="190" width="48" height="20" class="box"/>
+<text x="759" y="204" text-anchor="middle" class="small">EN | FA</text>
+<rect x="665" y="225" width="170" height="44" class="box"/>
+<text x="750" y="252" text-anchor="middle" class="small">Cafe logo / cover</text>
+<text x="665" y="293" class="txt">Menu</text>
+<rect x="665" y="303" width="170" height="28" class="box"/>
+<text x="674" y="322" class="small">Search menu</text>
+<rect x="665" y="339" width="52" height="22" class="dark"/>
+<rect x="723" y="339" width="55" height="22" class="box"/>
+<rect x="784" y="339" width="51" height="22" class="box"/>
+<text x="691" y="355" text-anchor="middle" class="small">All</text>
+<text x="665" y="382" class="small">Category</text>
+<rect x="665" y="390" width="170" height="56" class="box"/>
+<rect x="674" y="398" width="42" height="40" class="dark"/>
+<text x="725" y="414" class="small">Item name</text>
+<text x="725" y="434" class="small">Description · price</text>
+<rect x="665" y="454" width="170" height="26" class="dark"/>
+<text x="750" y="472" text-anchor="middle" class="small">Cart</text>
+<text x="750" y="507" text-anchor="middle" class="small">With Sarmiz</text>
+
+<!-- Loading -->
+<rect x="1030" y="100" width="440" height="470" rx="14" class="frame"/>
+<text x="1250" y="135" text-anchor="middle" class="label">۳. Loading</text>
+<rect x="1140" y="155" width="220" height="390" rx="22" class="phone"/>
+<rect x="1155" y="173" width="190" height="354" rx="8" class="box"/>
+<rect x="1170" y="188" width="160" height="35" class="dark"/>
+<rect x="1170" y="235" width="160" height="55" class="box"/>
+<rect x="1170" y="302" width="160" height="28" class="box"/>
+<rect x="1170" y="340" width="45" height="22" class="dark"/>
+<rect x="1222" y="340" width="50" height="22" class="box"/>
+<rect x="1279" y="340" width="51" height="22" class="box"/>
+<rect x="1170" y="375" width="160" height="65" class="box"/>
+<rect x="1180" y="385" width="45" height="45" class="dark"/>
+<rect x="1235" y="388" width="85" height="10" class="dark"/>
+<rect x="1235" y="405" width="65" height="8" class="dark"/>
+<text x="1250" y="475" text-anchor="middle" class="small">در حال دریافت منو…</text>
+
+<!-- Empty -->
+<rect x="280" y="610" width="440" height="470" rx="14" class="frame"/>
+<text x="500" y="645" text-anchor="middle" class="label">۴. Empty — منوی خالی</text>
+<rect x="385" y="665" width="230" height="390" rx="22" class="phone"/>
+<rect x="401" y="683" width="198" height="354" rx="8" class="box"/>
+<rect x="415" y="695" width="40" height="30" class="dark"/>
+<text x="587" y="715" text-anchor="end" class="small">نام کافه</text>
+<rect x="415" y="735" width="170" height="45" class="box"/>
+<text x="500" y="763" text-anchor="middle" class="small">کاور</text>
+<text x="587" y="808" text-anchor="end" class="small">منوی کافه</text>
+<rect x="415" y="820" width="170" height="28" class="box"/>
+<text x="575" y="839" text-anchor="end" class="small">جست‌وجو</text>
+<rect x="415" y="860" width="170" height="100" class="box"/>
+<text x="500" y="902" text-anchor="middle" class="txt">منو خالی است</text>
+<text x="500" y="928" text-anchor="middle" class="small">هنوز آیتمی وجود ندارد</text>
+<rect x="445" y="974" width="110" height="28" class="dark"/>
+<text x="500" y="993" text-anchor="middle" class="small">بازگشت</text>
+
+<!-- Error -->
+<rect x="780" y="610" width="440" height="470" rx="14" class="frame"/>
+<text x="1000" y="645" text-anchor="middle" class="label">۵. Error — خطای دریافت</text>
+<rect x="885" y="665" width="230" height="390" rx="22" class="phone"/>
+<rect x="901" y="683" width="198" height="354" rx="8" class="box"/>
+<rect x="915" y="695" width="40" height="30" class="dark"/>
+<text x="1087" y="715" text-anchor="end" class="small">نام کافه</text>
+<rect x="915" y="735" width="170" height="45" class="box"/>
+<text x="1000" y="763" text-anchor="middle" class="small">کاور</text>
+<rect x="930" y="820" width="140" height="92" class="box"/>
+<text x="1000" y="858" text-anchor="middle" class="txt">خطا</text>
+<text x="1000" y="886" text-anchor="middle" class="small">دریافت منو ناموفق بود</text>
+<text x="1000" y="932" text-anchor="middle" class="small">اتصال را بررسی کنید</text>
+<rect x="945" y="958" width="110" height="30" class="dark"/>
+<text x="1000" y="978" text-anchor="middle" class="small">تلاش دوباره</text>
+
+<text x="750" y="1100" text-anchor="middle" class="small">Business identity is primary on guest pages · Sarmiz attribution stays in the footer (not shown in every state).</text>
+</svg>

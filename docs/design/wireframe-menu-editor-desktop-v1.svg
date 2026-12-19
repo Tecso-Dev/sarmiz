@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">Sarmiz — Menu Editor Desktop Wireframe v1</title>
+<desc id="desc">وایرفریم دسکتاپ مدیریت منوی کافه با چهار وضعیت اصلی، بارگذاری، خالی و خطا.</desc>
+<defs><style>
+text{font-family:Tahoma,Arial,sans-serif;fill:#333}.bg{fill:#f4f4f4}.panel{fill:#fff;stroke:#aaa;stroke-width:2}
+.shell{fill:#fff;stroke:#888;stroke-width:1.5}.sidebar{fill:#ededed;stroke:#aaa;stroke-width:1.2}
+.card{fill:#fff;stroke:#bbb;stroke-width:1.2}.soft{fill:#f0f0f0;stroke:#c8c8c8;stroke-width:1}
+.btn{fill:#e7e7e7;stroke:#888;stroke-width:1.2}.outline{fill:#fff;stroke:#aaa;stroke-width:1.2}
+.line{stroke:#c5c5c5;stroke-width:1.2}.skel{fill:#e5e5e5}
+.h1{font-size:25px;font-weight:bold}.h2{font-size:18px;font-weight:bold}.h3{font-size:14px;font-weight:bold}
+.body{font-size:13px}.small{font-size:11px}.tiny{font-size:10px}.muted{fill:#777}
+.center{text-anchor:middle}.rtl{direction:rtl;unicode-bidi:plaintext;text-anchor:middle}
+</style></defs>
+<rect width="1600" height="1100" class="bg"/>
+<text x="800" y="38" class="h1 center">Sarmiz — Menu Editor Desktop Wireframe v1</text>
+<text x="800" y="62" class="small muted center">Low-fidelity • Desktop • Persian RTL • Review draft</text>
+
+<!-- Main state -->
+<rect x="25" y="82" width="1550" height="735" rx="14" class="panel"/>
+<text x="800" y="112" class="h2 center">۱. حالت اصلی — مدیریت منو (Main State)</text>
+<rect x="48" y="130" width="1504" height="665" rx="8" class="shell"/>
+<rect x="1370" y="130" width="182" height="665" class="sidebar"/>
+<text x="1461" y="169" class="h2 center">Sarmiz</text>
+<line x1="1387" y1="185" x2="1535" y2="185" class="line"/>
+<rect x="1384" y="203" width="154" height="39" rx="5" class="outline"/><text x="1461" y="228" class="body rtl">داشبورد</text>
+<rect x="1384" y="249" width="154" height="42" rx="5" class="btn"/><text x="1461" y="275" class="h3 rtl">مدیریت منو</text>
+<rect x="1384" y="298" width="154" height="39" rx="5" class="outline"/><text x="1461" y="323" class="body rtl">سفارش‌ها</text>
+<rect x="1384" y="344" width="154" height="39" rx="5" class="outline"/><text x="1461" y="369" class="body rtl">آشپزخانه</text>
+<rect x="1384" y="390" width="154" height="39" rx="5" class="outline"/><text x="1461" y="415" class="body rtl">تنظیمات</text>
+
+<!-- Top bar -->
+<rect x="48" y="130" width="1322" height="66" fill="#fafafa" stroke="#ccc"/>
+<text x="1335" y="169" class="h2 rtl">مدیریت منو</text>
+<text x="900" y="169" class="body rtl">نام کافه</text>
+<rect x="610" y="146" width="112" height="34" rx="4" class="outline"/><text x="666" y="168" class="small center">زبان: فارسی</text>
+<text x="500" y="169" class="small muted center">محتوای منو: فارسی (fa) / انگلیسی (en)</text>
+
+<!-- Categories -->
+<rect x="1030" y="215" width="315" height="555" rx="7" class="card"/>
+<text x="1187" y="246" class="h2 center">دسته‌بندی‌ها</text><line x1="1048" y1="260" x2="1327" y2="260" class="line"/>
+<rect x="1048" y="274" width="279" height="48" rx="5" class="soft"/>
+<text x="1245" y="303" class="body rtl">نوشیدنی گرم</text><text x="1092" y="303" class="small center">ویرایش</text><text x="1059" y="303" class="small center">حذف</text>
+<rect x="1048" y="333" width="279" height="48" rx="5" class="card"/>
+<text x="1245" y="362" class="body rtl">نوشیدنی سرد</text><text x="1092" y="362" class="small center">ویرایش</text><text x="1059" y="362" class="small center">حذف</text>
+<rect x="1048" y="392" width="279" height="48" rx="5" class="card"/>
+<text x="1245" y="421" class="body rtl">غذاهای اصلی</text><text x="1092" y="421" class="small center">ویرایش</text><text x="1059" y="421" class="small center">حذف</text>
+<rect x="1067" y="462" width="241" height="39" rx="5" class="btn"/><text x="1187" y="487" class="body center rtl">افزودن دسته‌بندی</text>
+
+<!-- Menu items -->
+<rect x="505" y="215" width="505" height="555" rx="7" class="card"/>
+<text x="757" y="246" class="h2 center">آیتم‌های منو</text>
+<rect x="524" y="260" width="467" height="38" rx="5" class="btn"/><text x="757" y="285" class="body center rtl">+ افزودن آیتم</text>
+<rect x="524" y="309" width="467" height="35" rx="4" class="soft"/><text x="757" y="332" class="small center rtl">تصویر / نام آیتم / قیمت / وضعیت / عملیات</text>
+<rect x="524" y="352" width="467" height="105" rx="5" class="card"/><rect x="539" y="369" width="67" height="67" rx="4" class="soft"/>
+<text x="840" y="380" class="h3 rtl">پاستا آلفردو</text><text x="840" y="402" class="body rtl">۲۸۰٬۰۰۰ تومان</text><text x="840" y="425" class="small rtl">وضعیت: فعال</text>
+<rect x="625" y="382" width="62" height="27" rx="4" class="outline"/><text x="656" y="400" class="tiny center">ویرایش</text><rect x="693" y="382" width="52" height="27" rx="4" class="outline"/><text x="719" y="400" class="tiny center">حذف</text><text x="570" y="447" class="tiny center muted">جابجایی ↕</text>
+<rect x="524" y="466" width="467" height="105" rx="5" class="card"/><rect x="539" y="483" width="67" height="67" rx="4" class="soft"/>
+<text x="840" y="494" class="h3 rtl">لیموناد</text><text x="840" y="516" class="body rtl">۸۰٬۰۰۰ تومان</text><text x="840" y="539" class="small rtl">وضعیت: فعال</text>
+<rect x="625" y="496" width="62" height="27" rx="4" class="outline"/><text x="656" y="514" class="tiny center">ویرایش</text><rect x="693" y="496" width="52" height="27" rx="4" class="outline"/><text x="719" y="514" class="tiny center">حذف</text><text x="570" y="561" class="tiny center muted">جابجایی ↕</text>
+<rect x="524" y="580" width="467" height="105" rx="5" class="card"/><rect x="539" y="597" width="67" height="67" rx="4" class="soft"/>
+<text x="840" y="608" class="h3 rtl">قهوه</text><text x="840" y="630" class="body rtl">۱۲۰٬۰۰۰ تومان</text><text x="840" y="653" class="small rtl">وضعیت: غیرفعال</text>
+<rect x="625" y="610" width="62" height="27" rx="4" class="outline"/><text x="656" y="628" class="tiny center">ویرایش</text><rect x="693" y="610" width="52" height="27" rx="4" class="outline"/><text x="719" y="628" class="tiny center">حذف</text><text x="570" y="675" class="tiny center muted">جابجایی ↕</text>
+
+<!-- Item editor panel -->
+<rect x="72" y="215" width="415" height="555" rx="8" class="soft"/>
+<text x="279" y="246" class="h2 center">ویرایش آیتم</text><line x1="91" y1="260" x2="468" y2="260" class="line"/>
+<text x="445" y="286" class="small rtl">نام فارسی</text><rect x="92" y="293" width="353" height="32" rx="4" class="outline"/>
+<text x="445" y="349" class="small rtl">نام انگلیسی</text><rect x="92" y="356" width="353" height="32" rx="4" class="outline"/>
+<text x="445" y="411" class="small rtl">توضیحات فارسی</text><rect x="92" y="418" width="353" height="42" rx="4" class="outline"/>
+<text x="445" y="483" class="small rtl">توضیحات انگلیسی</text><rect x="92" y="490" width="353" height="42" rx="4" class="outline"/>
+<text x="445" y="555" class="small rtl">قیمت (تومان)</text><rect x="92" y="562" width="165" height="32" rx="4" class="outline"/>
+<text x="445" y="619" class="small rtl">دسته‌بندی</text><rect x="92" y="626" width="165" height="32" rx="4" class="outline"/>
+<text x="445" y="681" class="small rtl">وضعیت</text><rect x="92" y="688" width="165" height="30" rx="4" class="outline"/><text x="174" y="708" class="tiny center">فعال / غیرفعال</text>
+<rect x="270" y="562" width="175" height="156" rx="5" class="outline"/><text x="357" y="631" class="small center rtl">بارگذاری تصویر</text><text x="357" y="651" class="tiny center muted">جایگاه تصویر</text>
+<rect x="92" y="730" width="166" height="27" rx="4" class="btn"/><text x="175" y="749" class="small center">ذخیره</text>
+<rect x="270" y="730" width="175" height="27" rx="4" class="outline"/><text x="357" y="749" class="small center">انصراف</text>
+
+<!-- Loading -->
+<rect x="25" y="835" width="495" height="240" rx="13" class="panel"/><text x="272" y="867" class="h2 center">۲. حالت بارگذاری (Loading)</text>
+<rect x="45" y="884" width="455" height="170" rx="7" class="shell"/>
+<rect x="60" y="899" width="425" height="28" rx="4" class="skel"/>
+<rect x="60" y="937" width="130" height="101" rx="5" class="soft"/>
+<rect x="200" y="937" width="270" height="29" rx="4" class="skel"/><rect x="200" y="976" width="270" height="24" rx="4" class="skel"/><rect x="200" y="1010" width="270" height="28" rx="4" class="skel"/>
+<text x="272" y="1050" class="tiny center rtl muted">در حال دریافت منو...</text>
+
+<!-- Empty -->
+<rect x="552" y="835" width="495" height="240" rx="13" class="panel"/><text x="799" y="867" class="h2 center">۳. حالت خالی (Empty)</text>
+<rect x="572" y="884" width="455" height="170" rx="7" class="shell"/>
+<rect x="755" y="909" width="88" height="64" rx="5" fill="none" stroke="#888" stroke-width="2"/><path d="M770 929 H828 M770 944 H817" stroke="#999" stroke-width="2" stroke-linecap="round"/>
+<text x="799" y="995" class="body center rtl">هنوز آیتمی به منو اضافه نشده است</text>
+<rect x="700" y="1010" width="198" height="32" rx="5" class="btn"/><text x="799" y="1031" class="small center rtl">افزودن اولین آیتم</text>
+
+<!-- Error -->
+<rect x="1079" y="835" width="496" height="240" rx="13" class="panel"/><text x="1327" y="867" class="h2 center">۴. حالت خطا (Error)</text>
+<rect x="1099" y="884" width="456" height="170" rx="7" class="shell"/>
+<circle cx="1327" cy="930" r="20" fill="none" stroke="#888" stroke-width="2"/><path d="M1318 921 L1336 939 M1336 921 L1318 939" stroke="#888" stroke-width="2.5" stroke-linecap="round"/>
+<text x="1327" y="980" class="body center rtl">دریافت منو ناموفق بود</text>
+<rect x="1250" y="1000" width="154" height="34" rx="5" class="btn"/><text x="1327" y="1022" class="small center rtl">تلاش مجدد</text>
+</svg>
