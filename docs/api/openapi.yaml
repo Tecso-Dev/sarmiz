@@ -1,0 +1,125 @@
+openapi: 3.0.0
+info:
+  title: sarmiz/example/v1/example.proto
+  version: version not set
+paths:
+  /api/v1/example:
+    post:
+      operationId: ExampleService_CreateExample
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/v1CreateExampleRequest"
+        required: true
+      responses:
+        "200":
+          description: A successful response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/v1CreateExampleResponse"
+        default:
+          description: An unexpected error response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/rpcStatus"
+      summary: CreateExample shows a POST with a request body.
+      tags:
+        - ExampleService
+  "/api/v1/example/{name}":
+    get:
+      operationId: ExampleService_GetExample
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A successful response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/v1GetExampleResponse"
+        default:
+          description: An unexpected error response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/rpcStatus"
+      summary: GetExample shows a GET with a path parameter.
+      tags:
+        - ExampleService
+tags:
+  - description: ExampleService demonstrates the three method shapes the real services use.
+    name: ExampleService
+components:
+  schemas:
+    protobufAny:
+      additionalProperties: {}
+      properties:
+        "@type":
+          type: string
+      type: object
+    rpcStatus:
+      properties:
+        code:
+          format: int32
+          type: integer
+        details:
+          items:
+            $ref: "#/components/schemas/protobufAny"
+          type: array
+        message:
+          type: string
+      type: object
+    v1CreateExampleRequest:
+      properties:
+        amountRial:
+          format: int64
+          type: string
+        kind:
+          $ref: "#/components/schemas/v1ExampleKind"
+        name:
+          type: string
+      type: object
+    v1CreateExampleResponse:
+      properties:
+        example:
+          $ref: "#/components/schemas/v1Example"
+      type: object
+    v1Example:
+      description: |-
+        Example is the resource returned by the example RPCs. Money is always an
+        integer Rial in a _rial field, never a float (SPEC hard rule 2).
+      properties:
+        amountRial:
+          format: int64
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        id:
+          type: string
+        kind:
+          $ref: "#/components/schemas/v1ExampleKind"
+        name:
+          type: string
+      type: object
+    v1ExampleKind:
+      default: EXAMPLE_KIND_UNSPECIFIED
+      description: |-
+        ExampleKind shows the enum conventions real protos must follow:
+        a zero value ending in _UNSPECIFIED and PascalCase names.
+      enum:
+        - EXAMPLE_KIND_UNSPECIFIED
+        - EXAMPLE_KIND_STANDARD
+      type: string
+    v1GetExampleResponse:
+      properties:
+        example:
+          $ref: "#/components/schemas/v1Example"
+      type: object
