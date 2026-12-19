@@ -8,7 +8,9 @@
 
 ## ۱. چه چیزی از اینجا ساخته می‌شود
 
-از هر فایل proto با `buf` چهار چیز ساخته می‌شود: کد Go برای سرور و client gRPC، کد grpc-gateway برای مسیرهای REST در `gateway`، سند OpenAPI در `docs/api/openapi.yaml` (که کلاینت TypeScript فرانت از آن ساخته می‌شود)، و stub پایتون برای سرویس `ai`. پس یک تغییر کوچک اینجا به سه بخش تیم می‌رسد. کد تولیدی را هیچ‌وقت با دست ویرایش نکن.
+از هر فایل proto با `buf` سه چیز ساخته می‌شود: کد Go برای سرور و client gRPC، کد grpc-gateway برای مسیرهای REST در `gateway`، و سند OpenAPI در `docs/api/openapi.yaml` که کلاینت TypeScript فرانت از آن ساخته می‌شود. پس یک تغییر کوچک اینجا به سه بخش تیم می‌رسد. stub پایتون برای سرویس `ai` دیگر ساخته نمی‌شود؛ `ai` فقط در انتشار ۲ است و طبق تصمیم `W1-PA-3` از برنامه حذف شد. کد تولیدی را هیچ‌وقت با دست ویرایش نکن.
+
+خروجی تولیدی دو جا commit می‌شود: کد Go در <span dir="ltr">`libs/go/gen/`</span> (یک ماژول Go مستقل) و `docs/api/openapi.yaml`.
 
 ## ۲. ساختار پوشه
 
@@ -16,17 +18,24 @@
 
 ```text
 proto/
-├── buf.yaml
+├── buf.yaml                        # فضای کاری buf: وابستگی‌های BSR، lint و breaking
+├── buf.gen.yaml                    # پلاگین‌های تولید و مسیر خروجی‌ها
+├── buf.lock                        # نسخه‌ی قفل‌شده‌ی وابستگی‌های BSR - با دست ویرایش نکن
 ├── sarmiz/
-│   ├── identity/v1/*.proto
-│   ├── catalog/v1/*.proto
-│   └── order/v1/*.proto
+│   ├── example/v1/example.proto    # نمونه‌ی مرجع ابزار (W1-PA-3)، قرارداد واقعی نیست
+│   ├── identity/v1/*.proto         # W1-CORE-4
+│   ├── catalog/v1/*.proto          # W1-CORE-4
+│   └── order/v1/*.proto            # W1-ORD-2
 └── events/*.schema.json
 ```
 
 <div dir="rtl">
 
-`gateway` و `realtime` سرویس gRPC کسب‌وکاری ندارند و `ai` با HTTP داخلی کار می‌کند، پس پوشه‌ی proto ندارند. تنظیمات تولید کد و جای خروجی‌ها را تیم در `W1-PA-3` تعیین می‌کند.
+`sarmiz/example/v1/example.proto` فقط نمونه‌ی مرجع ابزار است: نشان می‌دهد annotation HTTP، قواعد `protovalidate`، متد داخلی و تولید OpenAPI چطور نوشته می‌شوند. آن را پیاده‌سازی نکن، از `gateway` به آن مسیر نده، و مسیرها یا شماره‌ی فیلدهایش را مبنای سرویس واقعی نکن. قرارداد واقعی‌ها را `W1-CORE-4` و `W1-ORD-2` می‌سازند.
+
+فایل‌های Swagger میانی در <span dir="ltr">`proto/.gen/`</span> ساخته می‌شوند و commit نمی‌شوند؛ `scripts/build-openapi.py` آن‌ها را در `docs/api/openapi.yaml` می‌ریزد.
+
+`gateway` و `realtime` سرویس gRPC کسب‌وکاری ندارند و `ai` با HTTP داخلی کار می‌کند، پس پوشه‌ی proto ندارند.
 
 ## ۳. نام‌گذاری
 
@@ -37,25 +46,78 @@ proto/
 | فیلد | `snake_case`؛ پول `int64` با پسوند `_rial`؛ شناسه رشته‌ی UUID | مشخصات فنی ۶٫۱ |
 | مسیر HTTP | annotation `google.api.http` با مسیرهای <span dir="ltr">`/api/v1`</span> جدول بخش ۶٫۱ | مشخصات فنی ۶٫۱ |
 | اعتبارسنجی | قواعد `protovalidate` روی هر فیلد ورودی | مشخصات فنی ۶٫۲ |
-| نام فایل | پیشنهاد اولیه: یک فایل برای هر سرویس gRPC، مثل `auth_service.proto` | تیم در `W1-PA-3` |
+| نام فایل | یک فایل به ازای هر سرویس gRPC؛ نام فایل، نام سرویس با snake_case و بدون پسوند `Service` است؛ مثل `example.proto` برای `ExampleService` و در آینده `auth.proto` و `venue.proto` | `W1-PA-3` |
 
-متدهای داخلی، مثل `PriceItems` و `GetMenuSnapshot`، annotation HTTP ندارند تا از بیرون در دسترس نباشند.
+متدهای داخلی، مثل `PriceItems` و `GetMenuSnapshot`، annotation HTTP ندارند تا از بیرون در دسترس نباشند و در `openapi.yaml` هم دیده نشوند.
 
-## ۴. گردش کار `buf`
+## ۴. ابزارها و نصب
+
+نسخه‌ی همه‌ی ابزارها قفل شده است. هر کدام را یک بار نصب کن؛ فایل‌های اجرایی در <span dir="ltr">`$(go env GOPATH)/bin`</span> می‌نشینند، پس آن پوشه باید در `PATH` تو باشد:
+
+</div>
+
+```bash
+GOTOOLCHAIN=go1.25.11 go install github.com/bufbuild/buf/cmd/buf@v1.72.0
+GOTOOLCHAIN=go1.25.11 go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+GOTOOLCHAIN=go1.25.11 go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+GOTOOLCHAIN=go1.25.11 go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@v2.30.0
+GOTOOLCHAIN=go1.25.11 go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@v2.30.0
+```
+
+<div dir="rtl">
+
+استاندارد Go مخزن `go 1.25.0` است و `go1.25.11` نسخه‌ی cached برای اجرای قابل تکرار است. مبدل OpenAPI (`swagger2openapi` نسخه‌ی `7.0.8`) با `npx` اجرا می‌شود و نصب جداگانه نمی‌خواهد؛ فقط Node.js لازم است، همان toolchain بخش `web`.
+
+برای اولین بار باید دسترسی به `buf.build` داشته باشی تا وابستگی‌های BSR (`protovalidate` و `googleapis`) دانلود شوند؛ بعد از آن `buf.lock` و کش محلی کافی است. برای تازه‌کردن وابستگی‌ها `cd proto && buf dep update` را اجرا کن و `buf.lock` را در همان PR commit کن؛ نسخه‌ی ماژول <span dir="ltr">`buf.build/gen/go/bufbuild/protovalidate/...`</span> در `libs/go/gen/go.mod` باید با کامیت `protovalidate` در `buf.lock` هم‌خوان بماند. `W1-PA-5` بررسی می‌کند که CI هم دسترسی به این دو دارد.
+
+## ۵. گردش کار `buf`
+
+دستورهای `buf` را از داخل پوشه‌ی <span dir="ltr">`proto/`</span> و بقیه را از ریشه‌ی مخزن اجرا کن:
 
 1. فایل proto را عوض کن.
-2. `buf lint` را اجرا کن.
-3. `buf breaking` را در برابر `main` اجرا کن تا ببینی چیزی از قرارداد قبلی شکسته است یا نه.
-4. کد را دوباره بساز؛ `docs/api/openapi.yaml` هم دوباره ساخته می‌شود.
-5. کد تولیدی و `openapi.yaml` را در همان PR commit کن.
+2. `cd proto && buf lint`
+3. `buf breaking` را در برابر `main` اجرا کن (دستورش پایین‌است). تا وقتی این PR merge نشده، `main` پوشه‌ی <span dir="ltr">`proto/`</span> ندارد، پس این قدم از اولین PR بعدی معنا پیدا می‌کند.
+4. `cd proto && buf generate` — کد Go را در <span dir="ltr">`libs/go/gen/`</span> و فایل‌های Swagger میانی را در <span dir="ltr">`proto/.gen/`</span> می‌سازد.
+5. `python3 scripts/build-openapi.py` — `docs/api/openapi.yaml` را از فایل‌های میانی می‌نویسد.
+6. `python3 scripts/check-openapi.py` را اجرا کن؛ باید بنویسد «up to date». این اسکریپت همه‌چیز را از نو می‌سازد و با نسخه‌ی commit‌شده مقایسه می‌کند.
+7. proto، کد تولیدی و `openapi.yaml` را با هم در همان PR commit کن.
 
-دستور دقیق هر قدم را تیم در هفته‌ی ۱ می‌سازد و در بخش Commands فایل [AGENTS.md](../AGENTS.md) می‌نویسد. CI همین قدم‌ها را روی هر PR اجرا می‌کند و اگر `openapi.yaml` ساخته‌شده با نسخه‌ی commit‌شده فرق کند، خطا می‌دهد.
+دستور قدم ۳، از ریشه‌ی مخزن:
 
-## ۵. JSON Schema رویدادها
+</div>
+
+```bash
+tmp=$(mktemp -d) && git archive origin/main proto | tar -x -C "$tmp" \
+  && (cd proto && buf breaking --against "$tmp/proto"); rm -rf "$tmp"
+```
+
+<div dir="rtl">
+
+`W1-PA-5` این قدم‌ها را در CI می‌اندازد؛ تا آن موقع خودت قبل از push، `check-openapi.py` را اجرا کن. اگر فایل proto را حذف کردی، <span dir="ltr">`proto/.gen/`</span> را هم پاک کن و از نو بساز، وگرنه فایل‌های کهنه در `openapi.yaml` می‌مانند.
+
+## ۶. افزودن سرویس تازه
+
+1. پوشه‌ی <span dir="ltr">`proto/sarmiz/<service>/v1/`</span> را بساز و فایلش را به نام سرویس gRPC بگذار (بخش ۳).
+2. سر فایل، بسته و مسیر ماژول Go را بنویس:
+
+</div>
+
+```protobuf
+package sarmiz.order.v1;
+
+option go_package = "github.com/Tecso-Dev/sarmiz/libs/go/gen/sarmiz/order/v1;v1";
+```
+
+<div dir="rtl">
+
+3. گردش کار بخش ۵ را کامل اجرا کن (`lint`، `breaking`، `generate`، `build-openapi`، `check-openapi`).
+4. سرویس مصرف‌کننده کد تولیدی را با این importpath می‌گیرد: `github.com/Tecso-Dev/sarmiz/libs/go/gen/sarmiz/<service>/v1`. بعد از merge شدن `W1-PA-2`، پوشه‌ی `use ./libs/go/gen` به `go.work` ریشه اضافه می‌شود تا ماژول خودکار لینک شود؛ تا آن موقع مصرف‌کننده `require` و `replace` به سمت ریشه‌ی مخزن می‌زند.
+
+## ۷. JSON Schema رویدادها
 
 برای هر subject جدول بخش ۶٫۳ یک فایل در <span dir="ltr">`proto/events/`</span> هست. پیشنهاد اولیه برای نام فایل: خود subject، مثل `sarmiz.order.order.created.schema.json`. هر schema دو چیز را می‌سنجد: envelope مشترک (`id`، `type`، `version`، `time`، `venue_id`، `trace_id`، `data`) و فیلدهای `data` همان رویداد. سرویسی که رویداد را منتشر می‌کند صاحب schema آن است و تست قرارداد هر رویداد منتشرشده را با schema می‌سنجد.
 
-## ۶. تغییر امن قرارداد
+## ۸. تغییر امن قرارداد
 
 | می‌خواهی | درست | غلط |
 |---|---|---|
@@ -66,7 +128,7 @@ proto/
 
 هیچ‌وقت شماره‌ی فیلد را دوباره استفاده یا عوض نکن. اگر واقعاً لازم است `buf breaking` را نادیده بگیری، اول با منتور حرف بزن. هر تغییری که با بخش ۶ مشخصات فنی فرق کند، سند تصمیم در <span dir="ltr">`docs/decisions/`</span> می‌خواهد.
 
-## ۷. چه کسی بازبینی می‌کند
+## ۹. چه کسی بازبینی می‌کند
 
 | مسیر | نویسنده | بازبین |
 |---|---|---|
@@ -76,7 +138,7 @@ proto/
 | `buf.yaml` و تنظیمات تولید کد | پلتفرم | یک بخش دیگر |
 | هر چیزی درباره‌ی ورود یا پرداخت | بخش صاحب آن | منتور هم |
 
-## ۸. در کدام هفته چه چیزی ساخته می‌شود
+## ۱۰. در کدام هفته چه چیزی ساخته می‌شود
 
 | هفته | کار | چه چیزی | تحویل |
 |---|---|---|---|
