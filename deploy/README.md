@@ -89,6 +89,32 @@ deploy/
 
 روش جایگزین، استفاده از Git Bash به همراه GNU Make و Docker CLI نصب‌شده و قابل دسترس است. در این حالت نیز Docker باید بتواند به Docker Engine مربوط به Linux containers متصل شود.
 
+### پیش‌نیازهای دسترسی به Docker Hub
+
+اگر در کشوری هستید که Docker Hub را مسدود کرده یا با خطای `403 Forbidden` هنگام pull کردن image مواجه می‌شوید، باید یک registry mirror تنظیم کنید. این mirror ترافیک Docker Hub را از یک سرور میانی عبور می‌دهد.
+
+**در Linux:**
+
+فایل `/etc/docker/daemon.json` را باز کنید و آینه‌ای که برای شما کار می‌کند را اضافه کنید:
+
+```json
+{
+  "registry-mirrors": ["https://your-mirror-url.com"]
+}
+```
+
+سپس Docker را ری‌استارت کنید:
+
+```bash
+sudo systemctl restart docker
+```
+
+**در Docker Desktop (macOS یا Windows):**
+
+به `Settings > Docker Engine` بروید و mirror را در بخش `registry-mirrors` اضافه کنید.
+
+**یادداشت:** آینه‌های عمومی Docker Hub در ایران ممکن است همیشه در دسترس نباشند. اگر آینه‌ای کار نکرد، می‌توانید از VPN استفاده کنید یا از یک آینه شخصی روی سرور خودتان استفاده کنید.
+
 ### راه‌اندازی
 
 از ریشه مخزن اجرا کنید:
