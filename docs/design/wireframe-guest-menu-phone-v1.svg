@@ -16,48 +16,58 @@
 <text x="250" y="135" text-anchor="middle" class="label">۱. منوی مهمان — فارسی (RTL)</text>
 <rect x="135" y="155" width="230" height="390" rx="22" class="phone"/>
 <rect x="151" y="173" width="198" height="354" rx="8" class="box"/>
-<rect x="165" y="185" width="40" height="30" class="dark"/>
-<text x="337" y="205" text-anchor="end" class="small">نام کافه</text>
-<rect x="165" y="225" width="170" height="54" class="box"/>
-<text x="250" y="257" text-anchor="middle" class="small">لوگو / کاور کافه</text>
-<text x="337" y="305" text-anchor="end" class="txt">منوی کافه</text>
-<rect x="165" y="317" width="170" height="30" class="box"/>
-<text x="326" y="337" text-anchor="end" class="small">جست‌وجو در منو</text>
-<rect x="165" y="356" width="52" height="24" class="dark"/>
-<rect x="223" y="356" width="55" height="24" class="box"/>
-<rect x="284" y="356" width="51" height="24" class="box"/>
-<text x="191" y="373" text-anchor="middle" class="small">همه</text>
-<text x="337" y="405" text-anchor="end" class="small">دسته‌بندی</text>
-<rect x="165" y="414" width="170" height="58" class="box"/>
-<rect x="174" y="423" width="42" height="40" class="dark"/>
-<text x="326" y="438" text-anchor="end" class="small">نام آیتم</text>
-<text x="326" y="458" text-anchor="end" class="small">توضیح · قیمت</text>
-<rect x="165" y="482" width="170" height="27" class="dark"/>
-<text x="250" y="501" text-anchor="middle" class="small">سبد خرید</text>
+<rect x="165" y="185" width="7" height="30" fill="#E8A013"/>
+<rect x="177" y="185" width="30" height="30" class="dark"/>
+<text x="326" y="198" text-anchor="end" class="small">نام کافه</text>
+<text x="326" y="214" text-anchor="end" class="small">میز ۱۲</text>
+<rect x="215" y="190" width="48" height="20" class="box"/>
+<text x="239" y="204" text-anchor="middle" class="small">FA | EN</text>
+<rect x="165" y="225" width="170" height="44" class="box"/>
+<text x="250" y="252" text-anchor="middle" class="small">لوگو / کاور کافه</text>
+<text x="337" y="293" text-anchor="end" class="txt">منوی کافه</text>
+<rect x="165" y="303" width="170" height="28" class="box"/>
+<text x="326" y="322" text-anchor="end" class="small">جست‌وجو در منو</text>
+<rect x="165" y="339" width="52" height="22" class="dark"/>
+<rect x="223" y="339" width="55" height="22" class="box"/>
+<rect x="284" y="339" width="51" height="22" class="box"/>
+<text x="191" y="355" text-anchor="middle" class="small">همه</text>
+<text x="337" y="382" text-anchor="end" class="small">دسته‌بندی</text>
+<rect x="165" y="390" width="170" height="56" class="box"/>
+<rect x="174" y="398" width="42" height="40" class="dark"/>
+<text x="326" y="414" text-anchor="end" class="small">نام آیتم</text>
+<text x="326" y="434" text-anchor="end" class="small">توضیح · قیمت</text>
+<rect x="165" y="454" width="170" height="26" class="dark"/>
+<text x="250" y="472" text-anchor="middle" class="small">سبد خرید</text>
+<text x="250" y="507" text-anchor="middle" class="small">با سرمیز</text>
 
 <!-- English LTR -->
 <rect x="530" y="100" width="440" height="470" rx="14" class="frame"/>
 <text x="750" y="135" text-anchor="middle" class="label">2. Guest Menu — English (LTR)</text>
 <rect x="635" y="155" width="230" height="390" rx="22" class="phone"/>
 <rect x="651" y="173" width="198" height="354" rx="8" class="box"/>
-<rect x="665" y="185" width="40" height="30" class="dark"/>
-<text x="713" y="205" class="small">Cafe name</text>
-<rect x="665" y="225" width="170" height="54" class="box"/>
-<text x="750" y="257" text-anchor="middle" class="small">Cafe logo / cover</text>
-<text x="665" y="305" class="txt">Menu</text>
-<rect x="665" y="317" width="170" height="30" class="box"/>
-<text x="674" y="337" class="small">Search menu</text>
-<rect x="665" y="356" width="52" height="24" class="dark"/>
-<rect x="723" y="356" width="55" height="24" class="box"/>
-<rect x="784" y="356" width="51" height="24" class="box"/>
-<text x="691" y="373" text-anchor="middle" class="small">All</text>
-<text x="665" y="405" class="small">Category</text>
-<rect x="665" y="414" width="170" height="58" class="box"/>
-<rect x="674" y="423" width="42" height="40" class="dark"/>
-<text x="725" y="438" class="small">Item name</text>
-<text x="725" y="458" class="small">Description · price</text>
-<rect x="665" y="482" width="170" height="27" class="dark"/>
-<text x="750" y="501" text-anchor="middle" class="small">Cart</text>
+<rect x="665" y="185" width="7" height="30" fill="#E8A013"/>
+<rect x="677" y="185" width="30" height="30" class="dark"/>
+<text x="713" y="198" class="small">Cafe name</text>
+<text x="713" y="214" class="small">Table 12</text>
+<rect x="735" y="190" width="48" height="20" class="box"/>
+<text x="759" y="204" text-anchor="middle" class="small">EN | FA</text>
+<rect x="665" y="225" width="170" height="44" class="box"/>
+<text x="750" y="252" text-anchor="middle" class="small">Cafe logo / cover</text>
+<text x="665" y="293" class="txt">Menu</text>
+<rect x="665" y="303" width="170" height="28" class="box"/>
+<text x="674" y="322" class="small">Search menu</text>
+<rect x="665" y="339" width="52" height="22" class="dark"/>
+<rect x="723" y="339" width="55" height="22" class="box"/>
+<rect x="784" y="339" width="51" height="22" class="box"/>
+<text x="691" y="355" text-anchor="middle" class="small">All</text>
+<text x="665" y="382" class="small">Category</text>
+<rect x="665" y="390" width="170" height="56" class="box"/>
+<rect x="674" y="398" width="42" height="40" class="dark"/>
+<text x="725" y="414" class="small">Item name</text>
+<text x="725" y="434" class="small">Description · price</text>
+<rect x="665" y="454" width="170" height="26" class="dark"/>
+<text x="750" y="472" text-anchor="middle" class="small">Cart</text>
+<text x="750" y="507" text-anchor="middle" class="small">With Sarmiz</text>
 
 <!-- Loading -->
 <rect x="1030" y="100" width="440" height="470" rx="14" class="frame"/>

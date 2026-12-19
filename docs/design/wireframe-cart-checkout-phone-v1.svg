@@ -138,18 +138,20 @@
   <rect x="980" y="660" width="270" height="390" rx="25" class="phone"/>
   <rect x="992" y="674" width="246" height="362" rx="14" class="screen"/>
   <rect x="1077" y="682" width="76" height="4" rx="2" fill="#c8c8c8"/>
-  <text x="1115" y="731" class="strong center rtl">ثبت سفارش</text>
+  <text x="1115" y="731" class="strong center rtl">سبد خرید نیاز به اصلاح دارد</text>
   <line x1="1006" y1="745" x2="1224" y2="745" class="rule"/>
-  <circle cx="1115" cy="825" r="36" fill="none" stroke="#888" stroke-width="3"/>
-  <path d="M1100 810 L1130 840 M1130 810 L1100 840" stroke="#888" stroke-width="4" stroke-linecap="round"/>
-  <text x="1115" y="890" class="strong center rtl">ثبت سفارش انجام نشد</text>
-  <text x="1115" y="916" class="body center rtl">هنگام ثبت سفارش خطایی رخ داد.</text>
-  <text x="1115" y="938" class="small center rtl">لطفاً اتصال را بررسی و دوباره تلاش کنید.</text>
-  <text x="1115" y="960" class="small center rtl" font-weight="bold">اقلام سبد شما حفظ شده‌اند</text>
-  <rect x="1020" y="977" width="190" height="30" rx="5" class="button"/>
-  <text x="1115" y="997" class="small center rtl" font-weight="bold">تلاش دوباره</text>
-  <rect x="1020" y="1012" width="190" height="26" rx="5" class="outline-button"/>
-  <text x="1115" y="1030" class="small center rtl">بازگشت به سبد</text>
-
-  <text x="750" y="1100" class="subheading center rtl">وایرفریم اولیه — مبلغ نهایی و هزینه‌های احتمالی فقط بر اساس پاسخ تأییدشده سرور نمایش داده می‌شوند؛ هیچ روش پرداختی فرض نشده است.</text>
+  <rect x="1006" y="760" width="218" height="76" rx="6" class="card"/>
+  <text x="1208" y="783" class="body rtl" font-weight="bold">پاستا آلفردو</text>
+  <text x="1208" y="807" class="small rtl" fill="#9b3030">این کالا دیگر موجود نیست.</text>
+  <text x="1208" y="824" class="tiny rtl muted">نمونه خطای موجودی</text>
+  <rect x="1006" y="845" width="218" height="76" rx="6" class="card"/>
+  <text x="1208" y="868" class="body rtl" font-weight="bold">لیموناد</text>
+  <text x="1208" y="892" class="small rtl" fill="#9b3030">قیمت این کالا تغییر کرده است.</text>
+  <text x="1208" y="909" class="tiny rtl muted">نمونه خطای قیمت</text>
+  <text x="1115" y="945" class="tiny center rtl muted">اقلام سبد شما حفظ شده‌اند</text>
+  <rect x="1020" y="960" width="190" height="30" rx="5" class="button"/>
+  <text x="1115" y="980" class="small center rtl" font-weight="bold">تلاش دوباره</text>
+  <rect x="1020" y="995" width="190" height="26" rx="5" class="outline-button"/>
+  <text x="1115" y="1013" class="small center rtl">بازگشت به سبد</text>
+  <text x="750" y="1100" class="subheading center rtl">وایرفریم اولیه — مبلغ نهایی بر اساس پاسخ سرور نمایش داده می‌شود؛ پرداخت سفارش پای صندوق انجام می‌شود.</text>
 </svg>
