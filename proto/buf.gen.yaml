@@ -1,0 +1,26 @@
+version: v2
+
+# Run from the proto/ directory: buf generate
+# (out: paths are resolved relative to this file's directory)
+
+plugins:
+  # Go messages -> libs/go/gen/sarmiz/<service>/v1/*.pb.go
+  - local: protoc-gen-go
+    out: ../libs/go/gen
+    opt: paths=source_relative
+
+  # gRPC service stubs and servers -> libs/go/gen/sarmiz/<service>/v1/*_grpc.pb.go
+  - local: protoc-gen-go-grpc
+    out: ../libs/go/gen
+    opt: paths=source_relative
+
+  # grpc-gateway reverse proxies -> libs/go/gen/sarmiz/<service>/v1/*.pb.gw.go
+  - local: protoc-gen-grpc-gateway
+    out: ../libs/go/gen
+    opt: paths=source_relative
+
+  # Per-proto Swagger 2.0 JSON intermediates -> proto/.gen/openapiv2/
+  # (not committed; scripts/build-openapi.py converts them to
+  # docs/api/openapi.yaml, which is the committed contract)
+  - local: protoc-gen-openapiv2
+    out: .gen/openapiv2

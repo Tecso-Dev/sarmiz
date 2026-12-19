@@ -34,3 +34,6 @@ __pycache__/
 # Local data
 /tmp/
 *.local
+
+# Generated intermediates (committed outputs live in docs/api and libs/go/gen)
+.gen/
