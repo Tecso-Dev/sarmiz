@@ -68,7 +68,7 @@ jobs:
 
           # Wait until Nginx answers (up to 30 seconds).
           curl --silent --show-error --fail --output /dev/null \
-            --retry 30 --retry-delay 1 --retry-connrefused "$base/"
+            --retry 30 --retry-delay 1 --retry-connrefused --retry-all-errors "$base/"
 
           # The app shell is served for / and for deep links; the browser router takes over.
           for path in / /t/abc123 /m/demo /panel/kitchen; do
