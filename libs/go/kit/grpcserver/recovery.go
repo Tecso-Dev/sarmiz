@@ -3,6 +3,7 @@ package grpcserver
 import (
 	"context"
 	"log/slog"
+	"runtime/debug"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -19,7 +20,7 @@ func RecoveryUnaryInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 	) (resp any, err error) {
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				logPanic(logger, ctx, info.FullMethod)
+				logPanic(logger, ctx, info.FullMethod, recovered)
 				resp = nil
 				err = status.Error(codes.Internal, "internal error")
 			}
@@ -39,7 +40,7 @@ func RecoveryStreamInterceptor(logger *slog.Logger) grpc.StreamServerInterceptor
 	) (err error) {
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				logPanic(logger, stream.Context(), info.FullMethod)
+				logPanic(logger, stream.Context(), info.FullMethod, recovered)
 				err = status.Error(codes.Internal, "internal error")
 			}
 		}()
@@ -48,7 +49,7 @@ func RecoveryStreamInterceptor(logger *slog.Logger) grpc.StreamServerInterceptor
 	}
 }
 
-func logPanic(logger *slog.Logger, ctx context.Context, method string) {
+func logPanic(logger *slog.Logger, ctx context.Context, method string, recovered any) {
 	if logger == nil {
 		return
 	}
@@ -56,6 +57,8 @@ func logPanic(logger *slog.Logger, ctx context.Context, method string) {
 	attrs := []any{
 		slog.String("grpc_method", method),
 		slog.String("event", "grpc_panic_recovered"),
+		slog.Any("panic_value", recovered),
+		slog.String("panic_stack", string(debug.Stack())),
 	}
 
 	if requestID := RequestID(ctx); requestID != "" {

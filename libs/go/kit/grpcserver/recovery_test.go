@@ -53,8 +53,10 @@ func TestRecoveryUnaryInterceptorRecoversPanic(t *testing.T) {
 	}
 
 	logOutput := output.String()
-	if strings.Contains(logOutput, secret) {
-		t.Fatal("panic details leaked to logs")
+	// The panic value and stack are logged for debugging; logs are
+	// internal, the client only ever sees "internal error".
+	if !strings.Contains(logOutput, secret) {
+		t.Fatal("expected panic value in server log")
 	}
 	if !strings.Contains(logOutput, "req-123") {
 		t.Fatal("expected request ID in server log")
@@ -66,6 +68,12 @@ func TestRecoveryUnaryInterceptorRecoversPanic(t *testing.T) {
 	}
 	if fields["grpc_method"] != "/test.Service/Call" {
 		t.Fatalf("unexpected grpc_method: %v", fields["grpc_method"])
+	}
+	if fields["panic_value"] != secret {
+		t.Fatalf("unexpected panic_value: %v", fields["panic_value"])
+	}
+	if stack, _ := fields["panic_stack"].(string); !strings.Contains(stack, "TestRecoveryUnaryInterceptorRecoversPanic") {
+		t.Fatal("expected panicking handler frames in panic_stack")
 	}
 }
 
