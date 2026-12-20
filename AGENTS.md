@@ -106,7 +106,8 @@ The team adds the real commands here in week 1, once the local environment exist
 | Start local infrastructure | to be added in week 1 |
 | Run one service | to be added in week 1 |
 | Run all tests | to be added in week 1 |
-| Generate code from proto | to be added in week 1 |
+| Generate code from proto | `cd proto && buf generate && python3 ../scripts/build-openapi.py` |
+| Check generated files are fresh | `python3 scripts/check-openapi.py` |
 | Start web development server | `cd web && npm run dev` |
 | Run web lint | `cd web && npm run lint` |
 | Check web formatting | `cd web && npm run format:check` |

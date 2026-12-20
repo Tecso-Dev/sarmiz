@@ -1,0 +1,102 @@
+// This file is a REFERENCE EXAMPLE for the Protobuf toolchain only.
+//
+// It proves that the pipeline in this repository works end to end:
+// buf lint, buf breaking, protoc-gen-go, protoc-gen-go-grpc, the grpc-gateway
+// plugin and protoc-gen-openapiv2 (which generates docs/api/openapi.yaml),
+// plus protovalidate rules resolved from the Buf Schema Registry.
+//
+// It is NOT a production contract. Do not implement it, do not route to it
+// from the gateway, and never reuse its routes or field numbers as a basis
+// for a real service. Production contracts live under
+// proto/sarmiz/<service>/v1 and are owned by their service tasks
+// (W1-CORE-4 for identity/catalog, W1-ORD-2 for orders). The route
+// "/api/v1/example" below is outside the route groups of SPEC section 6.1
+// and will never be served.
+//
+// Task: W1-PA-3 (proto tooling).
+
+syntax = "proto3";
+
+package sarmiz.example.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Tecso-Dev/sarmiz/libs/go/gen/sarmiz/example/v1;v1";
+
+// ExampleKind shows the enum conventions real protos must follow:
+// a zero value ending in _UNSPECIFIED and PascalCase names.
+enum ExampleKind {
+  EXAMPLE_KIND_UNSPECIFIED = 0;
+  EXAMPLE_KIND_STANDARD = 1;
+}
+
+// Example is the resource returned by the example RPCs. Money is always an
+// integer Rial in a _rial field, never a float (SPEC hard rule 2).
+message Example {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+  string name = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 100
+  ];
+  int64 amount_rial = 3 [(buf.validate.field).int64.gte = 0];
+  ExampleKind kind = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+// ExampleService demonstrates the three method shapes the real services use.
+service ExampleService {
+  // GetExample shows a GET with a path parameter.
+  rpc GetExample(GetExampleRequest) returns (GetExampleResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/example/{name}"
+    };
+  }
+
+  // CreateExample shows a POST with a request body.
+  rpc CreateExample(CreateExampleRequest) returns (CreateExampleResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/example"
+      body: "*"
+    };
+  }
+
+  // CheckExample is an internal method: no google.api.http annotation, so it
+  // is never exposed through the gateway and never appears in
+  // docs/api/openapi.yaml. Real services use this shape for server-internal
+  // RPCs such as price calculation or menu snapshots.
+  rpc CheckExample(CheckExampleRequest) returns (CheckExampleResponse);
+}
+
+message GetExampleRequest {
+  string name = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 100
+  ];
+}
+
+message GetExampleResponse {
+  Example example = 1;
+}
+
+message CreateExampleRequest {
+  string name = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 100
+  ];
+  int64 amount_rial = 2 [(buf.validate.field).int64.gte = 0];
+  ExampleKind kind = 3;
+}
+
+message CreateExampleResponse {
+  Example example = 1;
+}
+
+message CheckExampleRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message CheckExampleResponse {
+  bool valid = 1;
+}
