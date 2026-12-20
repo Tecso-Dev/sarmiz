@@ -154,6 +154,12 @@ func (s *Server) shutdown(httpSrv *http.Server) {
 	defer cancel()
 	if err := httpSrv.Shutdown(shutdownCtx); err != nil {
 		s.logger.Warn("http server shutdown failed", slog.String("error", err.Error()))
+		// net/http only retires a connection that was accepted but never
+		// sent a request (StateNew) after a hardcoded 5s grace
+		// (golang/go#22682), so a port scanner or TCP-only probe can stall
+		// Shutdown past its deadline. Close forces those stragglers down
+		// instead of leaving them to their own deadlines.
+		_ = httpSrv.Close()
 		return
 	}
 

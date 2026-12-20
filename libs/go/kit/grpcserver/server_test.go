@@ -153,6 +153,10 @@ func TestRunServesRPCAndHealthEndpoints(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GET /healthz: %v", err)
 	}
+	// Drain to EOF before closing: an unread body leaves the transport
+	// dialing and abandoning a second connection, whose StateNew state
+	// stalls graceful shutdown (golang/go#22682, see Server.shutdown).
+	_, _ = io.Copy(io.Discard, healthzResp.Body)
 	_ = healthzResp.Body.Close()
 	if healthzResp.StatusCode != http.StatusOK {
 		t.Fatalf("/healthz status = %d, want %d", healthzResp.StatusCode, http.StatusOK)
@@ -162,6 +166,7 @@ func TestRunServesRPCAndHealthEndpoints(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GET /readyz: %v", err)
 	}
+	_, _ = io.Copy(io.Discard, readyzResp.Body)
 	_ = readyzResp.Body.Close()
 	if readyzResp.StatusCode != http.StatusServiceUnavailable {
 		t.Fatalf("/readyz status = %d, want %d", readyzResp.StatusCode, http.StatusServiceUnavailable)
@@ -256,5 +261,47 @@ func TestRunShutdownTimeoutForcesStop(t *testing.T) {
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("in-flight RPC did not terminate")
+	}
+}
+
+func TestRunShutdownForcesCloseOnStragglerConnection(t *testing.T) {
+	grpcAddr := freeAddr(t)
+	httpAddr := freeAddr(t)
+
+	srv := New(discardLogger(), WithShutdownTimeout(200*time.Millisecond))
+
+	ctx, cancel := context.WithCancel(context.Background())
+	runDone := make(chan error, 1)
+	go func() { runDone <- srv.Run(ctx, grpcAddr, httpAddr) }()
+
+	waitListening(t, httpAddr)
+
+	// Dial without sending a request: the connection sits in StateNew,
+	// the state net/http only retires after its 5s grace period.
+	straggler, err := net.Dial("tcp", httpAddr)
+	if err != nil {
+		t.Fatalf("dial http: %v", err)
+	}
+	t.Cleanup(func() { _ = straggler.Close() })
+	// Give the server a moment to accept it before shutdown starts, so
+	// the test does not race the accept loop.
+	time.Sleep(100 * time.Millisecond)
+
+	cancel()
+
+	select {
+	case err := <-runDone:
+		if err != nil {
+			t.Fatalf("Run: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Run did not return after cancel")
+	}
+
+	// The forced Close must have closed the straggler right away; without
+	// it the connection would survive until the 5s grace period ends.
+	_ = straggler.SetReadDeadline(time.Now().Add(1 * time.Second))
+	if _, err := straggler.Read(make([]byte, 1)); !errors.Is(err, io.EOF) {
+		t.Fatalf("straggler connection not closed after shutdown: %v", err)
 	}
 }
