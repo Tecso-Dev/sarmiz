@@ -1,8 +1,8 @@
-﻿export interface ApiErrorResponse {
+export interface ApiErrorResponse {
   error: {
     code: string
     message: string
-    fields?: Record<string, string[]>
+    fields?: Record<string, string>
     request_id?: string
   }
 }
@@ -10,7 +10,7 @@
 export class ApiError extends Error {
   readonly code: string
   readonly status: number
-  readonly fields?: Record<string, string[]>
+  readonly fields?: Record<string, string>
   readonly requestId?: string
 
   constructor(response: ApiErrorResponse, status: number) {

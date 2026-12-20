@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ApiError } from './ApiError'
 
 describe('ApiError', () => {
@@ -28,7 +28,7 @@ describe('ApiError', () => {
           code: 'validation_failed',
           message: 'Validation failed',
           fields: {
-            name: ['Name is required'],
+            name: 'Name is required',
           },
           request_id: 'request-123',
         },
@@ -37,7 +37,7 @@ describe('ApiError', () => {
     )
 
     expect(error.fields).toEqual({
-      name: ['Name is required'],
+      name: 'Name is required',
     })
     expect(error.requestId).toBe('request-123')
     expect(error.status).toBe(422)
