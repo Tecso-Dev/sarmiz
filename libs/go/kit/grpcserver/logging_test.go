@@ -82,6 +82,39 @@ func TestLoggingUnaryInterceptorLogsErrorCode(t *testing.T) {
 	if _, ok := entry["request_id"]; ok {
 		t.Fatal("request_id must be absent when there is none")
 	}
+	if _, ok := entry["user_id"]; ok {
+		t.Fatal("user_id must be absent when there is none")
+	}
+	if _, ok := entry["venue_id"]; ok {
+		t.Fatal("venue_id must be absent when there is none")
+	}
+}
+
+func TestLoggingUnaryInterceptorLogsTrustedIDs(t *testing.T) {
+	t.Parallel()
+
+	ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs(
+		"x-user-id", "user-1",
+		"x-venue-id", "venue-1",
+	))
+
+	var buf bytes.Buffer
+	logger := newTestLogger(&buf)
+
+	_, err := LoggingUnaryInterceptor(logger)(ctx, nil, &grpc.UnaryServerInfo{
+		FullMethod: "/test.Log/Call",
+	}, func(context.Context, any) (any, error) { return nil, nil })
+	if err != nil {
+		t.Fatalf("interceptor returned error: %v", err)
+	}
+
+	entry := decodeLogEntry(t, &buf)
+	if entry["user_id"] != "user-1" {
+		t.Fatalf("user_id = %v, want user-1", entry["user_id"])
+	}
+	if entry["venue_id"] != "venue-1" {
+		t.Fatalf("venue_id = %v, want venue-1", entry["venue_id"])
+	}
 }
 
 func TestLoggingStreamInterceptorLogsCompletion(t *testing.T) {

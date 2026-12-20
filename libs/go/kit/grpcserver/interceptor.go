@@ -149,6 +149,25 @@ func extractTraceContext(ctx context.Context) context.Context {
 	return propagation.TraceContext{}.Extract(ctx, carrier)
 }
 
+// trustedIDs returns the user and venue ids the gateway puts in trusted
+// metadata (SPEC 6.2: x-user-id, x-venue-id). Either may be empty; guests
+// have no user id. The values are only as trustworthy as the metadata, which
+// only the gateway can set.
+func trustedIDs(ctx context.Context) (userID, venueID string) {
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return "", ""
+	}
+
+	if values := md.Get("x-user-id"); len(values) == 1 {
+		userID = strings.TrimSpace(values[0])
+	}
+	if values := md.Get("x-venue-id"); len(values) == 1 {
+		venueID = strings.TrimSpace(values[0])
+	}
+	return userID, venueID
+}
+
 type contextServerStream struct {
 	grpc.ServerStream
 	ctx context.Context

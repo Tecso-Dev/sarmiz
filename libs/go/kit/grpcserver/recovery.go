@@ -65,5 +65,13 @@ func logPanic(logger *slog.Logger, ctx context.Context, method string, recovered
 		attrs = append(attrs, slog.String("request_id", requestID))
 	}
 
+	userID, venueID := trustedIDs(ctx)
+	if userID != "" {
+		attrs = append(attrs, slog.String("user_id", userID))
+	}
+	if venueID != "" {
+		attrs = append(attrs, slog.String("venue_id", venueID))
+	}
+
 	logger.ErrorContext(ctx, "gRPC handler panic recovered", attrs...)
 }

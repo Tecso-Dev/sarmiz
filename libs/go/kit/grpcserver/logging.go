@@ -62,6 +62,14 @@ func logRPC(
 		attrs = append(attrs, slog.String("request_id", requestID))
 	}
 
+	userID, venueID := trustedIDs(ctx)
+	if userID != "" {
+		attrs = append(attrs, slog.String("user_id", userID))
+	}
+	if venueID != "" {
+		attrs = append(attrs, slog.String("venue_id", venueID))
+	}
+
 	if spanContext := trace.SpanContextFromContext(ctx); spanContext.IsValid() {
 		attrs = append(attrs, slog.String("trace_id", spanContext.TraceID().String()))
 	}
