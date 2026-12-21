@@ -39,6 +39,19 @@
     "sheetTitle": "شیت نمونه",
     "sheetDescription": "این یک پنل شیت نمونه است."
   },
+  "apiErrors": {
+    "validation_failed": "اطلاعات واردشده معتبر نیست.",
+    "unauthenticated": "لطفاً دوباره وارد شوید.",
+    "permission_denied": "اجازه انجام این کار را ندارید.",
+    "not_found": "مورد درخواستی پیدا نشد.",
+    "conflict": "درخواست با وضعیت فعلی تداخل دارد.",
+    "failed_precondition": "شرایط لازم برای انجام این کار فراهم نیست.",
+    "rate_limited": "تعداد درخواست‌ها زیاد است. کمی صبر کنید.",
+    "not_implemented": "این قابلیت هنوز در دسترس نیست.",
+    "unavailable": "سرویس موقتاً در دسترس نیست.",
+    "internal": "خطایی در سرور رخ داد.",
+    "unknown": "خطای نامشخصی رخ داد."
+  },
   "common": {
     "closeMessage": "بستن پیام",
     "close": "بستن"
