@@ -66,6 +66,8 @@ jobs:
           --health-timeout 3s --health-retries 10
     env:
       GOWORK: ${{ matrix.module.gowork }}
+      # Never let a go.mod download a newer toolchain by itself: only the team decides Go version bumps.
+      GOTOOLCHAIN: local
       TEST_DATABASE_URL: postgres://postgres@localhost:5432/postgres?sslmode=disable
       REDIS_ADDR: localhost:6379
     defaults:
