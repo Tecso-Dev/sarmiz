@@ -34,13 +34,13 @@
 
 جدول `outbox` در دیتابیس خود هر سرویس است و migrationش در پوشه‌ی همان سرویس. شاسی فقط کد خواندن و نوشتنش را دارد.
 
+رویداد با `events.New` ساخته و با `events.AddToOutbox` در همان تراکنشِ تغییر کسب‌وکار نوشته می‌شود. `Relay` ردیف‌های outbox را منتشر می‌کند و مصرف‌کننده اثر رویداد را داخل `events.ProcessOnce` می‌گذارد. تحویل «دست‌کم یک بار» است و با چند replica ترتیب رسیدن تضمین نمی‌شود. `Relay` هنوز `Publisher` واقعی برای NATS ندارد.
+
 فیلدهای `request_id`، `trace_id`، `user_id` و `venue_id` را interceptorهای `grpcserver` از context و metadata به خطوط لاگ اضافه می‌کنند، نه بسته‌ی `log` به‌تنهایی. `trace_id` فقط وقتی پر می‌شود که فراخوان هدر W3C `traceparent` را فرستاده باشد. `user_id` و `venue_id` از metadata مطمئن `x-user-id` و `x-venue-id` خوانده می‌شوند و برای مهمان خالی‌اند.
 
 سطح لاگ هر RPC از کد gRPC می‌آید: `OK` با `INFO`؛ خطای سمت سرور (`Unknown`، `DeadlineExceeded`، `Unimplemented`، `Internal`، `Unavailable`، `DataLoss`) با `ERROR`؛ بقیه‌ی خطاها با `WARN`. سرور شناسه‌ی درخواست را در header پاسخ (`x-request-id`) برمی‌گرداند.
 
 بسته‌ی `config` تگ مقدار پیش‌فرض ندارد: فیلد اختیاریِ تنظیم‌نشده مقدار صفر می‌گیرد. مقدار `time.Duration` باید واحد داشته باشد، مثلاً `5s`.
-
-رویداد با `events.New` ساخته و با `events.AddToOutbox` در همان تراکنشِ تغییر کسب‌وکار نوشته می‌شود. `Relay` ردیف‌های outbox را منتشر می‌کند و مصرف‌کننده اثر رویداد را داخل `events.ProcessOnce` می‌گذارد. تحویل «دست‌کم یک بار» است و با چند replica ترتیب رسیدن تضمین نمی‌شود. `Relay` هنوز `Publisher` واقعی برای NATS ندارد.
 
 ## ۳. قالب «سرویس تازه»
 
