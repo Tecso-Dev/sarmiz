@@ -40,6 +40,10 @@ func requestIDUnaryInterceptor(generate func() (string, error)) grpc.UnaryServer
 			return nil, status.Error(codes.Internal, "internal error")
 		}
 
+		// Echo the id so a caller that sent none can find its request in the logs.
+		// SetHeader only fails outside a real RPC, and the call must not fail for it.
+		_ = grpc.SetHeader(ctx, metadata.Pairs(requestIDHeader, RequestID(ctx)))
+
 		ctx = extractTraceContext(ctx)
 		return handler(ctx, req)
 	}
@@ -61,6 +65,8 @@ func requestIDStreamInterceptor(generate func() (string, error)) grpc.StreamServ
 		if err != nil {
 			return status.Error(codes.Internal, "internal error")
 		}
+
+		_ = stream.SetHeader(metadata.Pairs(requestIDHeader, RequestID(ctx)))
 
 		ctx = extractTraceContext(ctx)
 		return handler(srv, &contextServerStream{

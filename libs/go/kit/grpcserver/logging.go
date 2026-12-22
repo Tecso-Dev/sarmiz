@@ -7,6 +7,7 @@ import (
 
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
@@ -51,10 +52,12 @@ func logRPC(
 		return
 	}
 
+	code := status.Code(err)
+
 	attrs := []any{
 		slog.String("event", "grpc_request"),
 		slog.String("grpc_method", method),
-		slog.String("grpc_code", status.Code(err).String()),
+		slog.String("grpc_code", code.String()),
 		slog.Int64("duration_ms", duration.Milliseconds()),
 	}
 
@@ -74,5 +77,19 @@ func logRPC(
 		attrs = append(attrs, slog.String("trace_id", spanContext.TraceID().String()))
 	}
 
-	logger.InfoContext(ctx, "gRPC request completed", attrs...)
+	logger.Log(ctx, logLevel(code), "gRPC request completed", attrs...)
+}
+
+// logLevel makes failed RPCs filterable: Error when the server is at fault,
+// Warn for every other failure (the caller's input, identity or state).
+func logLevel(code codes.Code) slog.Level {
+	switch code {
+	case codes.OK:
+		return slog.LevelInfo
+	case codes.Unknown, codes.DeadlineExceeded, codes.Unimplemented,
+		codes.Internal, codes.Unavailable, codes.DataLoss:
+		return slog.LevelError
+	default:
+		return slog.LevelWarn
+	}
 }
