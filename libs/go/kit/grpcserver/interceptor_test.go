@@ -166,6 +166,9 @@ func TestRequestIDStreamInterceptorPreservesValidID(t *testing.T) {
 	if err != nil {
 		t.Fatalf("interceptor returned error: %v", err)
 	}
+	if got := stream.header.Get(requestIDHeader); len(got) != 1 || got[0] != "stream-123" {
+		t.Errorf("echoed request id = %v, want [stream-123]", got)
+	}
 }
 
 func TestRequestIDStreamInterceptorGeneratesMissingID(t *testing.T) {
