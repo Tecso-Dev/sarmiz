@@ -28,7 +28,7 @@
 | `health` | <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> و سرویس health استاندارد gRPC | موجود |
 | `db` | pool از pgx (پیش‌فرض ۱۰ اتصال برای هر pod) و کمک‌کننده‌ی تراکنش | موجود |
 | `redis` | client ردیس با ping محدود به مهلت | موجود |
-| `events` | envelope رویداد، outbox، relay و مصرف‌کننده‌ی idempotent | `W1-ORD-4` |
+| `events` | envelope رویداد، outbox، relay و مصرف‌کننده‌ی idempotent | موجود؛ اتصال به NATS هنوز نه (`W1-ORD-4`) |
 | `auth` | خواندن metadata مطمئن از context | بخش ۵ مشخصات |
 | `testkit` | PostgreSQL، Redis و NATS واقعی برای تست یکپارچه | بخش ۵ مشخصات |
 
@@ -39,6 +39,8 @@
 سطح لاگ هر RPC از کد gRPC می‌آید: `OK` با `INFO`؛ خطای سمت سرور (`Unknown`، `DeadlineExceeded`، `Unimplemented`، `Internal`، `Unavailable`، `DataLoss`) با `ERROR`؛ بقیه‌ی خطاها با `WARN`. سرور شناسه‌ی درخواست را در header پاسخ (`x-request-id`) برمی‌گرداند.
 
 بسته‌ی `config` تگ مقدار پیش‌فرض ندارد: فیلد اختیاریِ تنظیم‌نشده مقدار صفر می‌گیرد. مقدار `time.Duration` باید واحد داشته باشد، مثلاً `5s`.
+
+رویداد با `events.New` ساخته و با `events.AddToOutbox` در همان تراکنشِ تغییر کسب‌وکار نوشته می‌شود. `Relay` ردیف‌های outbox را منتشر می‌کند و مصرف‌کننده اثر رویداد را داخل `events.ProcessOnce` می‌گذارد. تحویل «دست‌کم یک بار» است و با چند replica ترتیب رسیدن تضمین نمی‌شود. `Relay` هنوز `Publisher` واقعی برای NATS ندارد.
 
 ## ۳. قالب «سرویس تازه»
 
