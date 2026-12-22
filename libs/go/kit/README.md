@@ -28,11 +28,40 @@
 | `health` | <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> و سرویس health استاندارد gRPC | موجود |
 | `db` | pool از pgx (پیش‌فرض ۱۰ اتصال برای هر pod) و کمک‌کننده‌ی تراکنش | موجود |
 | `redis` | client ردیس با ping محدود به مهلت | موجود |
-| `events` | envelope رویداد، outbox، relay و مصرف‌کننده‌ی idempotent | `W1-ORD-4` |
+| `events` | envelope رویداد، outbox، relay و مصرف‌کننده‌ی idempotent | موجود؛ اتصال به NATS هنوز نه (`W1-ORD-4`) |
 | `auth` | خواندن metadata مطمئن از context | بخش ۵ مشخصات |
 | `testkit` | PostgreSQL، Redis و NATS واقعی برای تست یکپارچه | بخش ۵ مشخصات |
 
-جدول `outbox` در دیتابیس خود هر سرویس است و migrationش در پوشه‌ی همان سرویس. شاسی فقط کد خواندن و نوشتنش را دارد.
+جدول `outbox` و `processed_events` در دیتابیس خود هر سرویس است و migrationش در پوشه‌ی همان سرویس. شاسی فقط کد خواندن و نوشتنشان را دارد. این جدول‌ها و ایندکس‌ها را عیناً در اولین migration سرویس خود کپی کنید:
+
+</div>
+
+```sql
+CREATE TABLE outbox (
+    event_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    venue_id UUID NOT NULL,
+    subject TEXT NOT NULL,
+    payload JSONB NOT NULL,
+    sent_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_outbox_venue_created_at
+    ON outbox (venue_id, created_at);
+
+CREATE INDEX idx_outbox_unsent
+    ON outbox (created_at)
+    WHERE sent_at IS NULL;
+
+CREATE TABLE processed_events (
+    event_id UUID PRIMARY KEY,
+    processed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+
+<div dir="rtl">
+
+رویداد با `events.New` ساخته و با `events.AddToOutbox` در همان تراکنشِ تغییر کسب‌وکار نوشته می‌شود. `Relay` ردیف‌های outbox را منتشر می‌کند و مصرف‌کننده اثر رویداد را داخل `events.ProcessOnce` می‌گذارد. تحویل «دست‌کم یک بار» است و با چند replica ترتیب رسیدن تضمین نمی‌شود. `Relay` هنوز `Publisher` واقعی برای NATS ندارد.
 
 فیلدهای `request_id`، `trace_id`، `user_id` و `venue_id` را interceptorهای `grpcserver` از context و metadata به خطوط لاگ اضافه می‌کنند، نه بسته‌ی `log` به‌تنهایی. `trace_id` فقط وقتی پر می‌شود که فراخوان هدر W3C `traceparent` را فرستاده باشد. `user_id` و `venue_id` از metadata مطمئن `x-user-id` و `x-venue-id` خوانده می‌شوند و برای مهمان خالی‌اند.
 
