@@ -76,7 +76,6 @@
 <rect class="phone" x="1180" y="180" width="210" height="350" rx="24"/>
 <rect class="box" x="1200" y="200" width="170" height="32" rx="6"/>
 <rect class="box" x="1200" y="245" width="170" height="100" rx="8"/>
-<text class="txt small" x="1215" y="390">این غذا گزینهٔ اضافی ندارد</text>
 
 <rect class="dark" x="1200" y="430" width="170" height="38" rx="6"/>
 <text class="txt tiny" x="1215" y="454">افزودن به سبد خرید</text>

@@ -49,8 +49,8 @@
 <rect x="677" y="185" width="30" height="30" class="dark"/>
 <text x="713" y="198" class="small">Cafe name</text>
 <text x="713" y="214" class="small">Table 12</text>
-<rect x="735" y="190" width="48" height="20" class="box"/>
-<text x="759" y="204" text-anchor="middle" class="small">EN | FA</text>
+<rect x="793" y="190" width="48" height="20" class="box"/>
+<text x="817" y="204" text-anchor="middle" class="small">EN | FA</text>
 <rect x="665" y="225" width="170" height="44" class="box"/>
 <text x="750" y="252" text-anchor="middle" class="small">Cafe logo / cover</text>
 <text x="665" y="293" class="txt">Menu</text>
