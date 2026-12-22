@@ -2,25 +2,13 @@ name: web
 
 # Checks the web app in web/: lint, formatting, tests, the production build and the Docker image.
 # The image job builds the image, starts it and checks what Nginx sends back.
-# Task W1-PA-5 (issue #19) adds the shared CI for all services; this workflow can move into it then.
+# Called by ci.yml when web/ or docs/api/openapi.yaml changes.
 
 on:
-  pull_request:
-    paths:
-      - "web/**"
-      - ".github/workflows/web.yml"
-  push:
-    branches: [main]
-    paths:
-      - "web/**"
-      - ".github/workflows/web.yml"
+  workflow_call:
 
 permissions:
   contents: read
-
-concurrency:
-  group: web-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
