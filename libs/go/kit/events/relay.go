@@ -1,0 +1,166 @@
+package events
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/prometheus/client_golang/prometheus"
+
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/db"
+)
+
+const (
+	relayInterval  = time.Second
+	relayBatchSize = 50
+	publishTimeout = 5 * time.Second
+)
+
+var outboxLagSeconds = prometheus.NewGauge(prometheus.GaugeOpts{
+	Name: "outbox_lag_seconds",
+	Help: "Age of the oldest event that is not published yet.",
+})
+
+func init() {
+	prometheus.MustRegister(outboxLagSeconds)
+}
+
+// Publisher sends one message to the broker.
+type Publisher interface {
+	// Publish returns nil only after the broker has stored the message. msgID
+	// is the event id, so the broker can drop a copy that is sent again.
+	Publish(ctx context.Context, subject, msgID string, payload []byte) error
+}
+
+// Relay publishes the rows of a service's outbox table. Delivery is at least
+// once: consumers must use ProcessOnce. With several replicas, events are not
+// guaranteed to arrive in the order they were written.
+type Relay struct {
+	pool      *pgxpool.Pool
+	publisher Publisher
+	logger    *slog.Logger
+}
+
+// NewRelay returns a relay. A nil logger falls back to slog.Default().
+func NewRelay(pool *pgxpool.Pool, publisher Publisher, logger *slog.Logger) *Relay {
+	if logger == nil {
+		logger = slog.Default()
+	}
+	return &Relay{pool: pool, publisher: publisher, logger: logger}
+}
+
+// Run publishes waiting events until ctx is done. A failure is logged and
+// retried on the next tick.
+func (r *Relay) Run(ctx context.Context) {
+	ticker := time.NewTicker(relayInterval)
+	defer ticker.Stop()
+
+	for {
+		r.drain(ctx)
+
+		if err := r.updateLag(ctx); err != nil && ctx.Err() == nil {
+			r.logger.WarnContext(ctx, "outbox lag not measured", slog.String("error", err.Error()))
+		}
+
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
+}
+
+// drain publishes batches for as long as full ones are waiting.
+func (r *Relay) drain(ctx context.Context) {
+	for ctx.Err() == nil {
+		sent, err := r.PublishBatch(ctx)
+		if err != nil {
+			if ctx.Err() == nil {
+				r.logger.WarnContext(ctx, "outbox publish failed", slog.String("error", err.Error()))
+			}
+			return
+		}
+		if sent < relayBatchSize {
+			return
+		}
+	}
+}
+
+type outboxRow struct {
+	EventID string
+	Subject string
+	Payload []byte
+}
+
+// PublishBatch publishes up to one batch of waiting events, oldest first, and
+// returns how many it sent. The rows stay locked while they are published, and
+// other relays skip locked rows, so two replicas never take the same event.
+// It stops at the first publish error; events already sent stay marked.
+//
+// It reads the events of every venue on purpose: the outbox is the service's
+// own queue, and no venue's caller can reach this query.
+func (r *Relay) PublishBatch(ctx context.Context) (int, error) {
+	sent := 0
+	var publishErr error
+
+	err := db.InTx(ctx, r.pool, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			SELECT event_id::text, subject, payload FROM outbox
+			WHERE sent_at IS NULL
+			ORDER BY created_at, event_id
+			LIMIT $1
+			FOR UPDATE SKIP LOCKED`, relayBatchSize)
+		if err != nil {
+			return fmt.Errorf("read outbox: %w", err)
+		}
+
+		batch, err := pgx.CollectRows(rows, pgx.RowToStructByPos[outboxRow])
+		if err != nil {
+			return fmt.Errorf("read outbox: %w", err)
+		}
+
+		for _, row := range batch {
+			publishCtx, cancel := context.WithTimeout(ctx, publishTimeout)
+			err := r.publisher.Publish(publishCtx, row.Subject, row.EventID, row.Payload)
+			cancel()
+			if err != nil {
+				// Not returned here: that would roll back the marks of the
+				// events that were already published.
+				publishErr = fmt.Errorf("publish %s: %w", row.Subject, err)
+				return nil
+			}
+
+			if _, err := tx.Exec(ctx,
+				`UPDATE outbox SET sent_at = NOW() WHERE event_id = $1`, row.EventID); err != nil {
+				return fmt.Errorf("mark sent: %w", err)
+			}
+			sent++
+		}
+
+		return nil
+	})
+	if err != nil {
+		return 0, fmt.Errorf("events: %w", err)
+	}
+	if publishErr != nil {
+		return sent, fmt.Errorf("events: %w", publishErr)
+	}
+
+	return sent, nil
+}
+
+func (r *Relay) updateLag(ctx context.Context) error {
+	var seconds float64
+	err := r.pool.QueryRow(ctx, `
+		SELECT COALESCE(EXTRACT(EPOCH FROM NOW() - MIN(created_at)), 0)::float8
+		FROM outbox WHERE sent_at IS NULL`).Scan(&seconds)
+	if err != nil {
+		return fmt.Errorf("events: outbox lag: %w", err)
+	}
+
+	outboxLagSeconds.Set(seconds)
+	return nil
+}
