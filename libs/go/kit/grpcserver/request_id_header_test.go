@@ -6,33 +6,31 @@ import (
 	"time"
 
 	"google.golang.org/grpc"
+	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/metadata"
-	"google.golang.org/protobuf/types/known/emptypb"
 )
 
+// The health service is used because its handler runs the interceptor chain;
+// the hand-written blockService handler does not.
 func TestRunEchoesRequestID(t *testing.T) {
 	grpcAddr := freeAddr(t)
 
 	srv := New(discardLogger())
-	svc := newBlockService()
-	svc.unblock()
-	srv.RegisterService(&blockServiceDesc, svc)
 
 	ctx, cancel := context.WithCancel(context.Background())
 	runDone := make(chan error, 1)
 	go func() { runDone <- srv.Run(ctx, grpcAddr, "") }()
 
 	waitListening(t, grpcAddr)
-	conn := newTestClient(t, grpcAddr)
+	client := healthpb.NewHealthClient(newTestClient(t, grpcAddr))
 
 	call := func(ctx context.Context) []string {
 		t.Helper()
 
 		var header metadata.MD
-		err := conn.Invoke(ctx, "/sarmiz.test.block.v1.Block/Block",
-			&emptypb.Empty{}, &emptypb.Empty{}, grpc.Header(&header))
+		_, err := client.Check(ctx, &healthpb.HealthCheckRequest{}, grpc.Header(&header))
 		if err != nil {
-			t.Fatalf("invoke: %v", err)
+			t.Fatalf("health check: %v", err)
 		}
 		return header.Get(requestIDHeader)
 	}
