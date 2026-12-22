@@ -134,7 +134,7 @@ func (s *Server) shutdown(httpSrv *http.Server) {
 
 	stopped := make(chan struct{})
 	go func() {
-		s.Server.GracefulStop()
+		s.GracefulStop()
 		close(stopped)
 	}()
 
@@ -142,7 +142,7 @@ func (s *Server) shutdown(httpSrv *http.Server) {
 	case <-stopped:
 		s.logger.Info("grpc server stopped gracefully")
 	case <-time.After(s.shutdownTimeout):
-		s.Server.Stop()
+		s.Stop()
 		s.logger.Warn("grpc graceful stop timed out, forced stop")
 	}
 
