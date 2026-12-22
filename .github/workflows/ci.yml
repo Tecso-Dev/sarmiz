@@ -1,0 +1,178 @@
+name: ci
+
+# Code checks for every pull request (task W1-PA-5, SPEC section 14).
+# scripts/ci_changes.py picks the jobs from the changed paths; the last job, "ci",
+# always runs, so it can be made a required status check.
+# Documents are checked by docs.yml. Images are not pushed yet: no registry is decided.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.plan.outputs.go }}
+      proto: ${{ steps.plan.outputs.proto }}
+      web: ${{ steps.plan.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Script tests
+        run: python3 -m unittest discover -s scripts/tests
+      - name: Pick the jobs
+        id: plan
+        run: python3 scripts/ci_changes.py "$BASE" | tee -a "$GITHUB_OUTPUT"
+
+  go:
+    name: go (${{ matrix.module.dir }})
+    needs: changes
+    if: needs.changes.outputs.go != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.changes.outputs.go) }}
+    services:
+      # Throwaway servers for the integration tests; reachable only inside this job.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+    env:
+      GOWORK: ${{ matrix.module.gowork }}
+      TEST_DATABASE_URL: postgres://postgres@localhost:5432/postgres?sslmode=disable
+      REDIS_ADDR: localhost:6379
+    defaults:
+      run:
+        working-directory: ${{ matrix.module.dir }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.25.x"
+          cache-dependency-path: "**/go.sum"
+      - name: Lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.14.0
+          working-directory: ${{ matrix.module.dir }}
+      - name: Tests
+        run: go test -race ./...
+      - name: Build
+        run: go build ./...
+
+  proto:
+    needs: changes
+    if: needs.changes.outputs.proto == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Same pins as proto/README.md, so generated files match byte for byte.
+      GOTOOLCHAIN: go1.25.11
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.25.11"
+          cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Install buf and the plugins
+        run: |
+          go install github.com/bufbuild/buf/cmd/buf@v1.72.0
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+          go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@v2.30.0
+          go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@v2.30.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Lint
+        working-directory: proto
+        run: buf lint
+      - name: Breaking changes
+        run: |
+          set -euo pipefail
+          if ! git cat-file -e "$BASE:proto/buf.yaml" 2>/dev/null; then
+            echo "no proto/ on the base commit, nothing to compare"
+            exit 0
+          fi
+          tmp=$(mktemp -d)
+          git archive "$BASE" proto | tar -x -C "$tmp"
+          cd proto && buf breaking --against "$tmp/proto"
+      - name: Generated files are up to date
+        run: python3 scripts/check-openapi.py
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    uses: ./.github/workflows/web.yml
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$file" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$file"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$file" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" gitleaks
+      - name: gitleaks catches a fake secret
+        run: |
+          set -euo pipefail
+          # Built at run time, so this file never contains anything that looks like a secret.
+          mkdir "$RUNNER_TEMP/fake"
+          printf 'token = "ghp_%s"\n' "$(openssl rand -hex 18)" > "$RUNNER_TEMP/fake/config"
+          code=0
+          "$RUNNER_TEMP/gitleaks" dir "$RUNNER_TEMP/fake" --redact --no-banner --exit-code 42 || code=$?
+          [ "$code" = "42" ] || { echo "FAIL: the fake secret was not detected (exit $code)"; exit 1; }
+      - name: Scan the history
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts=HEAD .'
+
+  ci:
+    needs: [changes, go, proto, web, secrets]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job that ran has passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case "$RESULTS" in *failure*|*cancelled*) exit 1 ;; esac

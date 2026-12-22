@@ -105,7 +105,7 @@ tmp=$(mktemp -d) && git archive origin/main proto | tar -x -C "$tmp" \
 
 <div dir="rtl">
 
-`W1-PA-5` این قدم‌ها را در CI می‌اندازد؛ تا آن موقع خودت قبل از push، `check-openapi.py` را اجرا کن. اگر فایل proto را حذف کردی، <span dir="ltr">`proto/.gen/`</span> را هم پاک کن و از نو بساز، وگرنه فایل‌های کهنه در `openapi.yaml` می‌مانند.
+CI (<span dir="ltr">`.github/workflows/ci.yml`</span>) همین بررسی‌ها را روی هر PR اجرا می‌کند؛ با این حال قبل از push خودت `check-openapi.py` را اجرا کن. اگر فایل proto را حذف کردی، <span dir="ltr">`proto/.gen/`</span> را هم پاک کن و از نو بساز، وگرنه فایل‌های کهنه در `openapi.yaml` می‌مانند.
 
 ## ۶. افزودن سرویس تازه
 

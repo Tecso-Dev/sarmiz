@@ -1,12 +1,9 @@
 name: docs
 
-# Checks the Markdown documents. The team adds the code CI (lint, test, build per service) in task W1-PA-5.
+# Checks the Markdown documents. They run on every pull request; the code checks are in ci.yml.
 
 on:
   pull_request:
-    paths:
-      - "**/*.md"
-      - "scripts/**"
   push:
     branches: [main]
     paths:
