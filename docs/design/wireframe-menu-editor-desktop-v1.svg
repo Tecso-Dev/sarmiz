@@ -70,8 +70,8 @@ text{font-family:Tahoma,Arial,sans-serif;fill:#333}.bg{fill:#f4f4f4}.panel{fill:
 <text x="445" y="411" class="small rtl">توضیحات فارسی</text><rect x="92" y="418" width="353" height="42" rx="4" class="outline"/>
 <text x="445" y="483" class="small rtl">توضیحات انگلیسی</text><rect x="92" y="490" width="353" height="42" rx="4" class="outline"/>
 <text x="445" y="555" class="small rtl">قیمت (تومان)</text><rect x="92" y="562" width="165" height="32" rx="4" class="outline"/>
-<text x="257" y="619" class="small rtl">دسته‌بندی</text><rect x="92" y="626" width="165" height="32" rx="4" class="outline"/>
-<text x="257" y="681" class="small rtl">وضعیت</text><rect x="92" y="688" width="165" height="30" rx="4" class="outline"/><text x="174" y="708" class="tiny center">فعال / غیرفعال</text>
+<text x="230" y="619" class="small rtl">دسته‌بندی</text><rect x="92" y="626" width="165" height="32" rx="4" class="outline"/>
+<text x="230" y="681" class="small rtl">وضعیت</text><rect x="92" y="688" width="165" height="30" rx="4" class="outline"/><text x="174" y="708" class="tiny center">فعال / غیرفعال</text>
 <rect x="270" y="562" width="175" height="156" rx="5" class="outline"/><text x="357" y="631" class="small center rtl">بارگذاری تصویر</text><text x="357" y="651" class="tiny center muted">جایگاه تصویر</text>
 <rect x="92" y="730" width="166" height="27" rx="4" class="btn"/><text x="175" y="749" class="small center">ذخیره</text>
 <rect x="270" y="730" width="175" height="27" rx="4" class="outline"/><text x="357" y="749" class="small center">انصراف</text>
