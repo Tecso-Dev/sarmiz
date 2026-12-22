@@ -36,6 +36,8 @@ func TestRunGracefulStopOnSIGTERM(t *testing.T) {
 		t.Fatal("RPC did not start")
 	}
 
+	// This signals the whole test binary, so this test must not call
+	// t.Parallel() and no other test may depend on SIGTERM's default action.
 	if err := syscall.Kill(syscall.Getpid(), syscall.SIGTERM); err != nil {
 		t.Fatalf("send SIGTERM: %v", err)
 	}

@@ -3,6 +3,7 @@ package config
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 type testConfig struct {
@@ -107,5 +108,35 @@ func TestLoadRejectsInvalidInteger(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "MAX_CONNECTIONS") {
 		t.Errorf("error = %q, want environment variable name", err)
+	}
+}
+
+func TestLoadParsesDuration(t *testing.T) {
+	type durationConfig struct {
+		Timeout time.Duration
+	}
+
+	tests := []struct {
+		name    string
+		raw     string
+		want    time.Duration
+		wantErr bool
+	}{
+		{name: "with unit", raw: "1500ms", want: 1500 * time.Millisecond},
+		{name: "bare number is rejected", raw: "5", wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("TIMEOUT", tt.raw)
+
+			cfg, err := Load[durationConfig]()
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("Load() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if cfg.Timeout != tt.want {
+				t.Errorf("Timeout = %s, want %s", cfg.Timeout, tt.want)
+			}
+		})
 	}
 }

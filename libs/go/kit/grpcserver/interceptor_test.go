@@ -132,7 +132,13 @@ func TestValidRequestID(t *testing.T) {
 
 type testServerStream struct {
 	grpc.ServerStream
-	ctx context.Context
+	ctx    context.Context
+	header metadata.MD
+}
+
+func (s *testServerStream) SetHeader(md metadata.MD) error {
+	s.header = metadata.Join(s.header, md)
+	return nil
 }
 
 func (s *testServerStream) Context() context.Context {

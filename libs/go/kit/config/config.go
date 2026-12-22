@@ -6,12 +6,15 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 )
 
 // Load reads environment variables into a configuration struct.
 // Required fields are marked with `required:"true"`.
 // The `env` tag overrides the default environment variable name.
+// There is no default tag: an unset optional field keeps its zero value.
+// A time.Duration is written with a unit, for example "5s".
 func Load[T any]() (T, error) {
 	var cfg T
 
@@ -72,6 +75,16 @@ func envName(name string) string {
 }
 
 func setValue(target reflect.Value, raw string) error {
+	// time.Duration is an int64 underneath, so it must be checked by type first.
+	if target.Type() == reflect.TypeOf(time.Duration(0)) {
+		value, err := time.ParseDuration(raw)
+		if err != nil {
+			return fmt.Errorf("expected a duration such as 5s: %w", err)
+		}
+		target.SetInt(int64(value))
+		return nil
+	}
+
 	switch target.Kind() {
 	case reflect.String:
 		target.SetString(raw)
