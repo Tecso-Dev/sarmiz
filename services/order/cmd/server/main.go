@@ -1,0 +1,44 @@
+package main
+
+import (
+	"context"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+
+	orderv1 "github.com/Tecso-Dev/sarmiz/libs/go/gen/sarmiz/order/v1"
+	kitconfig "github.com/Tecso-Dev/sarmiz/libs/go/kit/config"
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/db"
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/grpcserver"
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/log"
+	"github.com/Tecso-Dev/sarmiz/services/order/internal/config"
+	"github.com/Tecso-Dev/sarmiz/services/order/internal/handler"
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
+	defer stop()
+
+	cfg := kitconfig.MustLoad[config.Config]()
+	logger := log.New(cfg.Service, cfg.Env)
+
+	pool, err := db.Connect(ctx, cfg.DatabaseURL)
+	if err != nil {
+		logger.Error("database connection failed", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+	defer pool.Close()
+
+	srv := grpcserver.New(logger)
+	srv.Health().Register("postgres", func(ctx context.Context) error {
+		return pool.Ping(ctx)
+	})
+
+	orderv1.RegisterOrderServiceServer(srv, handler.NewOrder())
+
+	if err := srv.Run(ctx, cfg.GRPCAddr, cfg.HTTPAddr); err != nil {
+		logger.Error("server error", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+}
