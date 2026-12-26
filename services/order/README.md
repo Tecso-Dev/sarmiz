@@ -80,6 +80,10 @@ gRPC در بسته‌ی `sarmiz.order.v1`: `OrderService` (`CreateOrder`، `GetO
 
 مسیرهای REST از `gateway`: <span dir="ltr">`/venues/{venue_id}/orders*`</span>، <span dir="ltr">`/service-requests*`</span>، <span dir="ltr">`/reports/*`</span>، <span dir="ltr">`/payment-config`</span>، مسیرهای عمومی سفارش و <span dir="ltr">`/public/payments/zarinpal/callback`</span>. هدر `Idempotency-Key` روی `POST .../orders` و `POST .../pay` پذیرفته و ۲۴ ساعت نگه داشته می‌شود. رویدادهایی که منتشر می‌کند (همه را `realtime` مصرف می‌کند): `sarmiz.order.order.created`، `sarmiz.order.order.status_changed`، `sarmiz.order.order.paid`، `sarmiz.order.service_request.created` و `sarmiz.order.service_request.resolved`. در انتشار ۱ رویدادی مصرف نمی‌کند.
 
+هدرهای مرورگر به metadata با نام کوچک تبدیل می‌شوند، نه به فیلد پیام یا query string: `Idempotency-Key` روی `CreateOrder` به `x-idempotency-key`، توکن سفارش روی `GetOrder` و `ValidateOrderToken` به `x-order-token`، و `X-Guest-Session` به `x-guest-session`. توکن خام سفارش در هدر پاسخ gRPC با نام `x-order-token` برمی‌گردد و `gateway` آن را به هدر پاسخ `X-Order-Token` برای مرورگر می‌دهد؛ در بدنه‌ی JSON یا URL نمی‌نشیند. این نام‌ها پیشنهاد قرارداد `W1-ORD-2` هستند و باید با بخش پلتفرم توافق و پس از آن ثابت شوند.
+
+قرارداد `W1-ORD-2` در `proto/sarmiz/order/v1/order.proto` این پنج متد را دارد: `POST /api/v1/public/t/{qr_token}/orders`، <span dir="ltr">`GET /api/v1/public/orders/{order_id}`</span>، `GET /api/v1/venues/{venue_id}/orders`، مسیر پیشنهادی `PATCH /api/v1/venues/{venue_id}/orders/{order_id}/status` و متد داخلی `ValidateOrderToken` بدون مسیر HTTP. مسیر `GetOrder` در بخش عمومی `venue_id` ندارد؛ دسترسی مهمان با شناسه‌ی سفارش و توکن است و متدهای پنل با metadata مطمئن `x-venue-id` محدود می‌شوند.
+
 ## ۵. به چه کسی وابسته است
 
 فقط `catalog` از طریق gRPC، برای `ResolveTable` و `PriceItems`، با deadline، retry فقط برای خواندن، و circuit breaker. بیرون از سرمیز: درگاه پرداخت، پشت `PaymentProvider`. چه کسی صدایش می‌زند: فقط `gateway`.
@@ -117,7 +121,30 @@ services/order/
 
 ## ۸. اجرا و تست
 
-دستورهای اجرا و تست را تیم در هفته‌ی ۱ می‌سازد و در بخش Commands فایل [AGENTS.md](../../AGENTS.md) می‌نویسد. ماشین‌های وضعیت و محاسبه‌ی جمع تست جدولی دارند؛ idempotency و callback تکراری تست هم‌زمانی با دیتابیس واقعی.
+پیش‌فرض‌های محلی از <span dir="ltr">`.env`</span> و `deploy/compose` می‌آیند. سرویس با `SERVICE`، `ENV`، `GRPC_ADDR`، `HTTP_ADDR` و `DATABASE_URL` بالا می‌آید؛ بعد از اتصال PostgreSQL، <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> روی `HTTP_ADDR` و سرویس health استاندارد gRPC روی `GRPC_ADDR` جواب می‌دهند. متدهای `OrderService` در این مرحله `Unimplemented` برمی‌گردانند.
+
+</div>
+
+```bash
+cd services/order
+go test -race ./...
+
+set -a
+. ../../.env
+set +a
+
+SERVICE=order ENV=local \
+GRPC_ADDR=:50051 HTTP_ADDR=:8080 \
+DATABASE_URL="postgres://orders_app:${ORDERS_DB_PASSWORD}@localhost:${POSTGRES_PORT:-55432}/orders?sslmode=disable" \
+go run ./cmd/server
+
+curl -s http://localhost:8080/readyz
+curl -s http://localhost:8080/metrics | head
+```
+
+<div dir="rtl">
+
+ماشین‌های وضعیت و محاسبه‌ی جمع تست جدولی دارند؛ idempotency و callback تکراری در هفته‌های بعد تست هم‌زمانی با دیتابیس واقعی می‌گیرند.
 
 ## ۹. در کدام هفته چه چیزی ساخته می‌شود
 
