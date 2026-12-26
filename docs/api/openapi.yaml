@@ -53,11 +53,196 @@ paths:
       summary: GetExample shows a GET with a path parameter.
       tags:
         - ExampleService
+  "/api/v1/public/orders/{order_id}":
+    get:
+      operationId: OrderService_GetOrder
+      parameters:
+        - in: path
+          name: order_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A successful response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/v1GetOrderResponse"
+        default:
+          description: An unexpected error response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/rpcStatus"
+      summary: >-
+        GetOrder returns one order to its guest. The X-Order-Token header
+        reaches
+
+        the service as metadata x-order-token; a wrong or missing token is
+
+        not_found. This public route carries no trusted venue id: the capability
+
+        is the order UUID plus the token hash, and the response holds no other
+
+        order.
+      tags:
+        - OrderService
+  "/api/v1/public/t/{qr_token}/orders":
+    post:
+      operationId: OrderService_CreateOrder
+      parameters:
+        - description: qr_token identifies the table and venue through catalog.ResolveTable.
+          in: path
+          name: qr_token
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderServiceCreateOrderBody"
+        required: true
+      responses:
+        "200":
+          description: A successful response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/v1CreateOrderResponse"
+        default:
+          description: An unexpected error response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/rpcStatus"
+      summary: |-
+        CreateOrder places a guest order for the table identified by qr_token.
+        Idempotency-Key reaches the service as metadata x-idempotency-key and
+        guest session as x-guest-session. The raw order token is returned once
+        in response metadata x-order-token, not in the response body.
+      tags:
+        - OrderService
+  "/api/v1/venues/{venue_id}/orders":
+    get:
+      operationId: OrderService_ListOrders
+      parameters:
+        - in: path
+          name: venue_id
+          required: true
+          schema:
+            type: string
+        - description: limit defaults to 20 and is capped at 100 according to SPEC route
+            rules.
+          in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - description: cursor is opaque to clients and is only passed back unchanged.
+          in: query
+          name: cursor
+          required: false
+          schema:
+            type: string
+        - description: status is optional. awaiting_payment orders are never listed.
+          in: query
+          name: status
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A successful response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/v1ListOrdersResponse"
+        default:
+          description: An unexpected error response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/rpcStatus"
+      summary: |-
+        ListOrders returns panel orders for the venue in trusted metadata
+        x-venue-id. awaiting_payment orders are never returned to the kitchen.
+      tags:
+        - OrderService
+  "/api/v1/venues/{venue_id}/orders/{order_id}/status":
+    patch:
+      operationId: OrderService_UpdateOrderStatus
+      parameters:
+        - in: path
+          name: venue_id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: order_id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderServiceUpdateOrderStatusBody"
+        required: true
+      responses:
+        "200":
+          description: A successful response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/v1UpdateOrderStatusResponse"
+        default:
+          description: An unexpected error response.
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/rpcStatus"
+      summary: |-
+        UpdateOrderStatus moves an order one step along the allowed transitions
+        of SPEC 7.3. Disallowed transitions return failed_precondition. The
+        PATCH .../status path inside the /venues/{venue_id}/orders* group is the
+        contract proposal; the body field is {"status": "..."}.
+      tags:
+        - OrderService
 tags:
   - description: ExampleService demonstrates the three method shapes the real services use.
     name: ExampleService
+  - description: |-
+      OrderService owns guest orders, panel order reads and status changes, and
+      guest order-token validation for stream tickets.
+    name: OrderService
 components:
   schemas:
+    OrderServiceCreateOrderBody:
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/v1OrderItemInput"
+          type: array
+        locale:
+          description: locale is the guest's chosen locale, for example "fa" or "en".
+          type: string
+        note:
+          type: string
+        payment_method:
+          description: payment_method is "online" or "counter".
+          type: string
+      type: object
+    OrderServiceUpdateOrderStatusBody:
+      properties:
+        status:
+          description: |-
+            status must be one of the known order statuses. A known status whose
+            transition is not allowed by SPEC 7.3 returns failed_precondition.
+          type: string
+      type: object
     protobufAny:
       additionalProperties: {}
       properties:
@@ -78,7 +263,7 @@ components:
       type: object
     v1CreateExampleRequest:
       properties:
-        amountRial:
+        amount_rial:
           format: int64
           type: string
         kind:
@@ -91,15 +276,20 @@ components:
         example:
           $ref: "#/components/schemas/v1Example"
       type: object
+    v1CreateOrderResponse:
+      properties:
+        order:
+          $ref: "#/components/schemas/v1Order"
+      type: object
     v1Example:
       description: |-
         Example is the resource returned by the example RPCs. Money is always an
         integer Rial in a _rial field, never a float (SPEC hard rule 2).
       properties:
-        amountRial:
+        amount_rial:
           format: int64
           type: string
-        createdAt:
+        created_at:
           format: date-time
           type: string
         id:
@@ -122,4 +312,146 @@ components:
       properties:
         example:
           $ref: "#/components/schemas/v1Example"
+      type: object
+    v1GetOrderResponse:
+      properties:
+        order:
+          $ref: "#/components/schemas/v1Order"
+      type: object
+    v1ListOrdersResponse:
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/v1Order"
+          type: array
+        next_cursor:
+          type: string
+      type: object
+    v1Order:
+      description: Order is one placed order with its price and name snapshots.
+      properties:
+        branch_id:
+          type: string
+        code:
+          description: |-
+            code is the short daily number, starting at 1 each business day in
+            Asia/Tehran for each venue.
+          format: int64
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        expires_at:
+          description: expires_at is set only for online orders that await payment.
+          format: date-time
+          type: string
+        id:
+          type: string
+        items:
+          items:
+            $ref: "#/components/schemas/v1OrderItem"
+          type: array
+        locale:
+          type: string
+        note:
+          type: string
+        payment_method:
+          description: payment_method is "online" or "counter".
+          type: string
+        payment_status:
+          description: payment_status is one of unpaid, pending, paid, failed, refunded.
+          type: string
+        status:
+          description: >-
+            status is one of awaiting_payment, pending, accepted, preparing,
+            ready,
+
+            served, cancelled.
+          type: string
+        subtotal_rial:
+          format: int64
+          type: string
+        table_id:
+          type: string
+        table_label:
+          type: string
+        total_rial:
+          format: int64
+          type: string
+        type:
+          description: type is "dine_in" in release 1; "pickup" and "delivery" are reserved.
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+        venue_id:
+          type: string
+      type: object
+    v1OrderItem:
+      description: >-
+        OrderItem is a line of the order with the snapshot taken when the order
+        was
+
+        created. Later menu edits never change it.
+      properties:
+        id:
+          type: string
+        item_id:
+          type: string
+        line_total_rial:
+          format: int64
+          type: string
+        name_snapshot:
+          additionalProperties:
+            type: string
+          description: name_snapshot maps locale to the item name; "fa" is required.
+          type: object
+        note:
+          type: string
+        options_snapshot:
+          items:
+            $ref: "#/components/schemas/v1OrderItemOption"
+          type: array
+        quantity:
+          format: int32
+          type: integer
+        unit_price_rial:
+          format: int64
+          type: string
+      type: object
+    v1OrderItemInput:
+      description: |-
+        OrderItemInput is one requested line. It has no price fields: prices,
+        names and options come from catalog.PriceItems on the server.
+      properties:
+        item_id:
+          type: string
+        note:
+          type: string
+        option_ids:
+          items:
+            type: string
+          type: array
+        quantity:
+          format: int32
+          type: integer
+      type: object
+    v1OrderItemOption:
+      description: OrderItemOption is one chosen option snapshot of an order line.
+      properties:
+        name_snapshot:
+          additionalProperties:
+            type: string
+          description: name_snapshot maps locale to the option name; "fa" is required.
+          type: object
+        option_id:
+          type: string
+        price_delta_rial:
+          format: int64
+          type: string
+      type: object
+    v1UpdateOrderStatusResponse:
+      properties:
+        order:
+          $ref: "#/components/schemas/v1Order"
       type: object

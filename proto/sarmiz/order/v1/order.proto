@@ -1,0 +1,273 @@
+// Package sarmiz.order.v1 is the contract between gateway and the order
+// service. It covers the five OrderService methods of W1-ORD-2; payment,
+// MarkPaidAtCounter and CancelOrder arrive in later tasks.
+//
+// Money is always an integer Rial in a _rial field (SPEC hard rule 2).
+// CreateOrderRequest carries no prices: the server calculates every line and
+// total from catalog.PriceItems.
+//
+// Trusted metadata from gateway (lowercase gRPC metadata keys, SPEC 6.2):
+//   x-request-id, x-user-id, x-venue-id, x-role, x-guest-session
+//
+// HTTP headers are converted by gateway to metadata, never to request fields
+// or URL query strings, so they do not appear in logs or OpenAPI paths:
+//   Idempotency-Key -> x-idempotency-key on CreateOrder
+//   X-Order-Token   -> x-order-token on GetOrder and ValidateOrderToken
+//   X-Guest-Session -> x-guest-session on public methods
+//
+// The raw guest order token is returned once in the gRPC response header
+// metadata x-order-token; gateway forwards it to the browser as the
+// X-Order-Token response header and never puts it in a JSON body or URL.
+// The order service stores only its hash (decision 0008).
+//
+// The status and payment fields are strings, not proto enums, so the JSON
+// wire values stay the exact lower_snake strings of SPEC 6.1, SPEC 7.3 and
+// the events (for example "pending"); protovalidate rejects unknown values.
+// The order service model already uses string types for them.
+//
+// The exact metadata names above and the panel status path below are
+// proposed for agreement with the platform owner (W2-PA-1) and the frontend
+// owner; they must stay fixed once gateway and order share them.
+
+syntax = "proto3";
+
+package sarmiz.order.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Tecso-Dev/sarmiz/libs/go/gen/sarmiz/order/v1;v1";
+
+// OrderService owns guest orders, panel order reads and status changes, and
+// guest order-token validation for stream tickets.
+service OrderService {
+  // CreateOrder places a guest order for the table identified by qr_token.
+  // Idempotency-Key reaches the service as metadata x-idempotency-key and
+  // guest session as x-guest-session. The raw order token is returned once
+  // in response metadata x-order-token, not in the response body.
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/public/t/{qr_token}/orders"
+      body: "*"
+    };
+  }
+
+  // GetOrder returns one order to its guest. The X-Order-Token header reaches
+  // the service as metadata x-order-token; a wrong or missing token is
+  // not_found. This public route carries no trusted venue id: the capability
+  // is the order UUID plus the token hash, and the response holds no other
+  // order.
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse) {
+    option (google.api.http) = {get: "/api/v1/public/orders/{order_id}"};
+  }
+
+  // ListOrders returns panel orders for the venue in trusted metadata
+  // x-venue-id. awaiting_payment orders are never returned to the kitchen.
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse) {
+    option (google.api.http) = {get: "/api/v1/venues/{venue_id}/orders"};
+  }
+
+  // UpdateOrderStatus moves an order one step along the allowed transitions
+  // of SPEC 7.3. Disallowed transitions return failed_precondition. The
+  // PATCH .../status path inside the /venues/{venue_id}/orders* group is the
+  // contract proposal; the body field is {"status": "..."}.
+  rpc UpdateOrderStatus(UpdateOrderStatusRequest) returns (UpdateOrderStatusResponse) {
+    option (google.api.http) = {
+      patch: "/api/v1/venues/{venue_id}/orders/{order_id}/status"
+      body: "*"
+    };
+  }
+
+  // ValidateOrderToken is called by gateway before it asks identity for a
+  // guest stream ticket; it is internal and has no HTTP annotation. The
+  // X-Order-Token header reaches the service as metadata x-order-token.
+  rpc ValidateOrderToken(ValidateOrderTokenRequest) returns (ValidateOrderTokenResponse);
+}
+
+// Order is one placed order with its price and name snapshots.
+message Order {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+  string venue_id = 2 [(buf.validate.field).string.uuid = true];
+  optional string branch_id = 3 [(buf.validate.field).string.uuid = true];
+  optional string table_id = 4 [(buf.validate.field).string.uuid = true];
+  string table_label = 5;
+
+  // code is the short daily number, starting at 1 each business day in
+  // Asia/Tehran for each venue.
+  int64 code = 6 [(buf.validate.field).int64.gte = 0];
+
+  // type is "dine_in" in release 1; "pickup" and "delivery" are reserved.
+  string type = 7 [(buf.validate.field).string = {in: ["dine_in", "pickup", "delivery"]}];
+
+  // status is one of awaiting_payment, pending, accepted, preparing, ready,
+  // served, cancelled.
+  string status = 8 [
+    (buf.validate.field).string = {
+      in: [
+        "awaiting_payment",
+        "pending",
+        "accepted",
+        "preparing",
+        "ready",
+        "served",
+        "cancelled"
+      ]
+    }
+  ];
+
+  // payment_method is "online" or "counter".
+  string payment_method = 9 [(buf.validate.field).string = {in: ["online", "counter"]}];
+
+  // payment_status is one of unpaid, pending, paid, failed, refunded.
+  string payment_status = 10 [
+    (buf.validate.field).string = {
+      in: ["unpaid", "pending", "paid", "failed", "refunded"]
+    }
+  ];
+
+  int64 subtotal_rial = 11 [(buf.validate.field).int64.gte = 0];
+  int64 total_rial = 12 [(buf.validate.field).int64.gte = 0];
+
+  string note = 13;
+  string locale = 14;
+  repeated OrderItem items = 15;
+
+  google.protobuf.Timestamp created_at = 16;
+  google.protobuf.Timestamp updated_at = 17;
+  // expires_at is set only for online orders that await payment.
+  google.protobuf.Timestamp expires_at = 18;
+}
+
+// OrderItem is a line of the order with the snapshot taken when the order was
+// created. Later menu edits never change it.
+message OrderItem {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+  string item_id = 2 [(buf.validate.field).string.uuid = true];
+
+  // name_snapshot maps locale to the item name; "fa" is required.
+  map<string, string> name_snapshot = 3;
+
+  int64 unit_price_rial = 4 [(buf.validate.field).int64.gte = 0];
+  int32 quantity = 5 [(buf.validate.field).int32.gte = 1];
+  repeated OrderItemOption options_snapshot = 6;
+  int64 line_total_rial = 7 [(buf.validate.field).int64.gte = 0];
+  string note = 8;
+}
+
+// OrderItemOption is one chosen option snapshot of an order line.
+message OrderItemOption {
+  string option_id = 1 [(buf.validate.field).string.uuid = true];
+
+  // name_snapshot maps locale to the option name; "fa" is required.
+  map<string, string> name_snapshot = 2;
+
+  int64 price_delta_rial = 3;
+}
+
+// OrderItemInput is one requested line. It has no price fields: prices,
+// names and options come from catalog.PriceItems on the server.
+message OrderItemInput {
+  string item_id = 1 [(buf.validate.field).string.uuid = true];
+  int32 quantity = 2 [(buf.validate.field).int32.gte = 1];
+  repeated string option_ids = 3 [(buf.validate.field).repeated.items.string.uuid = true];
+  string note = 4;
+}
+
+message CreateOrderRequest {
+  // qr_token identifies the table and venue through catalog.ResolveTable.
+  string qr_token = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 256
+  ];
+
+  // payment_method is "online" or "counter".
+  string payment_method = 2 [(buf.validate.field).string = {in: ["online", "counter"]}];
+
+  // locale is the guest's chosen locale, for example "fa" or "en".
+  string locale = 3 [
+    (buf.validate.field).string.min_len = 2,
+    (buf.validate.field).string.max_len = 10
+  ];
+
+  repeated OrderItemInput items = 4 [(buf.validate.field).repeated.min_items = 1];
+  string note = 5;
+}
+
+message CreateOrderResponse {
+  Order order = 1;
+
+  // The raw order token is deliberately not a field here; it travels in the
+  // gRPC response header metadata x-order-token.
+}
+
+message GetOrderRequest {
+  string order_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetOrderResponse {
+  Order order = 1;
+}
+
+message ListOrdersRequest {
+  string venue_id = 1 [(buf.validate.field).string.uuid = true];
+
+  // limit defaults to 20 and is capped at 100 according to SPEC route rules.
+  int32 limit = 2 [(buf.validate.field).int32 = {gte: 0, lte: 100}];
+
+  // cursor is opaque to clients and is only passed back unchanged.
+  string cursor = 3;
+
+  // status is optional. awaiting_payment orders are never listed.
+  optional string status = 4 [
+    (buf.validate.field).string = {
+      in: [
+        "awaiting_payment",
+        "pending",
+        "accepted",
+        "preparing",
+        "ready",
+        "served",
+        "cancelled"
+      ]
+    }
+  ];
+}
+
+message ListOrdersResponse {
+  repeated Order items = 1;
+  string next_cursor = 2;
+}
+
+message UpdateOrderStatusRequest {
+  string venue_id = 1 [(buf.validate.field).string.uuid = true];
+  string order_id = 2 [(buf.validate.field).string.uuid = true];
+
+  // status must be one of the known order statuses. A known status whose
+  // transition is not allowed by SPEC 7.3 returns failed_precondition.
+  string status = 3 [
+    (buf.validate.field).string = {
+      in: [
+        "awaiting_payment",
+        "pending",
+        "accepted",
+        "preparing",
+        "ready",
+        "served",
+        "cancelled"
+      ]
+    }
+  ];
+}
+
+message UpdateOrderStatusResponse {
+  Order order = 1;
+}
+
+message ValidateOrderTokenRequest {
+  string order_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message ValidateOrderTokenResponse {
+  bool valid = 1;
+}

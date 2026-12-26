@@ -24,3 +24,4 @@ plugins:
   # docs/api/openapi.yaml, which is the committed contract)
   - local: protoc-gen-openapiv2
     out: .gen/openapiv2
+    opt: json_names_for_fields=false
