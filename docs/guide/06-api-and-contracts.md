@@ -89,7 +89,7 @@ REST قرارداد جدایی نیست: هر مسیر REST یک متد gRPC ب�
 | <span dir="ltr">`/stream-tickets`</span> | کاربر پنل یا order token | ticket برای WebSocket | `identity` |
 | <span dir="ltr">`/admin/*`</span> | ادمین پلتفرم | فهرست کسب‌وکارها، فعال و تعلیق، حالت پرداخت | `catalog`، `order` |
 
-مسیر دقیق هر متد در PR قرارداد همان سرویس نوشته می‌شود و باید با این جدول بخواند؛ مسیری بیرون از این گروه‌ها سند تصمیم می‌خواهد. order token (مقدار تصادفی ۱۲۸ بیتی که فقط یک بار هنگام ساخت سفارش برمی‌گردد) هیچ‌وقت در query string نمی‌آید، چون در لاگ‌ها می‌ماند؛ پیشنهاد اولیه: هدر `X-Order-Token`، نهایی در `W2-ORD-2`.
+مسیر دقیق هر متد در PR قرارداد همان سرویس نوشته می‌شود و باید با این جدول بخواند؛ مسیری بیرون از این گروه‌ها سند تصمیم می‌خواهد. order token (مقدار تصادفی ۱۲۸ بیتی که فقط یک بار هنگام ساخت سفارش برمی‌گردد) هیچ‌وقت در query string نمی‌آید، چون در لاگ‌ها می‌ماند؛ در هدر `X-Order-Token` فرستاده می‌شود (بخش ۶٫۱ مشخصات فنی و قرارداد `W1-ORD-2`).
 
 ## ۷. از proto تا REST و OpenAPI
 
@@ -220,11 +220,13 @@ Subject با الگوی <span dir="ltr">`sarmiz.<service>.<entity>.<event>`</spa
 
 ```json
 {"payment_method": "counter", "locale": "fa", "items": [{"item_id": "…", "quantity": 2, "option_ids": ["…"], "note": ""}]}
-{"order": {"id": "…", "code": 42, "status": "pending", "payment_status": "unpaid", "total_rial": 2400000}, "order_token": "…"}
+{"order": {"id": "…", "code": 42, "status": "pending", "payment_status": "unpaid", "total_rial": 2400000}}
 {"error": {"code": "failed_precondition", "message": "item is not available", "request_id": "01JC..."}}
 ```
 
 <div dir="rtl">
+
+توکن خام سفارش در هدر پاسخ `X-Order-Token` برمی‌گردد، نه در بدنه‌ی JSON یا URL (بخش ۶٫۱ و سند تصمیم ۸).
 
 ## ۱۳. تغییر امن قرارداد
 
