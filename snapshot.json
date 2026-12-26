@@ -1,0 +1,272 @@
+{
+ "generated_at": "2026-12-26T18:03:31Z",
+ "prs": {
+  "133": {
+   "state": "open",
+   "title": "feat(order): add order contract and service skeleton (W1-ORD-2)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/133",
+   "author": "Moh4mmadNSZ",
+   "requested": [
+    "sobhanaz",
+    "elshan85-mhz"
+   ],
+   "reviews": []
+  },
+  "130": {
+   "state": "open",
+   "title": "feat(kit): add event envelope, outbox relay and idempotent consumer (W1-ORD-4)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/130",
+   "author": "Moh4mmadNSZ",
+   "requested": [
+    "sobhanaz"
+   ],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-22T12:16:32Z"
+   ]
+  },
+  "129": {
+   "state": "merged",
+   "title": "fix(kit): address chassis review follow-ups (W1-PA-2)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/129",
+   "author": "Moh4mmadNSZ",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|COMMENTED|2026-12-22T11:54:10Z",
+    "sobhanaz|APPROVED|2026-12-22T15:36:15Z"
+   ]
+  },
+  "128": {
+   "state": "merged",
+   "title": "ci: add path-filtered pull request checks (W1-PA-5)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/128",
+   "author": "Moh4mmadNSZ",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-22T11:54:07Z",
+    "sobhanaz|APPROVED|2026-12-22T14:34:42Z",
+    "sobhanaz|APPROVED|2026-12-22T14:38:17Z"
+   ]
+  },
+  "126": {
+   "state": "closed",
+   "title": "build(deps): bump go.opentelemetry.io/otel/trace from 1.44.0 to 1.47.0 in /libs/go/kit",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/126",
+   "author": "app/dependabot",
+   "requested": [
+    "sobhanaz"
+   ],
+   "reviews": []
+  },
+  "125": {
+   "state": "merged",
+   "title": "build(deps): bump google.golang.org/grpc from 1.76.0 to 1.83.2 in /libs/go/kit",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/125",
+   "author": "app/dependabot",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|APPROVED|2026-12-22T11:55:48Z"
+   ]
+  },
+  "124": {
+   "state": "closed",
+   "title": "build(deps): bump go.opentelemetry.io/otel from 1.37.0 to 1.41.0 in /libs/go/kit",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/124",
+   "author": "app/dependabot",
+   "requested": [
+    "sobhanaz"
+   ],
+   "reviews": []
+  },
+  "123": {
+   "state": "closed",
+   "title": "build(deps): bump golang.org/x/net from 0.43.0 to 0.55.0 in /libs/go/kit",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/123",
+   "author": "app/dependabot",
+   "requested": [
+    "sobhanaz"
+   ],
+   "reviews": []
+  },
+  "122": {
+   "state": "merged",
+   "title": "feat(web): add typed API error handling and query defaults (W1-WEB-5)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/122",
+   "author": "elshan85-mhz",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-20T11:19:23Z",
+    "sobhanaz|APPROVED|2026-12-21T08:15:38Z"
+   ]
+  },
+  "121": {
+   "state": "merged",
+   "title": "build(proto): add buf tooling and generated OpenAPI pipeline (W1-PA-3)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/121",
+   "author": "Moh4mmadNSZ",
+   "requested": [
+    "elshan85-mhz"
+   ],
+   "reviews": [
+    "sobhanaz|APPROVED|2026-12-20T10:51:54Z"
+   ]
+  },
+  "120": {
+   "state": "merged",
+   "title": "feat(kit): add shared Go chassis (W1-PA-2)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/120",
+   "author": "Moh4mmadNSZ",
+   "requested": [
+    "elshan85-mhz"
+   ],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-20T08:59:37Z",
+    "sobhanaz|APPROVED|2026-12-21T08:15:35Z"
+   ]
+  },
+  "119": {
+   "state": "merged",
+   "title": "feat(platform): add local environment (W1-PA-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/119",
+   "author": "Moh4mmadNSZ",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-12T12:09:19Z",
+    "sobhanaz|CHANGES_REQUESTED|2026-12-14T12:12:40Z",
+    "sobhanaz|APPROVED|2026-12-20T10:52:18Z"
+   ]
+  },
+  "118": {
+   "state": "merged",
+   "title": "feat(web): add design tokens and base UI components (W1-WEB-2)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/118",
+   "author": "elshan85-mhz",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-10T06:58:34Z",
+    "sobhanaz|APPROVED|2026-12-14T12:09:23Z"
+   ]
+  },
+  "117": {
+   "state": "open",
+   "title": "docs(design): add main page wireframes (W1-WEB-3)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/117",
+   "author": "elshan85-mhz",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-10T06:58:32Z",
+    "sobhanaz|CHANGES_REQUESTED|2026-12-20T11:19:21Z"
+   ]
+  },
+  "116": {
+   "state": "merged",
+   "title": "docs(pm): align the plan banner and the status page with baseline v2 (W0-M-2)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/116",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "115": {
+   "state": "closed",
+   "title": "feat(web): implement menu editor",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/115",
+   "author": "elshan85-mhz",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-07T08:13:43Z"
+   ]
+  },
+  "103": {
+   "state": "merged",
+   "title": "docs(pm): add the project management pack and baseline v2 (W0-M-2)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/103",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "101": {
+   "state": "closed",
+   "title": "feat(order): implement CreateOrder (W2-ORD-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/101",
+   "author": "Moh4mmadNSZ",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-12-06T07:57:11Z"
+   ]
+  },
+  "100": {
+   "state": "merged",
+   "title": "build(deps-dev): bump minimatch from 11.0.9 to 11.0.10 in /web",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/100",
+   "author": "app/dependabot",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|APPROVED|2026-12-05T12:18:09Z"
+   ]
+  },
+  "99": {
+   "state": "merged",
+   "title": "build(deps-dev): bump cross-spawn from 7.0.6 to 7.1.2 in /web",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/99",
+   "author": "app/dependabot",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|APPROVED|2026-12-05T12:17:00Z"
+   ]
+  },
+  "98": {
+   "state": "merged",
+   "title": "docs(decisions): split roles between two people and apply the first cut (W0-M-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/98",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "97": {
+   "state": "merged",
+   "title": "docs(decisions): record hosting, database and SMS decisions (W0-M-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/97",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "96": {
+   "state": "merged",
+   "title": "docs(decisions): record final name and interim domain (W0-M-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/96",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "95": {
+   "state": "merged",
+   "title": "feat(web): scaffold React TypeScript app (W1-WEB-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/95",
+   "author": "elshan85-mhz",
+   "requested": [],
+   "reviews": [
+    "sobhanaz|APPROVED|2026-12-05T12:01:42Z"
+   ]
+  },
+  "94": {
+   "state": "merged",
+   "title": "docs(brand): add logo set and redesign the README",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/94",
+   "author": "sobhanaz",
+   "requested": [],
+   "reviews": []
+  },
+  "92": {
+   "state": "merged",
+   "title": "feat(order): add order data model (W1-ORD-1)",
+   "url": "https://github.com/Tecso-Dev/sarmiz/pull/92",
+   "author": "Moh4mmadNSZ",
+   "requested": [
+    "sahandmusanezhad"
+   ],
+   "reviews": [
+    "sobhanaz|CHANGES_REQUESTED|2026-11-22T18:32:47Z",
+    "sobhanaz|APPROVED|2026-11-26T10:14:32Z"
+   ]
+  }
+ }
+}
