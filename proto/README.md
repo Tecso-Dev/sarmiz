@@ -33,7 +33,7 @@ proto/
 
 `sarmiz/example/v1/example.proto` فقط نمونه‌ی مرجع ابزار است: نشان می‌دهد annotation HTTP، قواعد `protovalidate`، متد داخلی و تولید OpenAPI چطور نوشته می‌شوند. آن را پیاده‌سازی نکن، از `gateway` به آن مسیر نده، و مسیرها یا شماره‌ی فیلدهایش را مبنای سرویس واقعی نکن. قرارداد واقعی‌ها را `W1-CORE-4` و `W1-ORD-2` می‌سازند.
 
-فایل‌های Swagger میانی در <span dir="ltr">`proto/.gen/`</span> ساخته می‌شوند و commit نمی‌شوند؛ `scripts/build-openapi.py` آن‌ها را در `docs/api/openapi.yaml` می‌ریزد. عنوان و نسخه‌ی سند (`Sarmiz API`، `1.0.0`) در همین اسکریپت ثابت شده‌اند، نه در فایل‌های proto؛ پس همیشه در خروجی یکسان می‌مانند.
+فایل‌های Swagger میانی در <span dir="ltr">`proto/.gen/`</span> ساخته می‌شوند و commit نمی‌شوند؛ `scripts/build-openapi.py` آن‌ها را در `docs/api/openapi.yaml` می‌ریزد. عنوان و نسخه‌ی سند (`Sarmiz API`، `1.0.0`) در همین اسکریپت ثابت شده‌اند، نه در فایل‌های proto؛ پس همیشه در خروجی یکسان می‌مانند. نام فیلدها در OpenAPI با `json_names_for_fields=false` در `proto/buf.gen.yaml` به شکل `snake_case` بخش ۶ مشخصات می‌ماند.
 
 `gateway` و `realtime` سرویس gRPC کسب‌وکاری ندارند و `ai` با HTTP داخلی کار می‌کند، پس پوشه‌ی proto ندارند.
 
