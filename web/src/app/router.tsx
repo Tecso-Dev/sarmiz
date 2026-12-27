@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter } from 'react-router'
+import RequireAuth from '../auth/RequireAuth'
 import {
   HomePage,
   PricingPage,
@@ -7,6 +8,7 @@ import {
   MenuPage,
   OrderPage,
   PanelPage,
+  LoginPage,
   AdminPage,
   Loading,
 } from './routeComponents'
@@ -29,11 +31,21 @@ const routes = [
     ),
   },
   {
-    path: '/panel/*',
+    path: '/login',
     element: (
       <Suspense fallback={<Loading />}>
-        <PanelPage />
+        <LoginPage />
       </Suspense>
+    ),
+  },
+  {
+    path: '/panel/*',
+    element: (
+      <RequireAuth>
+        <Suspense fallback={<Loading />}>
+          <PanelPage />
+        </Suspense>
+      </RequireAuth>
     ),
   },
   {

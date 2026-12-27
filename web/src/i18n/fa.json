@@ -55,5 +55,24 @@
   "common": {
     "closeMessage": "بستن پیام",
     "close": "بستن"
+  },
+  "auth": {
+    "loginTitle": "ورود به سرمیز",
+    "loginDescription": "برای ورود به پنل، شماره موبایل خود را وارد کنید.",
+    "phoneLabel": "شماره موبایل",
+    "phonePlaceholder": "۰۹۱۲۳۴۵۶۷۸۹",
+    "phoneHint": "شماره موبایل خود را با صفر وارد کنید.",
+    "sendCode": "دریافت کد تأیید",
+    "otpTitle": "تأیید شماره موبایل",
+    "otpDescription": "کد تأیید ارسال‌شده را وارد کنید.",
+    "otpLabel": "کد تأیید",
+    "otpPlaceholder": "کد ۶ رقمی",
+    "verify": "تأیید و ورود",
+    "resendCode": "ارسال مجدد کد",
+    "resendCountdown": "ارسال مجدد تا {{seconds}} ثانیه دیگر",
+    "changePhone": "تغییر شماره موبایل",
+    "invalidPhone": "شماره موبایل معتبر نیست.",
+    "invalidOtp": "کد تأیید باید ۶ رقم باشد.",
+    "mockError": "اطلاعات واردشده در حالت آزمایشی معتبر نیست."
   }
 }
