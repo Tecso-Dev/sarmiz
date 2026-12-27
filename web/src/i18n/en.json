@@ -74,5 +74,11 @@
     "invalidPhone": "Please enter a valid mobile number.",
     "invalidOtp": "The verification code must be 6 digits.",
     "mockError": "The entered information is not valid in demo mode."
+  },
+  "createVenue": {
+    "title": "Create your business",
+    "name": "Business name",
+    "submit": "Create business",
+    "success": "Your business was created successfully."
   }
 }
