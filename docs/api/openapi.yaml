@@ -85,7 +85,13 @@ paths:
 
         is the order UUID plus the token hash, and the response holds no other
 
-        order.
+        order. SPEC section 8 limits venue-less queries to system jobs, so this
+
+        read is a documented exception (tracked in #132): the row is fetched by
+
+        order id, the token hash is compared in constant time, both failures
+
+        answer not_found, and the row's own venue_id scopes every later query.
       tags:
         - OrderService
   "/api/v1/public/t/{qr_token}/orders":
@@ -120,8 +126,11 @@ paths:
       summary: |-
         CreateOrder places a guest order for the table identified by qr_token.
         Idempotency-Key reaches the service as metadata x-idempotency-key and
-        guest session as x-guest-session. The raw order token is returned once
-        in response metadata x-order-token, not in the response body.
+        guest session as x-guest-session. The raw order token travels in
+        response metadata x-order-token, not in the response body. On a valid
+        replay with the same key the service returns the same order with a
+        fresh token and the previous token stops working (decision 0008); the
+        client keeps the token from the last response.
       tags:
         - OrderService
   "/api/v1/venues/{venue_id}/orders":
@@ -141,13 +150,18 @@ paths:
           schema:
             type: integer
             format: int32
-        - description: cursor is opaque to clients and is only passed back unchanged.
+        - description: |-
+            cursor is opaque to clients and is only passed back unchanged; the
+            length cap rejects junk before any query. 256 is a proposed cap; the
+            mentor confirms it on this PR.
           in: query
           name: cursor
           required: false
           schema:
             type: string
-        - description: status is optional. awaiting_payment orders are never listed.
+        - description: |-
+            status is optional. awaiting_payment orders are never listed, so the
+            value is not accepted here.
           in: query
           name: status
           required: false
@@ -205,10 +219,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/rpcStatus"
       summary: |-
-        UpdateOrderStatus moves an order one step along the allowed transitions
-        of SPEC 7.3. Disallowed transitions return failed_precondition. The
-        PATCH .../status path inside the /venues/{venue_id}/orders* group is the
-        contract proposal; the body field is {"status": "..."}.
+        UpdateOrderStatus moves an order along the W2-ORD-2 transition chain:
+        pending -> accepted -> preparing -> ready -> served. Every other
+        transition returns failed_precondition. The awaiting_payment -> pending
+        transition belongs to a verified payment only, and cancelling is
+        CancelOrder, not this method. The PATCH .../status path inside the
+        /venues/{venue_id}/orders* group is the contract proposal; the body
+        field is {"status": "..."}.
       tags:
         - OrderService
 tags:
@@ -223,6 +240,7 @@ components:
     OrderServiceCreateOrderBody:
       properties:
         items:
+          description: items are 1 to 50 lines; note up to 500 characters.
           items:
             $ref: "#/components/schemas/v1OrderItemInput"
           type: array
@@ -238,9 +256,13 @@ components:
     OrderServiceUpdateOrderStatusBody:
       properties:
         status:
-          description: |-
-            status must be one of the known order statuses. A known status whose
-            transition is not allowed by SPEC 7.3 returns failed_precondition.
+          description: >-
+            status must be one of the known order statuses. Only the W2-ORD-2
+            chain
+
+            pending -> accepted -> preparing -> ready -> served is allowed here;
+
+            every other transition returns failed_precondition.
           type: string
       type: object
     protobufAny:
@@ -333,11 +355,16 @@ components:
         branch_id:
           type: string
         code:
-          description: |-
+          description: >-
             code is the short daily number, starting at 1 each business day in
-            Asia/Tehran for each venue.
-          format: int64
-          type: string
+
+            Asia/Tehran for each venue. It is int32, not int64: protobuf serializes
+
+            int64 as a JSON string, and this number is read by people as a plain
+
+            integer. Money fields stay int64.
+          format: int32
+          type: integer
         created_at:
           format: date-time
           type: string
@@ -422,17 +449,24 @@ components:
     v1OrderItemInput:
       description: |-
         OrderItemInput is one requested line. It has no price fields: prices,
-        names and options come from catalog.PriceItems on the server.
+        names and options come from catalog.PriceItems on the server. The limits
+        come from review R1-6 of #101, applied to this public endpoint.
       properties:
         item_id:
           type: string
         note:
           type: string
         option_ids:
+          description: >-
+            option_ids are unique UUIDs, at most 20 per line. The caps are
+            proposed
+
+            values; the mentor confirms them on this PR.
           items:
             type: string
           type: array
         quantity:
+          description: quantity is 1 to 99 and note up to 500 characters.
           format: int32
           type: integer
       type: object

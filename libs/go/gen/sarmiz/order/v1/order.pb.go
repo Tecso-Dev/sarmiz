@@ -14,11 +14,16 @@
 //   Idempotency-Key -> x-idempotency-key on CreateOrder
 //   X-Order-Token   -> x-order-token on GetOrder and ValidateOrderToken
 //   X-Guest-Session -> x-guest-session on public methods
+// The idempotency key is metadata, not a proto field: 16 to 128 characters
+// from [A-Za-z0-9_-]. The service enforces this format and never logs it.
 //
-// The raw guest order token is returned once in the gRPC response header
-// metadata x-order-token; gateway forwards it to the browser as the
-// X-Order-Token response header and never puts it in a JSON body or URL.
-// The order service stores only its hash (decision 0008).
+// The raw guest order token travels in the gRPC response header metadata
+// x-order-token; gateway forwards it to the browser as the X-Order-Token
+// response header and never puts it in a JSON body or URL. The order
+// service stores only its hash (decision 0008). On a valid idempotent
+// replay the service returns the same order with a fresh token and the
+// previous token stops working, so the client keeps the token from the
+// last response.
 //
 // The status and payment fields are strings, not proto enums, so the JSON
 // wire values stay the exact lower_snake strings of SPEC 6.1, SPEC 7.3 and
@@ -64,8 +69,10 @@ type Order struct {
 	TableId    *string                `protobuf:"bytes,4,opt,name=table_id,json=tableId,proto3,oneof" json:"table_id,omitempty"`
 	TableLabel string                 `protobuf:"bytes,5,opt,name=table_label,json=tableLabel,proto3" json:"table_label,omitempty"`
 	// code is the short daily number, starting at 1 each business day in
-	// Asia/Tehran for each venue.
-	Code int64 `protobuf:"varint,6,opt,name=code,proto3" json:"code,omitempty"`
+	// Asia/Tehran for each venue. It is int32, not int64: protobuf serializes
+	// int64 as a JSON string, and this number is read by people as a plain
+	// integer. Money fields stay int64.
+	Code int32 `protobuf:"varint,6,opt,name=code,proto3" json:"code,omitempty"`
 	// type is "dine_in" in release 1; "pickup" and "delivery" are reserved.
 	Type string `protobuf:"bytes,7,opt,name=type,proto3" json:"type,omitempty"`
 	// status is one of awaiting_payment, pending, accepted, preparing, ready,
@@ -153,7 +160,7 @@ func (x *Order) GetTableLabel() string {
 	return ""
 }
 
-func (x *Order) GetCode() int64 {
+func (x *Order) GetCode() int32 {
 	if x != nil {
 		return x.Code
 	}
@@ -410,13 +417,17 @@ func (x *OrderItemOption) GetPriceDeltaRial() int64 {
 }
 
 // OrderItemInput is one requested line. It has no price fields: prices,
-// names and options come from catalog.PriceItems on the server.
+// names and options come from catalog.PriceItems on the server. The limits
+// come from review R1-6 of #101, applied to this public endpoint.
 type OrderItemInput struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ItemId        string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
-	Quantity      int32                  `protobuf:"varint,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
-	OptionIds     []string               `protobuf:"bytes,3,rep,name=option_ids,json=optionIds,proto3" json:"option_ids,omitempty"`
-	Note          string                 `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	ItemId string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	// quantity is 1 to 99 and note up to 500 characters.
+	Quantity int32 `protobuf:"varint,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	// option_ids are unique UUIDs, at most 20 per line. The caps are proposed
+	// values; the mentor confirms them on this PR.
+	OptionIds     []string `protobuf:"bytes,3,rep,name=option_ids,json=optionIds,proto3" json:"option_ids,omitempty"`
+	Note          string   `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -486,7 +497,8 @@ type CreateOrderRequest struct {
 	// payment_method is "online" or "counter".
 	PaymentMethod string `protobuf:"bytes,2,opt,name=payment_method,json=paymentMethod,proto3" json:"payment_method,omitempty"`
 	// locale is the guest's chosen locale, for example "fa" or "en".
-	Locale        string            `protobuf:"bytes,3,opt,name=locale,proto3" json:"locale,omitempty"`
+	Locale string `protobuf:"bytes,3,opt,name=locale,proto3" json:"locale,omitempty"`
+	// items are 1 to 50 lines; note up to 500 characters.
 	Items         []*OrderItemInput `protobuf:"bytes,4,rep,name=items,proto3" json:"items,omitempty"`
 	Note          string            `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -695,9 +707,12 @@ type ListOrdersRequest struct {
 	VenueId string                 `protobuf:"bytes,1,opt,name=venue_id,json=venueId,proto3" json:"venue_id,omitempty"`
 	// limit defaults to 20 and is capped at 100 according to SPEC route rules.
 	Limit int32 `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
-	// cursor is opaque to clients and is only passed back unchanged.
+	// cursor is opaque to clients and is only passed back unchanged; the
+	// length cap rejects junk before any query. 256 is a proposed cap; the
+	// mentor confirms it on this PR.
 	Cursor string `protobuf:"bytes,3,opt,name=cursor,proto3" json:"cursor,omitempty"`
-	// status is optional. awaiting_payment orders are never listed.
+	// status is optional. awaiting_payment orders are never listed, so the
+	// value is not accepted here.
 	Status        *string `protobuf:"bytes,4,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -817,8 +832,9 @@ type UpdateOrderStatusRequest struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	VenueId string                 `protobuf:"bytes,1,opt,name=venue_id,json=venueId,proto3" json:"venue_id,omitempty"`
 	OrderId string                 `protobuf:"bytes,2,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	// status must be one of the known order statuses. A known status whose
-	// transition is not allowed by SPEC 7.3 returns failed_precondition.
+	// status must be one of the known order statuses. Only the W2-ORD-2 chain
+	// pending -> accepted -> preparing -> ready -> served is allowed here;
+	// every other transition returns failed_precondition.
 	Status        string `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1019,7 +1035,7 @@ const file_sarmiz_order_v1_order_proto_rawDesc = "" +
 	"\btable_id\x18\x04 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01H\x01R\atableId\x88\x01\x01\x12\x1f\n" +
 	"\vtable_label\x18\x05 \x01(\tR\n" +
 	"tableLabel\x12\x1b\n" +
-	"\x04code\x18\x06 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\x04code\x124\n" +
+	"\x04code\x18\x06 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x04code\x124\n" +
 	"\x04type\x18\a \x01(\tB \xbaH\x1dr\x1bR\adine_inR\x06pickupR\bdeliveryR\x04type\x12g\n" +
 	"\x06status\x18\b \x01(\tBO\xbaHLrJR\x10awaiting_paymentR\apendingR\bacceptedR\tpreparingR\x05readyR\x06servedR\tcancelledR\x06status\x12=\n" +
 	"\x0epayment_method\x18\t \x01(\tB\x16\xbaH\x13r\x11R\x06onlineR\acounterR\rpaymentMethod\x12U\n" +
@@ -1058,33 +1074,33 @@ const file_sarmiz_order_v1_order_proto_rawDesc = "" +
 	"\x10price_delta_rial\x18\x03 \x01(\x03R\x0epriceDeltaRial\x1a?\n" +
 	"\x11NameSnapshotEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9a\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xaa\x01\n" +
 	"\x0eOrderItemInput\x12!\n" +
-	"\aitem_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06itemId\x12#\n" +
-	"\bquantity\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01R\bquantity\x12,\n" +
+	"\aitem_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06itemId\x12%\n" +
+	"\bquantity\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18c(\x01R\bquantity\x120\n" +
 	"\n" +
-	"option_ids\x18\x03 \x03(\tB\r\xbaH\n" +
-	"\x92\x01\a\"\x05r\x03\xb0\x01\x01R\toptionIds\x12\x12\n" +
-	"\x04note\x18\x04 \x01(\tR\x04note\"\xf2\x01\n" +
+	"option_ids\x18\x03 \x03(\tB\x11\xbaH\x0e\x92\x01\v\x10\x14\x18\x01\"\x05r\x03\xb0\x01\x01R\toptionIds\x12\x1c\n" +
+	"\x04note\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xf4\x03R\x04note\"\xfe\x01\n" +
 	"\x12CreateOrderRequest\x12%\n" +
 	"\bqr_token\x18\x01 \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x01\x18\x80\x02R\aqrToken\x12=\n" +
 	"\x0epayment_method\x18\x02 \x01(\tB\x16\xbaH\x13r\x11R\x06onlineR\acounterR\rpaymentMethod\x12!\n" +
 	"\x06locale\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x02\x18\n" +
-	"R\x06locale\x12?\n" +
-	"\x05items\x18\x04 \x03(\v2\x1f.sarmiz.order.v1.OrderItemInputB\b\xbaH\x05\x92\x01\x02\b\x01R\x05items\x12\x12\n" +
-	"\x04note\x18\x05 \x01(\tR\x04note\"C\n" +
+	"R\x06locale\x12A\n" +
+	"\x05items\x18\x04 \x03(\v2\x1f.sarmiz.order.v1.OrderItemInputB\n" +
+	"\xbaH\a\x92\x01\x04\b\x01\x102R\x05items\x12\x1c\n" +
+	"\x04note\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\xf4\x03R\x04note\"C\n" +
 	"\x13CreateOrderResponse\x12,\n" +
 	"\x05order\x18\x01 \x01(\v2\x16.sarmiz.order.v1.OrderR\x05order\"6\n" +
 	"\x0fGetOrderRequest\x12#\n" +
 	"\border_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\aorderId\"@\n" +
 	"\x10GetOrderResponse\x12,\n" +
-	"\x05order\x18\x01 \x01(\v2\x16.sarmiz.order.v1.OrderR\x05order\"\xea\x01\n" +
+	"\x05order\x18\x01 \x01(\v2\x16.sarmiz.order.v1.OrderR\x05order\"\xe2\x01\n" +
 	"\x11ListOrdersRequest\x12#\n" +
 	"\bvenue_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\avenueId\x12\x1f\n" +
-	"\x05limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\x05limit\x12\x16\n" +
-	"\x06cursor\x18\x03 \x01(\tR\x06cursor\x12l\n" +
-	"\x06status\x18\x04 \x01(\tBO\xbaHLrJR\x10awaiting_paymentR\apendingR\bacceptedR\tpreparingR\x05readyR\x06servedR\tcancelledH\x00R\x06status\x88\x01\x01B\t\n" +
+	"\x05limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\x05limit\x12 \n" +
+	"\x06cursor\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x06cursor\x12Z\n" +
+	"\x06status\x18\x04 \x01(\tB=\xbaH:r8R\apendingR\bacceptedR\tpreparingR\x05readyR\x06servedR\tcancelledH\x00R\x06status\x88\x01\x01B\t\n" +
 	"\a_status\"c\n" +
 	"\x12ListOrdersResponse\x12,\n" +
 	"\x05items\x18\x01 \x03(\v2\x16.sarmiz.order.v1.OrderR\x05items\x12\x1f\n" +

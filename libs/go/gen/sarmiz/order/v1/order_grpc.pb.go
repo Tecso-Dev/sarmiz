@@ -14,11 +14,16 @@
 //   Idempotency-Key -> x-idempotency-key on CreateOrder
 //   X-Order-Token   -> x-order-token on GetOrder and ValidateOrderToken
 //   X-Guest-Session -> x-guest-session on public methods
+// The idempotency key is metadata, not a proto field: 16 to 128 characters
+// from [A-Za-z0-9_-]. The service enforces this format and never logs it.
 //
-// The raw guest order token is returned once in the gRPC response header
-// metadata x-order-token; gateway forwards it to the browser as the
-// X-Order-Token response header and never puts it in a JSON body or URL.
-// The order service stores only its hash (decision 0008).
+// The raw guest order token travels in the gRPC response header metadata
+// x-order-token; gateway forwards it to the browser as the X-Order-Token
+// response header and never puts it in a JSON body or URL. The order
+// service stores only its hash (decision 0008). On a valid idempotent
+// replay the service returns the same order with a fresh token and the
+// previous token stops working, so the client keeps the token from the
+// last response.
 //
 // The status and payment fields are strings, not proto enums, so the JSON
 // wire values stay the exact lower_snake strings of SPEC 6.1, SPEC 7.3 and
@@ -66,22 +71,31 @@ const (
 type OrderServiceClient interface {
 	// CreateOrder places a guest order for the table identified by qr_token.
 	// Idempotency-Key reaches the service as metadata x-idempotency-key and
-	// guest session as x-guest-session. The raw order token is returned once
-	// in response metadata x-order-token, not in the response body.
+	// guest session as x-guest-session. The raw order token travels in
+	// response metadata x-order-token, not in the response body. On a valid
+	// replay with the same key the service returns the same order with a
+	// fresh token and the previous token stops working (decision 0008); the
+	// client keeps the token from the last response.
 	CreateOrder(ctx context.Context, in *CreateOrderRequest, opts ...grpc.CallOption) (*CreateOrderResponse, error)
 	// GetOrder returns one order to its guest. The X-Order-Token header reaches
 	// the service as metadata x-order-token; a wrong or missing token is
 	// not_found. This public route carries no trusted venue id: the capability
 	// is the order UUID plus the token hash, and the response holds no other
-	// order.
+	// order. SPEC section 8 limits venue-less queries to system jobs, so this
+	// read is a documented exception (tracked in #132): the row is fetched by
+	// order id, the token hash is compared in constant time, both failures
+	// answer not_found, and the row's own venue_id scopes every later query.
 	GetOrder(ctx context.Context, in *GetOrderRequest, opts ...grpc.CallOption) (*GetOrderResponse, error)
 	// ListOrders returns panel orders for the venue in trusted metadata
 	// x-venue-id. awaiting_payment orders are never returned to the kitchen.
 	ListOrders(ctx context.Context, in *ListOrdersRequest, opts ...grpc.CallOption) (*ListOrdersResponse, error)
-	// UpdateOrderStatus moves an order one step along the allowed transitions
-	// of SPEC 7.3. Disallowed transitions return failed_precondition. The
-	// PATCH .../status path inside the /venues/{venue_id}/orders* group is the
-	// contract proposal; the body field is {"status": "..."}.
+	// UpdateOrderStatus moves an order along the W2-ORD-2 transition chain:
+	// pending -> accepted -> preparing -> ready -> served. Every other
+	// transition returns failed_precondition. The awaiting_payment -> pending
+	// transition belongs to a verified payment only, and cancelling is
+	// CancelOrder, not this method. The PATCH .../status path inside the
+	// /venues/{venue_id}/orders* group is the contract proposal; the body
+	// field is {"status": "..."}.
 	UpdateOrderStatus(ctx context.Context, in *UpdateOrderStatusRequest, opts ...grpc.CallOption) (*UpdateOrderStatusResponse, error)
 	// ValidateOrderToken is called by gateway before it asks identity for a
 	// guest stream ticket; it is internal and has no HTTP annotation. The
@@ -156,22 +170,31 @@ func (c *orderServiceClient) ValidateOrderToken(ctx context.Context, in *Validat
 type OrderServiceServer interface {
 	// CreateOrder places a guest order for the table identified by qr_token.
 	// Idempotency-Key reaches the service as metadata x-idempotency-key and
-	// guest session as x-guest-session. The raw order token is returned once
-	// in response metadata x-order-token, not in the response body.
+	// guest session as x-guest-session. The raw order token travels in
+	// response metadata x-order-token, not in the response body. On a valid
+	// replay with the same key the service returns the same order with a
+	// fresh token and the previous token stops working (decision 0008); the
+	// client keeps the token from the last response.
 	CreateOrder(context.Context, *CreateOrderRequest) (*CreateOrderResponse, error)
 	// GetOrder returns one order to its guest. The X-Order-Token header reaches
 	// the service as metadata x-order-token; a wrong or missing token is
 	// not_found. This public route carries no trusted venue id: the capability
 	// is the order UUID plus the token hash, and the response holds no other
-	// order.
+	// order. SPEC section 8 limits venue-less queries to system jobs, so this
+	// read is a documented exception (tracked in #132): the row is fetched by
+	// order id, the token hash is compared in constant time, both failures
+	// answer not_found, and the row's own venue_id scopes every later query.
 	GetOrder(context.Context, *GetOrderRequest) (*GetOrderResponse, error)
 	// ListOrders returns panel orders for the venue in trusted metadata
 	// x-venue-id. awaiting_payment orders are never returned to the kitchen.
 	ListOrders(context.Context, *ListOrdersRequest) (*ListOrdersResponse, error)
-	// UpdateOrderStatus moves an order one step along the allowed transitions
-	// of SPEC 7.3. Disallowed transitions return failed_precondition. The
-	// PATCH .../status path inside the /venues/{venue_id}/orders* group is the
-	// contract proposal; the body field is {"status": "..."}.
+	// UpdateOrderStatus moves an order along the W2-ORD-2 transition chain:
+	// pending -> accepted -> preparing -> ready -> served. Every other
+	// transition returns failed_precondition. The awaiting_payment -> pending
+	// transition belongs to a verified payment only, and cancelling is
+	// CancelOrder, not this method. The PATCH .../status path inside the
+	// /venues/{venue_id}/orders* group is the contract proposal; the body
+	// field is {"status": "..."}.
 	UpdateOrderStatus(context.Context, *UpdateOrderStatusRequest) (*UpdateOrderStatusResponse, error)
 	// ValidateOrderToken is called by gateway before it asks identity for a
 	// guest stream ticket; it is internal and has no HTTP annotation. The
