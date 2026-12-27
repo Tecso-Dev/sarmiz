@@ -190,8 +190,7 @@ message OrderItemInput {
   // quantity is 1 to 99 and note up to 500 characters.
   int32 quantity = 2 [(buf.validate.field).int32 = {gte: 1, lte: 99}];
 
-  // option_ids are unique UUIDs, at most 20 per line. The caps are proposed
-  // values; the mentor confirms them on this PR.
+  // option_ids are unique UUIDs, at most 20 per line.
   repeated string option_ids = 3 [
     (buf.validate.field).repeated = {
       max_items: 20,
@@ -248,22 +247,29 @@ message ListOrdersRequest {
   int32 limit = 2 [(buf.validate.field).int32 = {gte: 0, lte: 100}];
 
   // cursor is opaque to clients and is only passed back unchanged; the
-  // length cap rejects junk before any query. 256 is a proposed cap; the
-  // mentor confirms it on this PR.
+  // length cap of 256 rejects junk before any query.
   string cursor = 3 [(buf.validate.field).string.max_len = 256];
 
-  // status is optional. awaiting_payment orders are never listed, so the
-  // value is not accepted here.
-  optional string status = 4 [
-    (buf.validate.field).string = {
-      in: [
-        "pending",
-        "accepted",
-        "preparing",
-        "ready",
-        "served",
-        "cancelled"
-      ]
+  // status filters the list; an empty or missing list means every status.
+  // The kitchen screen passes several statuses in one call (SPEC 6.4 reloads
+  // the list every 30 seconds). awaiting_payment orders are never listed, so
+  // the value is not accepted here.
+  repeated string status = 4 [
+    (buf.validate.field).repeated = {
+      unique: true,
+      max_items: 6,
+      items: {
+        string: {
+          in: [
+            "pending",
+            "accepted",
+            "preparing",
+            "ready",
+            "served",
+            "cancelled"
+          ]
+        }
+      }
     }
   ];
 }

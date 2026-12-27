@@ -424,8 +424,7 @@ type OrderItemInput struct {
 	ItemId string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
 	// quantity is 1 to 99 and note up to 500 characters.
 	Quantity int32 `protobuf:"varint,2,opt,name=quantity,proto3" json:"quantity,omitempty"`
-	// option_ids are unique UUIDs, at most 20 per line. The caps are proposed
-	// values; the mentor confirms them on this PR.
+	// option_ids are unique UUIDs, at most 20 per line.
 	OptionIds     []string `protobuf:"bytes,3,rep,name=option_ids,json=optionIds,proto3" json:"option_ids,omitempty"`
 	Note          string   `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -708,12 +707,13 @@ type ListOrdersRequest struct {
 	// limit defaults to 20 and is capped at 100 according to SPEC route rules.
 	Limit int32 `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
 	// cursor is opaque to clients and is only passed back unchanged; the
-	// length cap rejects junk before any query. 256 is a proposed cap; the
-	// mentor confirms it on this PR.
+	// length cap of 256 rejects junk before any query.
 	Cursor string `protobuf:"bytes,3,opt,name=cursor,proto3" json:"cursor,omitempty"`
-	// status is optional. awaiting_payment orders are never listed, so the
-	// value is not accepted here.
-	Status        *string `protobuf:"bytes,4,opt,name=status,proto3,oneof" json:"status,omitempty"`
+	// status filters the list; an empty or missing list means every status.
+	// The kitchen screen passes several statuses in one call (SPEC 6.4 reloads
+	// the list every 30 seconds). awaiting_payment orders are never listed, so
+	// the value is not accepted here.
+	Status        []string `protobuf:"bytes,4,rep,name=status,proto3" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -769,11 +769,11 @@ func (x *ListOrdersRequest) GetCursor() string {
 	return ""
 }
 
-func (x *ListOrdersRequest) GetStatus() string {
-	if x != nil && x.Status != nil {
-		return *x.Status
+func (x *ListOrdersRequest) GetStatus() []string {
+	if x != nil {
+		return x.Status
 	}
-	return ""
+	return nil
 }
 
 type ListOrdersResponse struct {
@@ -1095,13 +1095,12 @@ const file_sarmiz_order_v1_order_proto_rawDesc = "" +
 	"\x0fGetOrderRequest\x12#\n" +
 	"\border_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\aorderId\"@\n" +
 	"\x10GetOrderResponse\x12,\n" +
-	"\x05order\x18\x01 \x01(\v2\x16.sarmiz.order.v1.OrderR\x05order\"\xe2\x01\n" +
+	"\x05order\x18\x01 \x01(\v2\x16.sarmiz.order.v1.OrderR\x05order\"\xdb\x01\n" +
 	"\x11ListOrdersRequest\x12#\n" +
 	"\bvenue_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\avenueId\x12\x1f\n" +
 	"\x05limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\x05limit\x12 \n" +
-	"\x06cursor\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x06cursor\x12Z\n" +
-	"\x06status\x18\x04 \x01(\tB=\xbaH:r8R\apendingR\bacceptedR\tpreparingR\x05readyR\x06servedR\tcancelledH\x00R\x06status\x88\x01\x01B\t\n" +
-	"\a_status\"c\n" +
+	"\x06cursor\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x06cursor\x12^\n" +
+	"\x06status\x18\x04 \x03(\tBF\xbaHC\x92\x01@\x10\x06\x18\x01\":r8R\apendingR\bacceptedR\tpreparingR\x05readyR\x06servedR\tcancelledR\x06status\"c\n" +
 	"\x12ListOrdersResponse\x12,\n" +
 	"\x05items\x18\x01 \x03(\v2\x16.sarmiz.order.v1.OrderR\x05items\x12\x1f\n" +
 	"\vnext_cursor\x18\x02 \x01(\tR\n" +
@@ -1192,7 +1191,6 @@ func file_sarmiz_order_v1_order_proto_init() {
 		return
 	}
 	file_sarmiz_order_v1_order_proto_msgTypes[0].OneofWrappers = []any{}
-	file_sarmiz_order_v1_order_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

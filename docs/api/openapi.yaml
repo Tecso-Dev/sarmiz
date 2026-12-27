@@ -152,21 +152,29 @@ paths:
             format: int32
         - description: |-
             cursor is opaque to clients and is only passed back unchanged; the
-            length cap rejects junk before any query. 256 is a proposed cap; the
-            mentor confirms it on this PR.
+            length cap of 256 rejects junk before any query.
           in: query
           name: cursor
           required: false
           schema:
             type: string
-        - description: |-
-            status is optional. awaiting_payment orders are never listed, so the
-            value is not accepted here.
+        - description: >-
+            status filters the list; an empty or missing list means every
+            status.
+
+            The kitchen screen passes several statuses in one call (SPEC 6.4 reloads
+
+            the list every 30 seconds). awaiting_payment orders are never listed, so
+
+            the value is not accepted here.
           in: query
           name: status
           required: false
+          explode: true
           schema:
-            type: string
+            type: array
+            items:
+              type: string
       responses:
         "200":
           description: A successful response.
@@ -457,11 +465,7 @@ components:
         note:
           type: string
         option_ids:
-          description: >-
-            option_ids are unique UUIDs, at most 20 per line. The caps are
-            proposed
-
-            values; the mentor confirms them on this PR.
+          description: option_ids are unique UUIDs, at most 20 per line.
           items:
             type: string
           type: array
