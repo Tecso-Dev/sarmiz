@@ -17,7 +17,7 @@
 | ورودی مرورگر | فقط REST از `gateway` زیر <span dir="ltr">`/api/v1`</span> و WebSocket از `realtime` | یک در ورودی برای توکن، نقش، محدودیت نرخ و CORS |
 | بین سرویس‌ها | gRPC با Protobuf برای تماس هم‌زمان؛ رویداد روی NATS JetStream از راه outbox برای ناهم‌زمان | [سند تصمیم ۴](../decisions/0004-nats-jetstream-and-outbox.md) |
 | ساخت REST و OpenAPI | grpc-gateway از annotationهای HTTP در proto؛ OpenAPI تولید و در `docs/api/openapi.yaml` commit می‌شود | یک مرجع برای REST، gRPC و تایپ‌های فرانت |
-| قالب JSON | `snake_case`، زمان RFC 3339 به UTC، پول عدد صحیح ریال در فیلد `_rial`، شناسه UUID | یک شکل برای همه‌ی مسیرها |
+| قالب JSON | `snake_case`، زمان RFC 3339 به UTC، پول عدد صحیح ریال در فیلد `_rial` که protobuf آن را در JSON رشته می‌نویسد، شناسه UUID | یک شکل برای همه‌ی مسیرها |
 | خطا | یک قالب و نُه کد ثابت | فرانت فقط یک الگوی مدیریت خطا دارد |
 | اعتبارسنجی و شکستن | `protovalidate`؛ `buf lint` و `buf breaking` در CI | ورودی بد و تغییر ناسازگار قبل از merge دیده شوند |
 | WebSocket | فقط کانال خبر، نه مرجع وضعیت | رویداد گم‌شده نباید سفارش را گم کند |
@@ -43,7 +43,7 @@ REST قرارداد جدایی نیست: هر مسیر REST یک متد gRPC ب�
 | idempotency | هدر `Idempotency-Key` روی `POST .../orders` و `POST .../pay`؛ کلید ۲۴ ساعت نگه داشته می‌شود |
 | مهمان | هدر `X-Guest-Session` با شناسه‌ی تصادفی مرورگر |
 
-**`Idempotency-Key`** (کلیدی که می‌گوید «این همان درخواست قبلی است»). مهمان دکمه‌ی «ثبت سفارش» را می‌زند، روی اینترنت ضعیف پاسخ نمی‌رسد و دوباره می‌زند. با همان کلید، سرور باید **همان سفارش قبلی** را برگرداند، نه سفارش دوم. کلید در `orders.idempotency_key` ذخیره می‌شود. پیشنهاد اولیه: فرانت برای هر سبد یک UUID می‌سازد و تا موفقیت عوضش نمی‌کند؛ همان کلید با بدنه‌ی دیگر `conflict` می‌گیرد. رفتار دقیق در `W2-ORD-1` نهایی می‌شود.
+**`Idempotency-Key`** (کلیدی که می‌گوید «این همان درخواست قبلی است»). مهمان دکمه‌ی «ثبت سفارش» را می‌زند، روی اینترنت ضعیف پاسخ نمی‌رسد و دوباره می‌زند. با همان کلید، سرور باید **همان سفارش قبلی** را برگرداند، نه سفارش دوم، و یک توکن تازه می‌دهد و توکن قبلی را باطل می‌کند (سند تصمیم ۸). کلید در `orders.idempotency_key` ذخیره می‌شود. پیشنهاد اولیه: فرانت برای هر سبد یک UUID می‌سازد و تا موفقیت عوضش نمی‌کند؛ همان کلید با بدنه‌ی دیگر `conflict` می‌گیرد. رفتار دقیق در `W2-ORD-1` نهایی می‌شود.
 
 ## ۵. قالب خطا
 
@@ -89,7 +89,7 @@ REST قرارداد جدایی نیست: هر مسیر REST یک متد gRPC ب�
 | <span dir="ltr">`/stream-tickets`</span> | کاربر پنل یا order token | ticket برای WebSocket | `identity` |
 | <span dir="ltr">`/admin/*`</span> | ادمین پلتفرم | فهرست کسب‌وکارها، فعال و تعلیق، حالت پرداخت | `catalog`، `order` |
 
-مسیر دقیق هر متد در PR قرارداد همان سرویس نوشته می‌شود و باید با این جدول بخواند؛ مسیری بیرون از این گروه‌ها سند تصمیم می‌خواهد. order token (مقدار تصادفی ۱۲۸ بیتی که فقط یک بار هنگام ساخت سفارش برمی‌گردد) هیچ‌وقت در query string نمی‌آید، چون در لاگ‌ها می‌ماند؛ در هدر `X-Order-Token` فرستاده می‌شود (بخش ۶٫۱ مشخصات فنی و قرارداد `W1-ORD-2`).
+مسیر دقیق هر متد در PR قرارداد همان سرویس نوشته می‌شود و باید با این جدول بخواند؛ مسیری بیرون از این گروه‌ها سند تصمیم می‌خواهد. order token (مقدار تصادفی ۱۲۸ بیتی که هنگام ساخت سفارش و در هر تکرار معتبر برمی‌گردد) هیچ‌وقت در query string نمی‌آید، چون در لاگ‌ها می‌ماند؛ در هدر `X-Order-Token` فرستاده می‌شود (بخش ۶٫۱ مشخصات فنی و قرارداد `W1-ORD-2`).
 
 ## ۷. از proto تا REST و OpenAPI
 
@@ -208,7 +208,7 @@ Subject با الگوی <span dir="ltr">`sarmiz.<service>.<entity>.<event>`</spa
 
 ```json
 {"venue": {"name": "Sample Cafe", "theme_color": "#1F6F5C", "locale": "en"}, "table_label": "12", "menu_version": 37,
- "categories": [{"id": "…", "name": "Coffee", "items": [{"id": "…", "name": "Latte", "price_rial": 1200000,
+ "categories": [{"id": "…", "name": "Coffee", "items": [{"id": "…", "name": "Latte", "price_rial": "1200000",
    "is_available": true, "badges": ["popular"], "diet_tags": ["vegetarian"], "allergens": ["dairy"]}]}]}
 ```
 
@@ -220,13 +220,13 @@ Subject با الگوی <span dir="ltr">`sarmiz.<service>.<entity>.<event>`</spa
 
 ```json
 {"payment_method": "counter", "locale": "fa", "items": [{"item_id": "…", "quantity": 2, "option_ids": ["…"], "note": ""}]}
-{"order": {"id": "…", "code": 42, "status": "pending", "payment_status": "unpaid", "total_rial": 2400000}}
+{"order": {"id": "…", "code": 42, "status": "pending", "payment_status": "unpaid", "total_rial": "2400000"}}
 {"error": {"code": "failed_precondition", "message": "item is not available", "request_id": "01JC..."}}
 ```
 
 <div dir="rtl">
 
-توکن خام سفارش در هدر پاسخ `X-Order-Token` برمی‌گردد، نه در بدنه‌ی JSON یا URL (بخش ۶٫۱ و سند تصمیم ۸).
+توکن خام سفارش در هدر پاسخ `X-Order-Token` برمی‌گردد، نه در بدنه‌ی JSON یا URL (بخش ۶٫۱ و سند تصمیم ۸). protobuf مقدار `int64` را در JSON به‌شکل رشته می‌نویسد، پس هر فیلد `_rial` مثل <span dir="ltr">`"2400000"`</span> رشته است؛ کلاینت وب پیش از هر جمع یا مقایسه با <span dir="ltr">`Number(...)`</span> آن را به عدد تبدیل کند و هرگز رشته‌ها را با هم نچسباند. `code` سفارش `int32` است و مثل عدد ساده می‌آید. در تکرار معتبر با همان `Idempotency-Key`، سرور همان سفارش را با توکن **تازه** برمی‌گرداند و توکن قبلی از کار می‌افتد؛ کلاینت توکن آخرین پاسخ را نگه می‌دارد (سند تصمیم ۸).
 
 ## ۱۳. تغییر امن قرارداد
 
