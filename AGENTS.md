@@ -104,6 +104,7 @@ The team adds the real commands here in week 1, once the local environment exist
 | Task | Command |
 |---|---|
 | Start local infrastructure | `make setup` (first time), then `make up` |
+| Run migrations for one service | `goose -dir services/<name>/migrations postgres "<DATABASE_URL>" up` (and `down` to roll back) |
 | Run one service | to be added in week 1 |
 | Run all tests | to be added in week 1 |
 | Generate code from proto | `cd proto && buf generate && python3 ../scripts/build-openapi.py` |

@@ -29,6 +29,7 @@
 | ۱۳ | [خط مبنای ۲: اول MVP هسته](0013-rebaseline-to-core-mvp.md) | پذیرفته |
 | ۱۴ | [پنج سرویس می‌ماند؛ خطر پذیرفته‌شده](0014-keep-five-services-accepted-risk.md) | پذیرفته |
 | ۱۵ | [مدل درآمد: اشتراک ماهانه برای هر کافه](0015-subscription-revenue-model.md) | پذیرفته؛ قیمت باز |
+| ۱۶ | [جزئیات طرح داده‌ی `identity` و `catalog`](0016-identity-catalog-data-details.md) | پیشنهادی، منتظر تأیید منتور |
 
 ## ۳. کی باید سند تصمیم بنویسی
 
