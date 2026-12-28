@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sarmiz.order.service_request.resolved",
+  "description": "Published by order when a service request is resolved; consumed by realtime. Payload fields per SPEC 6.3.",
+  "type": "object",
+  "required": ["id", "type", "version", "time", "venue_id", "data"],
+  "properties": {
+    "id": {
+      "description": "Envelope id: a fresh UUID for every event.",
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "type": {
+      "description": "The subject. Every schema pins its own subject.",
+      "const": "sarmiz.order.service_request.resolved"
+    },
+    "version": {
+      "description": "Envelope version (SPEC 6.3). An incompatible data change needs a new version and an updated schema.",
+      "const": 1
+    },
+    "time": {
+      "description": "When the publisher built the envelope. SPEC 6.1: UTC, so the value ends in Z.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "venue_id": {
+      "description": "The venue that owns the event.",
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "traceparent": {
+      "description": "Optional W3C trace context. events.New omits it when there is no active span.",
+      "type": "string",
+      "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+    },
+    "data": {
+      "description": "Event payload per the SPEC 6.3 table. Adding fields is free; changing a field needs a new version.",
+      "type": "object",
+      "required": ["request_id", "venue_id"],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "venue_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        }
+      }
+    }
+  }
+}

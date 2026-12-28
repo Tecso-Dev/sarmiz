@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sarmiz.order.order.created",
+  "description": "Published by order when an order is created; consumed by realtime. SPEC 6.3 says the payload is an order summary: ids, code, table label, lines, totals, status; the fields below are confirmed. The realtime service only notifies, panels reload real state from ListOrders (SPEC 6.4).",
+  "type": "object",
+  "required": ["id", "type", "version", "time", "venue_id", "data"],
+  "properties": {
+    "id": {
+      "description": "Envelope id: a fresh UUID for every event.",
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "type": {
+      "description": "The subject. Every schema pins its own subject.",
+      "const": "sarmiz.order.order.created"
+    },
+    "version": {
+      "description": "Envelope version (SPEC 6.3). An incompatible data change needs a new version and an updated schema.",
+      "const": 1
+    },
+    "time": {
+      "description": "When the publisher built the envelope. SPEC 6.1: UTC, so the value ends in Z.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "venue_id": {
+      "description": "The venue that owns the event.",
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "traceparent": {
+      "description": "Optional W3C trace context. events.New omits it when there is no active span.",
+      "type": "string",
+      "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+    },
+    "data": {
+      "description": "Order summary fields (SPEC 6.3: ids, code, table label, lines, totals, status). Money is integer Rial, never float. Options and per-line notes are left out: the panel reloads the full order. The envelope venue_id is the one that counts; data.venue_id must equal it (proto/README section 7).",
+      "type": "object",
+      "required": ["order_id", "venue_id", "code", "table_label", "status", "subtotal_rial", "total_rial", "lines"],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "venue_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "code": {
+          "description": "The short daily number, same value as Order.code.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "table_label": {
+          "type": "string"
+        },
+        "status": {
+          "description": "One of the order statuses of the order contract.",
+          "type": "string",
+          "enum": ["awaiting_payment", "pending", "accepted", "preparing", "ready", "served", "cancelled"]
+        },
+        "subtotal_rial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_rial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "description": "1 to 50 lines, mirroring the CreateOrder item limits. name_snapshot maps locale to the item name; fa is required.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": ["item_id", "name_snapshot", "quantity", "unit_price_rial", "line_total_rial"],
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+              },
+              "name_snapshot": {
+                "description": "Locale-keyed item name. fa is required, matching the order contract.",
+                "type": "object",
+                "required": ["fa"],
+                "additionalProperties": {"type": "string"}
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "unit_price_rial": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "line_total_rial": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

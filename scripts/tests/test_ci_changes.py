@@ -40,6 +40,12 @@ class PlanTest(unittest.TestCase):
             ("workflow", [".github/workflows/ci.yml"], every),
             ("unknown base", None, every),
             ("documents only", ["docs/plan.md"], []),
+            # The kit schema test lives in libs/go/kit, so an event schema
+            # change must run the kit and every service that uses it.
+            ("event schema", ["proto/events/sarmiz.order.order.paid.schema.json"],
+             ["libs/go/kit", "services/gateway", "services/order"]),
+            # A normal contract change runs no Go module: buf checks it.
+            ("proto contract", ["proto/sarmiz/order/v1/order.proto"], []),
         ]
         for name, changed, want in cases:
             with self.subTest(name):
@@ -49,6 +55,7 @@ class PlanTest(unittest.TestCase):
         cases = [
             (["services/order/go.mod"], False, False),
             (["proto/buf.yaml"], True, False),
+            (["proto/events/sarmiz.order.order.paid.schema.json"], True, False),
             (["docs/api/openapi.yaml"], True, True),
             (["web/package.json"], False, True),
             (None, True, True),

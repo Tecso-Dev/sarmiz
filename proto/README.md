@@ -127,7 +127,12 @@ option go_package = "github.com/Tecso-Dev/sarmiz/libs/go/gen/sarmiz/order/v1;v1"
 
 ## ۷. JSON Schema رویدادها
 
-برای هر subject جدول بخش ۶٫۳ یک فایل در <span dir="ltr">`proto/events/`</span> هست. پیشنهاد اولیه برای نام فایل: خود subject، مثل `sarmiz.order.order.created.schema.json`. هر schema دو چیز را می‌سنجد: envelope مشترک (`id`، `type`، `version`، `time`، `venue_id`، `trace_id`، `data`) و فیلدهای `data` همان رویداد. سرویسی که رویداد را منتشر می‌کند صاحب schema آن است و تست قرارداد هر رویداد منتشرشده را با schema می‌سنجد.
+برای هر subject جدول بخش ۶٫۳ یک فایل در <span dir="ltr">`proto/events/`</span> هست. نام فایل خود subject است، مثل `sarmiz.order.order.created.schema.json`. هر schema دو چیز را می‌سنجد: envelope مشترک (`id`، `type`، `version`، `time`، `venue_id`، `traceparent`، `data`) و فیلدهای `data` همان رویداد. schemaها draft 2020-12 هستند و `version` در همه روی ۱ قفل شده است؛ تغییر ناسازگار `data` یعنی نسخه‌ی تازه و schema به‌روز (بخش ۸). دو schema مربوط به import هم از الان هستند چون جدول بخش ۶٫۳ نُه رویداد را برمی‌شمارد؛ کار `ai` اما انتشار ۲ است. سرویسی که رویداد را منتشر می‌کند صاحب schema آن است؛ تست `schemas_test.go` در `libs/go/kit/events` نمونه‌ی هر نُه رویداد را با `events.New` می‌سازد و معتبرها را می‌پذیرد و شکسته‌ها را رد می‌کند.
+
+دو قاعده را JSON Schema نمی‌تواند بسنجد، پس اینجا نوشته شده‌اند و انتشاردهنده مسئول آن‌ها است:
+
+- `venue_id` envelope ملاک است: مصرف‌کننده با همان فیلتر و مسیریابی می‌کند و `data.venue_id` باید با آن برابر باشد. schema نمی‌تواند دو مقدار را با هم مقایسه کند (دو شناسه‌ی متفاوت را می‌پذیرد)، پس برابر بودن را انتشاردهنده تضمین می‌کند.
+- پول در رویدادها **عدد** JSON است (kit عدد صحیح Go را به‌شکل عدد serializes می‌کند)، ولی در REST **رشته** است (<span dir="ltr">`"2400000"`</span>). مرورگر هر دو را می‌بیند چون بخش ۶٫۴ SPEC همان envelope رویداد را روی WebSocket می‌فرستد؛ کلاینت وب قبل از حساب‌وکتاب با <span dir="ltr">`Number(...)`</span> تبدیل کند (یادداشت راهنمای ۰۶). `time` هم باید به `Z` ختم شود (UTC، بخش ۶٫۱) و در همه‌ی schemaها با pattern قفل شده است.
 
 ## ۸. تغییر امن قرارداد
 
