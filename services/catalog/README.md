@@ -44,13 +44,42 @@
 | `outbox` و `processed_events` | عیناً از [شاسی](../../libs/go/kit/README.md)؛ شاسی می‌خواند و می‌نویسد |
 | `audit_log` | `venue_id` NOT NULL، همان شکل سرویس `order` |
 
-جدول‌های منو (`menu_categories`، `menu_items`، `option_groups`، `options`، `media`) و `dining_tables` در هفته‌ی ۲ ساخته می‌شوند و جدول‌های `menu_schedules`، `item_pairings` و `import_jobs` مال انتشار ۲ هستند — طبق تصمیم ۱۶ الان ساخته نمی‌شوند. بازبینی کاغذی طرح این جدول‌ها در README هفته‌ی ۲ انجام می‌شود. نمودار هفته‌ی ۱:
+جدول‌های منو (`menu_categories`، `menu_items`، `option_groups`، `options`، `media`) و `dining_tables` در هفته‌ی ۲ ساخته می‌شوند و جدول‌های `menu_schedules`، `item_pairings` و `import_jobs` مال انتشار ۲ هستند — طبق تصمیم ۱۶ الان ساخته نمی‌شوند. بازبینی کاغذی طرح این جدول‌ها در `W1-CORE-1` انجام شد و نتیجه‌اش در زیر آمده است؛ موارد باز آن در [تصمیم ۱۷](../../docs/decisions/0017-menu-tables-paper-design.md) ثبت شده‌اند. نمودار هفته‌ی ۱:
 
 </div>
 
 ```mermaid
 erDiagram
   venues ||--o{ branches : has
+```
+
+<div dir="rtl">
+
+### طرح کاغذی جدول‌های منو (ساخت هفته‌ی ۲)
+
+این طرح بازبینی کاغذی جدول‌های منو در `W1-CORE-1` است؛ migration واقعی‌اش در هفته‌ی ۲ با `W2-CORE-1` تا `W2-CORE-4` نوشته می‌شود. قاعده‌ها از بخش ۷٫۲ مشخصات فنی و معیارهای پذیرش کارهای هفته‌ی ۲ است؛ الگوی foreign key مرکب و `CHECK` قیمت از migration سرویس `order` ([PR #92](https://github.com/Tecso-Dev/sarmiz/pull/92)) گرفته شده. دو مورد باز (نوع `label` و علامت `price_delta_rial`) در [تصمیم ۱۷](../../docs/decisions/0017-menu-tables-paper-design.md) منتظر تأیید منتور است و قبل از نوشتن migration قطعی می‌شوند.
+
+| جدول | ستون‌ها و قاعده‌ها | ایندکس‌ها |
+|---|---|---|
+| `dining_tables` | `venue_id`، `branch_id` با FK به `branches`، `label` (نوعش منتظر تأیید منتور — تصمیم ۱۷)، `qr_token` تصادفی یکتا، `is_active` پیش‌فرض `true` | یکتا روی `qr_token` (برای `ResolveTable`)؛ یکتا روی (`venue_id`, `label`) چون برخورد برچسب خطای `conflict` می‌دهد |
+| `menu_categories` | `venue_id`، `name` jsonb با `fa` اجباری (`CHECK` مثل `venues_name_check`)، `sort_order`، `is_active`. ستون `schedule_id` با `menu_schedules` در انتشار ۲ می‌آید (تصمیم ۱۶) | (`venue_id`, `sort_order`)؛ یکتا روی (`venue_id`, `id`) به‌عنوان کلید FK مرکب |
+| `menu_items` | `venue_id`، `category_id` با FK مرکب (`venue_id`, `category_id`) → `menu_categories` (`venue_id`, `id`)، `name` و `description` jsonb، `price_rial` bigint با `CHECK` صفر یا بیشتر، `media_id` nullable با FK به `media`، `is_available`، `badges`/`diet_tags`/`allergens` text[] با `CHECK` زیرمجموعه‌ی مقدارهای مجاز، `sort_order`، `is_active`، `ai_translated_locales` (ستون طبق تصمیم ۵ می‌ماند؛ پر شدنش انتشار ۲ است) | (`venue_id`, `category_id`, `sort_order`)؛ یکتا روی (`venue_id`, `id`) |
+| `option_groups` | `venue_id`، `item_id` با FK مرکب → `menu_items` (`venue_id`, `id`)، `name` jsonb، `CHECK` روی `min_select` ≥ ۰، `max_select` ≥ ۱ و `min_select` ≤ `max_select`، `sort_order` | (`venue_id`, `item_id`)؛ یکتا روی (`venue_id`, `id`) |
+| `options` | `venue_id`، `group_id` با FK مرکب → `option_groups` (`venue_id`, `id`)، `name` jsonb، `price_delta_rial` bigint (علامتش منتظر تأیید منتور — تصمیم ۱۷)، `is_available`، `sort_order` | (`venue_id`, `group_id`) |
+| `media` | `venue_id`، `storage_key`، `content_type`، `width`، `height`، `bytes` bigint. تک‌ردیف‌به‌عرض یا سه‌ردیف (سؤال باز W2-CORE-3) شکل ایندکس‌ها را عوض نمی‌کند | (`venue_id`)؛ یکتا روی `storage_key` |
+
+اعتبارسنجی کلیدهای زبان (`fa`، `en`، `ar`، `ckb`، `azb`) طبق تصمیم ۵ در کد سرویس انجام می‌شود؛ `CHECK` دیتابیس فقط وجود و خالی نبودن `fa` را ضمانت می‌کند. حذف آیتم به شکل `is_active = false` است، نه حذف ردیف (پیشنهاد W2-CORE-1؛ سفارش‌های قدیمی snapshot خودشان را دارند).
+
+</div>
+
+```mermaid
+erDiagram
+  venues ||--o{ dining_tables : has
+  venues ||--o{ menu_categories : has
+  venues ||--o{ media : owns
+  menu_categories ||--o{ menu_items : has
+  menu_items ||--o{ option_groups : has
+  option_groups ||--o{ options : has
 ```
 
 <div dir="rtl">
