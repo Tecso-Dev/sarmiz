@@ -30,6 +30,7 @@
 | ۱۴ | [پنج سرویس می‌ماند؛ خطر پذیرفته‌شده](0014-keep-five-services-accepted-risk.md) | پذیرفته |
 | ۱۵ | [مدل درآمد: اشتراک ماهانه برای هر کافه](0015-subscription-revenue-model.md) | پذیرفته؛ قیمت باز |
 | ۱۶ | [جزئیات طرح داده‌ی `identity` و `catalog`](0016-identity-catalog-data-details.md) | پذیرفته |
+| ۱۷ | [طرح کاغذی جدول‌های منو](0017-menu-tables-paper-design.md) | پذیرفته |
 
 ## ۳. کی باید سند تصمیم بنویسی
 
