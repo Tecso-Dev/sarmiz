@@ -33,7 +33,8 @@ CREATE TABLE memberships (
 );
 
 CREATE INDEX idx_memberships_venue_id ON memberships (venue_id);
-CREATE INDEX idx_memberships_user_id ON memberships (user_id);
+-- No user_id index here: the unique index on (user_id, venue_id) already
+-- starts with user_id.
 
 
 CREATE TABLE refresh_tokens (

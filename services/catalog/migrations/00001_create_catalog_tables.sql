@@ -26,7 +26,24 @@ CREATE TABLE venues (
         CHECK (status IN ('pending', 'active', 'suspended')),
 
     CONSTRAINT venues_menu_version_check
-        CHECK (menu_version >= 0)
+        CHECK (menu_version >= 0),
+
+    -- SPEC 7: fa is required in every multilingual text, so the venue
+    -- name must be an object with a non-empty fa key. COALESCE matters:
+    -- without fa the expression is NULL and a CHECK accepts NULL.
+    CONSTRAINT venues_name_check
+        CHECK (jsonb_typeof(name) = 'object'
+               AND COALESCE(btrim(name->>'fa'), '') <> ''),
+
+    -- W2-CORE-3: enabled_locales always contains fa, and default_locale
+    -- must be one of the enabled locales.
+    CONSTRAINT venues_locales_check
+        CHECK ('fa' = ANY (enabled_locales)
+               AND default_locale = ANY (enabled_locales)),
+
+    -- Goes into the guest page CSS, so only #RRGGBB is accepted.
+    CONSTRAINT venues_theme_color_check
+        CHECK (theme_color ~ '^#[0-9A-Fa-f]{6}$')
 );
 
 CREATE UNIQUE INDEX idx_venues_slug ON venues (slug);
@@ -46,6 +63,11 @@ CREATE TABLE branches (
 );
 
 CREATE INDEX idx_branches_venue_id ON branches (venue_id);
+
+-- SPEC 7.2: release 1 creates exactly one default branch per venue.
+CREATE UNIQUE INDEX idx_branches_one_default
+    ON branches (venue_id)
+    WHERE is_default;
 
 
 -- Copied verbatim from libs/go/kit/README.md; the chassis reads and
