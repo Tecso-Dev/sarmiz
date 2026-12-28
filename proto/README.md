@@ -127,7 +127,7 @@ option go_package = "github.com/Tecso-Dev/sarmiz/libs/go/gen/sarmiz/order/v1;v1"
 
 ## ۷. JSON Schema رویدادها
 
-برای هر subject جدول بخش ۶٫۳ یک فایل در <span dir="ltr">`proto/events/`</span> هست. پیشنهاد اولیه برای نام فایل: خود subject، مثل `sarmiz.order.order.created.schema.json`. هر schema دو چیز را می‌سنجد: envelope مشترک (`id`، `type`، `version`، `time`، `venue_id`، `trace_id`، `data`) و فیلدهای `data` همان رویداد. سرویسی که رویداد را منتشر می‌کند صاحب schema آن است و تست قرارداد هر رویداد منتشرشده را با schema می‌سنجد.
+برای هر subject جدول بخش ۶٫۳ یک فایل در <span dir="ltr">`proto/events/`</span> هست. نام فایل خود subject است، مثل `sarmiz.order.order.created.schema.json`. هر schema دو چیز را می‌سنجد: envelope مشترک (`id`، `type`، `version`، `time`، `venue_id`، `traceparent`، `data`) و فیلدهای `data` همان رویداد. schemaها draft 2020-12 هستند و `version` در همه روی ۱ قفل شده است؛ تغییر ناسازگار `data` یعنی نسخه‌ی تازه و schema به‌روز (بخش ۸). دو schema مربوط به import هم از الان هستند چون جدول بخش ۶٫۳ نُه رویداد را برمی‌شمارد؛ کار `ai` اما انتشار ۲ است. سرویسی که رویداد را منتشر می‌کند صاحب schema آن است؛ تست `schemas_test.go` در `libs/go/kit/events` نمونه‌ی هر نُه رویداد را با `events.New` می‌سازد و معتبرها را می‌پذیرد و شکسته‌ها را رد می‌کند.
 
 ## ۸. تغییر امن قرارداد
 

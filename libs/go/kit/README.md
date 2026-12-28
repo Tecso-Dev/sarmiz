@@ -61,7 +61,7 @@ CREATE TABLE processed_events (
 
 <div dir="rtl">
 
-رویداد با `events.New` ساخته و با `events.AddToOutbox` در همان تراکنشِ تغییر کسب‌وکار نوشته می‌شود. `Relay` ردیف‌های outbox را منتشر می‌کند و مصرف‌کننده اثر رویداد را داخل `events.ProcessOnce` می‌گذارد. تحویل «دست‌کم یک بار» است و با چند replica ترتیب رسیدن تضمین نمی‌شود. `Relay` هنوز `Publisher` واقعی برای NATS ندارد.
+رویداد با `events.New` ساخته و با `events.AddToOutbox` در همان تراکنشِ تغییر کسب‌وکار نوشته می‌شود. `Relay` ردیف‌های outbox را منتشر می‌کند و مصرف‌کننده اثر رویداد را داخل `events.ProcessOnce` می‌گذارد. تحویل «دست‌کم یک بار» است و با چند replica ترتیب رسیدن تضمین نمی‌شود. `Relay` هنوز `Publisher` واقعی برای NATS ندارد. شکل envelope و `data` هر رویداد در JSON Schemaهای <span dir="ltr">`proto/events/`</span> قرارداد شده است (بخش ۷ README همان پوشه) و `schemas_test.go` نمونه‌ی هر نُه رویداد را با همان schemaها می‌سنجد.
 
 فیلدهای `request_id`، `trace_id`، `user_id` و `venue_id` را interceptorهای `grpcserver` از context و metadata به خطوط لاگ اضافه می‌کنند، نه بسته‌ی `log` به‌تنهایی. `trace_id` فقط وقتی پر می‌شود که فراخوان هدر W3C `traceparent` را فرستاده باشد. `user_id` و `venue_id` از metadata مطمئن `x-user-id` و `x-venue-id` خوانده می‌شوند و برای مهمان خالی‌اند.
 
