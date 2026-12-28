@@ -64,12 +64,23 @@ jobs:
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s
           --health-timeout 3s --health-retries 10
+      # Real NATS with JetStream for the events publisher tests; the same flags
+      # as deploy/compose/compose.yaml. The health check uses the busybox wget
+      # of the alpine image against the monitoring port of the container.
+      nats:
+        image: nats:2-alpine
+        command: --jetstream --store_dir /data --http_port 8222
+        ports: ["4222:4222"]
+        options: >-
+          --health-cmd "wget -qO- http://127.0.0.1:8222/healthz" --health-interval 5s
+          --health-timeout 3s --health-retries 15
     env:
       GOWORK: ${{ matrix.module.gowork }}
       # Never let a go.mod download a newer toolchain by itself: only the team decides Go version bumps.
       GOTOOLCHAIN: local
       TEST_DATABASE_URL: postgres://postgres@localhost:5432/postgres?sslmode=disable
       REDIS_ADDR: localhost:6379
+      TEST_NATS_URL: nats://localhost:4222
     defaults:
       run:
         working-directory: ${{ matrix.module.dir }}

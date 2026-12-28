@@ -28,7 +28,7 @@
 | `health` | <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> و سرویس health استاندارد gRPC | موجود |
 | `db` | pool از pgx (پیش‌فرض ۱۰ اتصال برای هر pod) و کمک‌کننده‌ی تراکنش | موجود |
 | `redis` | client ردیس با ping محدود به مهلت | موجود |
-| `events` | envelope رویداد، outbox، relay و مصرف‌کننده‌ی idempotent | موجود؛ اتصال به NATS هنوز نه (`W1-ORD-4`) |
+| `events` | envelope رویداد، outbox، relay، مصرف‌کننده‌ی idempotent و `NatsPublisher` برای NATS JetStream | موجود |
 | `auth` | خواندن metadata مطمئن از context | بخش ۵ مشخصات |
 | `testkit` | PostgreSQL، Redis و NATS واقعی برای تست یکپارچه | بخش ۵ مشخصات |
 
@@ -61,7 +61,11 @@ CREATE TABLE processed_events (
 
 <div dir="rtl">
 
-رویداد با `events.New` ساخته و با `events.AddToOutbox` در همان تراکنشِ تغییر کسب‌وکار نوشته می‌شود. `Relay` ردیف‌های outbox را منتشر می‌کند و مصرف‌کننده اثر رویداد را داخل `events.ProcessOnce` می‌گذارد. تحویل «دست‌کم یک بار» است و با چند replica ترتیب رسیدن تضمین نمی‌شود. `Relay` هنوز `Publisher` واقعی برای NATS ندارد. شکل envelope و `data` هر رویداد در JSON Schemaهای <span dir="ltr">`proto/events/`</span> قرارداد شده است (بخش ۷ README همان پوشه) و `schemas_test.go` نمونه‌ی هر نُه رویداد را با همان schemaها می‌سنجد.
+رویداد با `events.New` ساخته و با `events.AddToOutbox` در همان تراکنشِ تغییر کسب‌وکار نوشته می‌شود. `Relay` ردیف‌های outbox را منتشر می‌کند و مصرف‌کننده اثر رویداد را داخل `events.ProcessOnce` می‌گذارد. تحویل «دست‌کم یک بار» است و با چند replica ترتیب رسیدن تضمین نمی‌شود. `Relay` یک `Publisher` می‌گیرد و `NatsPublisher` پیاده‌سازی واقعی آن روی NATS JetStream است. شکل envelope و `data` هر رویداد در JSON Schemaهای <span dir="ltr">`proto/events/`</span> قرارداد شده است (بخش ۷ README همان پوشه) و `schemas_test.go` نمونه‌ی هر نُه رویداد را با همان schemaها می‌سنجد.
+
+`NatsPublisher` با <span dir="ltr">`NewNatsPublisher(url, logger)`</span> ساخته می‌شود؛ `url` را از تنظیمات `NATS_URL` بخوانید (لازم است و پیش‌فرض ندارد) و هرگز لاگش نکنید چون ممکن است رمز داشته باشد. `Start` اتصال و آماده‌سازی stream را در پس‌زمینه و با backoff تکرار می‌کند، پس سرویس با NATS خاموش هم بالا می‌آید و سفارش می‌گیرد؛ رویدادها در outbox می‌مانند و `outbox_lag_seconds` زنگ خطر این حالت است. NATS عمداً بخشی از <span dir="ltr">`/readyz`</span> نیست: بیرون کشیدن pod از سرویس، سفارش‌گیری را متوقف می‌کند. `Publish` فقط بعد از ack شدن broker مقدار nil برمی‌گرداند تا relay بتواند ردیف را sent بزند؛ msg id همان id رویداد است و stream تکرار را در پنجره‌ی ۵ دقیقه‌ای می‌اندازد. `Close` همه‌ی این‌ها را آرام متوقف می‌کند.
+
+Stream واحد همه‌ی رویدادها `SARMIZ` است (تصمیم ۰۰۰۴) و `EnsureStream` آن را با `CreateStream` می‌سازد: subjectها <span dir="ltr">`sarmiz.>`</span> (همه‌ی رویدادها)، retention `limits` و storage `file` (انتخاب منتور در #۹)، `duplicate_window` ۵ دقیقه (پنجره‌ی تکرار)، `max_age` ۷ روز و `max_bytes` ۱ گیگابایت (دیسک تنها سرور ما پر نشود؛ ردیف‌ها در PostgreSQL می‌مانند و پنل وضعیت واقعی را از API می‌خواند، پس پیام‌های قدیم برای ما ارزشی ندارند). با تنظیم یکسان `CreateStream` no-op است؛ با تنظیم متفاوت `ErrStreamNameAlreadyInUse` برمی‌گرداند که لاگ warn می‌شود و ادامه می‌رویم، تا pod قدیمی بی‌صدا تنظیم جدید را برنگرداند. تست‌ها با `TEST_NATS_URL` NATS را اجرا می‌کنند و بدون آن skip می‌شوند.
 
 فیلدهای `request_id`، `trace_id`، `user_id` و `venue_id` را interceptorهای `grpcserver` از context و metadata به خطوط لاگ اضافه می‌کنند، نه بسته‌ی `log` به‌تنهایی. `trace_id` فقط وقتی پر می‌شود که فراخوان هدر W3C `traceparent` را فرستاده باشد. `user_id` و `venue_id` از metadata مطمئن `x-user-id` و `x-venue-id` خوانده می‌شوند و برای مهمان خالی‌اند.
 
@@ -251,9 +255,10 @@ if err != nil {
 </div>
 
 ```bash
-# یکپارچه‌سازی با PostgreSQL و Redis محلی (متغیرها را از .env بردارید):
+# یکپارچه‌سازی با PostgreSQL، Redis و NATS محلی (متغیرها را از .env بردارید):
 TEST_DATABASE_URL="postgres://user:pass@host:port/dbname?sslmode=disable" \
 REDIS_ADDR="host:port" \
+TEST_NATS_URL="nats://127.0.0.1:4222" \
 go test -race ./...
 ```
 
