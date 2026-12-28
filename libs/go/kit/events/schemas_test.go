@@ -150,6 +150,9 @@ var envelopeMutations = []schemaMutation{
 	{"venue_id is missing", func(d map[string]any) { delete(d, "venue_id") }},
 	{"data is missing", func(d map[string]any) { delete(d, "data") }},
 	{"traceparent is malformed", func(d map[string]any) { d["traceparent"] = "00-zz" }},
+	{"time is not UTC", func(d map[string]any) {
+		d["time"] = "2026-12-28T10:00:00+03:30"
+	}},
 }
 
 // dataMutations break one data field per subject; the schema of that subject
@@ -191,6 +194,10 @@ var dataMutations = map[string][]schemaMutation{
 		}},
 		{"status is unknown", func(d map[string]any) {
 			d["data"].(map[string]any)["status"] = "flying"
+		}},
+		{"name_snapshot has no fa", func(d map[string]any) {
+			line := d["data"].(map[string]any)["lines"].([]any)[0].(map[string]any)
+			line["name_snapshot"] = map[string]any{"en": "Coffee"}
 		}},
 	},
 	"sarmiz.order.order.status_changed": {

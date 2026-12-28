@@ -50,6 +50,10 @@ def affected_go(changed, modules):
     if any(f in EVERYTHING or f in ALL_GO for f in changed):
         return set(modules)
     hit = {m for m in modules if any(f.startswith(m + "/") for f in changed)}
+    # Event schemas live under proto/, but the kit test measures them, so a
+    # schema-only change must still run the kit (and therefore every service).
+    if any(f.startswith("proto/events/") for f in changed):
+        hit.add(KIT)
     # Every service is built on the shared chassis, so a kit change tests them all.
     if KIT in hit:
         hit |= {m for m in modules if m.startswith("services/")}

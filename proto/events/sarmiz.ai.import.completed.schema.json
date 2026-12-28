@@ -19,9 +19,10 @@
       "const": 1
     },
     "time": {
-      "description": "When the publisher built the envelope, in UTC.",
+      "description": "When the publisher built the envelope. SPEC 6.1: UTC, so the value ends in Z.",
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "pattern": "Z$"
     },
     "venue_id": {
       "description": "The venue that owns the event.",
@@ -34,7 +35,7 @@
       "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
     },
     "data": {
-      "description": "Event payload per the SPEC 6.3 table: job_id, status, and draft or error. The status values and the draft/error shapes are proposed here; the SPEC table does not fix them. Adding fields is free; changing a field needs a new version.",
+      "description": "Event payload per the SPEC 6.3 table: job_id, status, and draft or error. status is ready or failed, the two ending states of an import run; draft is the result object or null; error is set when the import failed. Adding fields is free; changing a field needs a new version.",
       "type": "object",
       "required": ["job_id", "status"],
       "properties": {
@@ -44,16 +45,16 @@
           "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
         },
         "status": {
-          "description": "Proposed: ready or failed, the two ending states of an import run.",
+          "description": "ready or failed, the two ending states of an import run.",
           "type": "string",
           "enum": ["ready", "failed"]
         },
         "draft": {
-          "description": "Proposed: the imported menu draft (import_jobs.draft jsonb), null when the import failed.",
+          "description": "The imported menu draft (import_jobs.draft jsonb), null when the import failed.",
           "type": ["object", "null"]
         },
         "error": {
-          "description": "Proposed: a short error message, null when the import succeeded.",
+          "description": "A short error message, null when the import succeeded.",
           "type": ["string", "null"]
         }
       }

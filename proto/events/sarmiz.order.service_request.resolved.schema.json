@@ -19,9 +19,10 @@
       "const": 1
     },
     "time": {
-      "description": "When the publisher built the envelope, in UTC.",
+      "description": "When the publisher built the envelope. SPEC 6.1: UTC, so the value ends in Z.",
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "pattern": "Z$"
     },
     "venue_id": {
       "description": "The venue that owns the event.",

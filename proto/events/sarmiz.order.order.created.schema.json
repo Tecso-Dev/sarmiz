@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "sarmiz.order.order.created",
-  "description": "Published by order when an order is created; consumed by realtime. SPEC 6.3 says the payload is an order summary: ids, code, table label, lines, totals, status. The exact fields below are proposed and marked for mentor confirmation; the realtime service only notifies, panels reload real state from ListOrders (SPEC 6.4).",
+  "description": "Published by order when an order is created; consumed by realtime. SPEC 6.3 says the payload is an order summary: ids, code, table label, lines, totals, status; the fields below are confirmed. The realtime service only notifies, panels reload real state from ListOrders (SPEC 6.4).",
   "type": "object",
   "required": ["id", "type", "version", "time", "venue_id", "data"],
   "properties": {
@@ -19,9 +19,10 @@
       "const": 1
     },
     "time": {
-      "description": "When the publisher built the envelope, in UTC.",
+      "description": "When the publisher built the envelope. SPEC 6.1: UTC, so the value ends in Z.",
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "pattern": "Z$"
     },
     "venue_id": {
       "description": "The venue that owns the event.",
@@ -34,7 +35,7 @@
       "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
     },
     "data": {
-      "description": "Proposed order summary fields (SPEC 6.3: ids, code, table label, lines, totals, status). Money is integer Rial, never float. Options and per-line notes are left out: the panel reloads the full order.",
+      "description": "Order summary fields (SPEC 6.3: ids, code, table label, lines, totals, status). Money is integer Rial, never float. Options and per-line notes are left out: the panel reloads the full order. The envelope venue_id is the one that counts; data.venue_id must equal it (proto/README section 7).",
       "type": "object",
       "required": ["order_id", "venue_id", "code", "table_label", "status", "subtotal_rial", "total_rial", "lines"],
       "properties": {
@@ -68,7 +69,7 @@
           "minimum": 0
         },
         "lines": {
-          "description": "Proposed: 1 to 50 lines, mirroring the CreateOrder item limits. name_snapshot maps locale to the item name.",
+          "description": "1 to 50 lines, mirroring the CreateOrder item limits. name_snapshot maps locale to the item name; fa is required.",
           "type": "array",
           "minItems": 1,
           "maxItems": 50,
@@ -81,7 +82,9 @@
                 "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
               },
               "name_snapshot": {
+                "description": "Locale-keyed item name. fa is required, matching the order contract.",
                 "type": "object",
+                "required": ["fa"],
                 "additionalProperties": {"type": "string"}
               },
               "quantity": {
