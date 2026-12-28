@@ -165,10 +165,12 @@ func (p *NatsPublisher) dialLoop(ctx context.Context) {
 			return
 		}
 
-		// The connect error is not logged: the url may carry a password.
 		nc, err := nats.Connect(p.url, p.dialOptions()...)
 		if err != nil {
-			p.logger.WarnContext(ctx, "nats connect failed; retrying")
+			// The url may carry a password, so log only a classified reason,
+			// never the url or the raw error (mentor review).
+			p.logger.WarnContext(ctx, "nats connect failed; retrying",
+				slog.String("reason", connectFailureReason(err)))
 			if !p.wait(ctx, backoff) {
 				return
 			}
@@ -227,32 +229,52 @@ func (p *NatsPublisher) dialOptions() []nats.Option {
 		nats.MaxReconnects(-1),
 		nats.DisconnectHandler(func(*nats.Conn) {
 			// Close() also triggers this handler; do not report an outage for
-			// an intentional shutdown.
+			// an intentional shutdown. Only report a lost connection when it was
+			// ready: a dial that never became ready closing here is not an
+			// outage (mentor review).
 			if p.isClosed() {
 				return
 			}
 			p.mu.Lock()
+			wasReady := p.ready
 			p.ready = false
 			p.mu.Unlock()
-			p.logger.Warn("nats connection lost; events wait in the outbox")
+			if wasReady {
+				p.logger.Warn("nats connection lost; events wait in the outbox")
+			}
 		}),
-		nats.ReconnectHandler(func(*nats.Conn) {
-			js := p.jetstream()
-			if js == nil {
-				return
-			}
-			ctx, cancel := context.WithTimeout(context.Background(), natsConnectTimeout)
-			defer cancel()
-			if err := EnsureStream(ctx, js, p.logger); err != nil {
-				p.logger.Warn("nats stream re-check failed",
-					slog.String("error", err.Error()))
-				return
-			}
+		nats.ReconnectHandler(func(nc *nats.Conn) {
+			go p.recheckStream(nc)
+		}),
+	}
+}
+
+// recheckStream ensures the stream after a reconnect and retries with backoff:
+// a restarted server may accept connections before JetStream is usable. It
+// stops when the connection is lost again; the next reconnect starts it anew.
+func (p *NatsPublisher) recheckStream(nc *nats.Conn) {
+	backoff := natsMinBackoff
+	for nc.IsConnected() {
+		js := p.jetstream()
+		if js == nil {
+			return
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), natsConnectTimeout)
+		err := EnsureStream(ctx, js, p.logger)
+		cancel()
+		if err == nil {
 			p.mu.Lock()
-			p.ready = true
+			p.ready = !p.closed && nc.IsConnected()
 			p.mu.Unlock()
 			p.logger.Info("nats connection restored")
-		}),
+			return
+		}
+		p.logger.Warn("nats stream re-check failed; retrying",
+			slog.String("error", err.Error()))
+		if !p.wait(context.Background(), backoff) {
+			return
+		}
+		backoff = nextBackoff(backoff)
 	}
 }
 
@@ -290,6 +312,21 @@ func nextBackoff(d time.Duration) time.Duration {
 		return natsMaxBackoff
 	}
 	return d
+}
+
+// connectFailureReason maps a dial error to a short reason that is safe to log.
+// The url may carry a password, so the reason is a fixed string and never
+// includes the url or the raw error. It tells a wrong credential apart from a
+// server that is down (mentor review).
+func connectFailureReason(err error) string {
+	switch {
+	case errors.Is(err, nats.ErrAuthorization):
+		return "authorization failed; check the NATS user/password"
+	case errors.Is(err, nats.ErrNoServers):
+		return "no servers available; is NATS up?"
+	default:
+		return "dial failed; see the NATS server logs"
+	}
 }
 
 // NatsPublisher must satisfy the relay's Publisher.

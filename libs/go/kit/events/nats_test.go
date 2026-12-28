@@ -3,8 +3,11 @@ package events
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net"
 	"os"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -59,18 +62,20 @@ func waitReady(t *testing.T, p *NatsPublisher, want bool, timeout time.Duration)
 	}
 }
 
-// startNatsServer runs a real NATS server with JetStream in this process. Each
-// instance gets a fresh store directory, so the stream does not survive a
-// restart. Pass server.RANDOM_PORT to let the OS pick a free port, or a
-// concrete port to bind a known one (the down/up test reuses the first port).
-// Note: nats-server treats Port 0 as the default 4222, not "any free port".
-func startNatsServer(t *testing.T, port int) *server.Server {
+// startNatsServer runs a real NATS server in this process. Each instance gets a
+// fresh store directory, so the stream does not survive a restart. Pass
+// server.RANDOM_PORT to let the OS pick a free port, or a concrete port to bind
+// a known one (the down/up tests reuse the first port). jetStream starts the
+// server with JetStream on; pass false to start without it and enable it later
+// with EnableJetStream (the reconnect-retry test does this). Note: nats-server
+// treats Port 0 as the default 4222, not "any free port".
+func startNatsServer(t *testing.T, port int, jetStream bool) *server.Server {
 	t.Helper()
 
 	opts := &server.Options{
 		Host:      "127.0.0.1",
 		Port:      port,
-		JetStream: true,
+		JetStream: jetStream,
 		StoreDir:  t.TempDir(),
 		NoLog:     true,
 	}
@@ -126,6 +131,28 @@ func TestNatsPublishReturnsOnlyAfterAck(t *testing.T) {
 	}
 	if string(msg.Data) != string(payload) {
 		t.Errorf("payload = %s, want %s", msg.Data, payload)
+	}
+
+	// Prove Publish is synchronous, not fire-and-forget: when the broker cannot
+	// accept the event, Publish returns the error. Deleting the stream makes the
+	// broker reject the publish (WithExpectStream expects SARMIZ), and only a
+	// synchronous Publish surfaces that. A PublishAsync would swallow it and
+	// this case would wrongly pass (mentor review).
+	admin := openJetStream(t, url)
+	if err := admin.DeleteStream(ctx, StreamName); err != nil {
+		t.Fatalf("DeleteStream: %v", err)
+	}
+	rejectedID, err := newUUID()
+	if err != nil {
+		t.Fatalf("newUUID: %v", err)
+	}
+	if err := publisher.Publish(ctx, subject, rejectedID, payload); err == nil {
+		t.Error("Publish with the stream deleted returned nil, want an error")
+	}
+
+	// Recreate the stream so the tests that follow find it.
+	if err := EnsureStream(ctx, admin, nil); err != nil {
+		t.Fatalf("EnsureStream: %v", err)
 	}
 }
 
@@ -185,7 +212,7 @@ func TestNatsDownKeepsRowAndUpPublishesIt(t *testing.T) {
 	// First instance: the publisher connects and the stream is ensured.
 	// RANDOM_PORT picks a free port; nats-server would otherwise default to
 	// 4222, which may already be taken (the compose NATS uses it locally).
-	first := startNatsServer(t, server.RANDOM_PORT)
+	first := startNatsServer(t, server.RANDOM_PORT, true)
 	port := first.Addr().(*net.TCPAddr).Port
 	url := fmt.Sprintf("nats://127.0.0.1:%d", port)
 
@@ -216,7 +243,7 @@ func TestNatsDownKeepsRowAndUpPublishesIt(t *testing.T) {
 
 	// A second instance on the same port with an empty store: the stream is
 	// gone, so the publisher must recreate it when it reconnects.
-	startNatsServer(t, port)
+	startNatsServer(t, port, true)
 	waitReady(t, publisher, true, 20*time.Second)
 
 	// The relay publishes the row on its next tick and marks it sent.
@@ -246,4 +273,90 @@ func TestNatsDownKeepsRowAndUpPublishesIt(t *testing.T) {
 	if !publisher.Ready() {
 		t.Error("publisher is not ready after NATS came back")
 	}
+}
+
+// captureLogger is a slog.Handler that keeps every message, so a test can wait
+// for a specific log line instead of guessing a fixed sleep.
+type captureLogger struct {
+	mu   sync.Mutex
+	msgs []string
+}
+
+func (c *captureLogger) Enabled(context.Context, slog.Level) bool { return true }
+
+func (c *captureLogger) Handle(_ context.Context, r slog.Record) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.msgs = append(c.msgs, r.Message)
+	return nil
+}
+
+func (c *captureLogger) WithAttrs([]slog.Attr) slog.Handler { return c }
+
+func (c *captureLogger) WithGroup(string) slog.Handler { return c }
+
+// saw reports whether any captured message contains sub.
+func (c *captureLogger) saw(sub string) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for _, m := range c.msgs {
+		if strings.Contains(m, sub) {
+			return true
+		}
+	}
+	return false
+}
+
+// waitForLog polls until the capture logger has a message containing sub, or
+// fails the test after timeout.
+func waitForLog(t *testing.T, c *captureLogger, sub string, timeout time.Duration) {
+	t.Helper()
+	deadline := time.Now().Add(timeout)
+	for !c.saw(sub) {
+		if time.Now().After(deadline) {
+			t.Fatalf("no log message containing %q within %v", sub, timeout)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+// TestNatsReconnectRetriesStreamCheck is the regression test for the mentor's
+// review: after a reconnect the publisher must retry the stream check with
+// backoff, because a restarted server may accept connections before JetStream
+// is usable. The old one-shot re-check left the publisher not-ready forever and
+// events waited in the outbox until somebody restarted the service. Here the
+// second server starts WITHOUT JetStream: the publisher reconnects, its re-check
+// fails and keeps retrying; when JetStream is enabled the retry succeeds and
+// Ready() becomes true.
+func TestNatsReconnectRetriesStreamCheck(t *testing.T) {
+	ctx := context.Background()
+
+	// First instance with JetStream: the publisher connects and becomes ready.
+	first := startNatsServer(t, server.RANDOM_PORT, true)
+	port := first.Addr().(*net.TCPAddr).Port
+	url := fmt.Sprintf("nats://127.0.0.1:%d", port)
+
+	// Capture log lines so the test waits until the first re-check has failed
+	// (the retry loop is running) before enabling JetStream.
+	capLog := &captureLogger{}
+	publisher := NewNatsPublisher(url, slog.New(capLog))
+	publisher.Start(ctx)
+	defer publisher.Close()
+	waitReady(t, publisher, true, 10*time.Second)
+
+	// Take it down and bring a second instance on the same port WITHOUT
+	// JetStream: it accepts connections before JetStream is usable.
+	first.Shutdown()
+	second := startNatsServer(t, port, false)
+
+	// Wait for the publisher to reconnect and its stream re-check to fail. This
+	// is the exact case the old one-shot code got wrong.
+	waitForLog(t, capLog, "nats stream re-check failed", 20*time.Second)
+
+	// Enable JetStream on the second server. The next retry must succeed and
+	// Ready() must become true (the old code would stay false forever).
+	if err := second.EnableJetStream(nil); err != nil {
+		t.Fatalf("EnableJetStream: %v", err)
+	}
+	waitReady(t, publisher, true, 20*time.Second)
 }
