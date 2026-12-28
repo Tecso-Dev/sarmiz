@@ -35,7 +35,27 @@
 | فایل و ورود | `media`، `import_jobs` |
 | زیرساخت | `outbox`، `audit_log` |
 
-ستون‌های دقیق در بخش ۷٫۲ مشخصات فنی است و نمودار جدول‌ها را بخش هسته در `W1-CORE-1` اینجا اضافه می‌کند. خارج از دیتابیس:
+ستون‌های دقیق در بخش ۷٫۲ مشخصات فنی است. migration اول `migrations/00001_create_catalog_tables.sql` با goose جدول‌های هفته‌ی ۱ را می‌سازد:
+
+| جدول | نکته |
+|---|---|
+| `venues` | `slug` یکتا با `CHECK` قالب ([تصمیم ۱۶](../../docs/decisions/0016-identity-catalog-data-details.md))، `name` jsonb، `kind` یکی از `cafe` و `restaurant`، `status` پیش‌فرض `active`، `menu_version` bigint پیش‌فرض ۱ |
+| `branches` | `name` از نوع `TEXT` نه jsonb (تصمیم ۱۶)؛ `venue_id` با FK به `venues`؛ ایندکس روی `venue_id` |
+| `outbox` و `processed_events` | عیناً از [شاسی](../../libs/go/kit/README.md)؛ شاسی می‌خواند و می‌نویسد |
+| `audit_log` | `venue_id` NOT NULL، همان شکل سرویس `order` |
+
+جدول‌های منو (`menu_categories`، `menu_items`، `option_groups`، `options`، `media`) و `dining_tables` در هفته‌ی ۲ ساخته می‌شوند و جدول‌های `menu_schedules`، `item_pairings` و `import_jobs` مال انتشار ۲ هستند — طبق تصمیم ۱۶ الان ساخته نمی‌شوند. بازبینی کاغذی طرح این جدول‌ها در README هفته‌ی ۲ انجام می‌شود. نمودار هفته‌ی ۱:
+
+</div>
+
+```mermaid
+erDiagram
+  venues ||--o{ branches : has
+```
+
+<div dir="rtl">
+
+خارج از دیتابیس:
 
 | چیز | قاعده |
 |---|---|
@@ -113,6 +133,6 @@ services/catalog/
 ## ۱۰. سؤال‌های باز
 
 - جدول ۴٫۱ مشخصات فنی اجازه‌ی `catalog` به `ai` را فقط برای ترجمه نوشته، ولی بخش ۶٫۱ و `W5-CORE-1` پیشخدمت AI را هم از همین مسیر می‌برند. تا اصلاح مشخصات فنی، این را از منتور بپرس.
-- مصرف‌کننده‌ی `import.completed` باید رویداد تکراری را تشخیص بدهد، ولی بخش ۷٫۲ جدول `processed_events` ندارد. تیم در `W1-CORE-1` تصمیم می‌گیرد و سند تصمیم می‌نویسد.
+- انجام شد در `W1-CORE-1`: جدول `processed_events` در migration اول `catalog` عیناً از شاسی ساخته می‌شود؛ تشخیص رویداد تکراری برای مصرف‌کننده‌ی `ai.import.completed` در انتشار ۲ استفاده می‌شود ([تصمیم ۱۶](../../docs/decisions/0016-identity-catalog-data-details.md)).
 
 </div>

@@ -29,24 +29,40 @@
 
 ## ۳. چه چیزی مالِ این سرویس است
 
-| جدول یا داده | ستون‌های کلیدی |
-|---|---|
-| `users` | `phone` یکتا (E.164)، `name`، `is_platform_admin` |
-| `memberships` | `user_id`، `venue_id`، `role`؛ یکتا روی (`user_id`، `venue_id`) |
-| `refresh_tokens` | `user_id`، `token_hash`، `family_id`، `expires_at`، `revoked_at`، `user_agent`، `ip` |
-| `audit_log` | `user_id`، `action`، `target`، `meta` |
-| کد OTP در Redis | کلید <span dir="ltr">`otp:{phone}`</span>، مقدار hash کد و شمارنده‌ی تلاش، TTL ۱۲۰ ثانیه |
-| کلید امضا | از Kubernetes secret؛ هیچ‌وقت در کد یا مخزن نیست |
+دیتابیس `identity`؛ migration اول `migrations/00001_create_identity_tables.sql` با goose. ستون‌ها مطابق بخش ۷٫۱ مشخصات فنی است با فاصله‌هایی که در [سند تصمیم ۱۶](../../docs/decisions/0016-identity-catalog-data-details.md) ثبت شده‌اند:
 
-طرح پایه؛ نمودار نهایی را بخش هسته در `W1-CORE-1` جایگزین می‌کند. `venue_id` در `memberships` یک UUID ساده است، بدون foreign key به `catalog`.
+| جدول | ستون‌های کلیدی | ایندکس |
+|---|---|---|
+| `users` | `phone` یکتا با قالب E.164 و `CHECK`، `name` nullable، `is_platform_admin` | یکتا روی `phone` |
+| `memberships` | `user_id` (FK به `users`)، `venue_id` یک UUID ساده، `role` یکی از `owner`، `manager`، `staff` | یکتا روی (`user_id`، `venue_id`)؛ ایندکس روی `venue_id` |
+| `refresh_tokens` | `user_id` (FK به `users`)، `token_hash` یکتا، `family_id`، `expires_at`، `revoked_at`، `user_agent`، `ip` از نوع `INET` | یکتا روی `token_hash`؛ ایندکس روی `user_id` و `family_id` |
+| `audit_log` | `venue_id` nullable — اکشن‌های سطح حساب کسب‌وکار ندارند — `user_id`، `action`، `target`، `meta` jsonb | (`venue_id`, `created_at DESC`) |
+| کد OTP در Redis | کلید <span dir="ltr">`otp:{phone}`</span>، مقدار hash کد و شمارنده‌ی تلاش، TTL ۱۲۰ ثانیه — در دیتابیس نیست | — |
+| کلید امضا | از Kubernetes secret؛ هیچ‌وقت در کد یا مخزن نیست | — |
+
+`venue_id` در `memberships` یک UUID ساده است: `catalog` دیتابیس جدا دارد (تصمیم ۳) و foreign key بین‌سرویسی وجود ندارد؛ وجود کسب‌وکار را `catalog` هنگام `CreateVenue` بررسی می‌کند.
+
+نمودار نهایی هفته‌ی ۱:
 
 </div>
 
 ```mermaid
 erDiagram
-  users ||--o{ memberships : has
-  users ||--o{ refresh_tokens : has
-  users ||--o{ audit_log : writes
+  users ||--o{ memberships : "has; venue_id is a plain UUID"
+  users ||--o{ refresh_tokens : "has"
+  users ||--o{ audit_log : "writes"
+```
+
+<div dir="rtl">
+
+اجرای migration روی PostgreSQL محلی (بعد از `make up`)؛ password را از <span dir="ltr">`.env`</span> محلی بخوانید، نه از مخزن:
+
+</div>
+
+```bash
+set -a; source .env; set +a
+goose -dir services/identity/migrations \
+  postgres "postgres://identity_app:${IDENTITY_DB_PASSWORD}@127.0.0.1:${POSTGRES_PORT:-55432}/identity?sslmode=disable" up
 ```
 
 <div dir="rtl">
