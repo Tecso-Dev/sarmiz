@@ -44,7 +44,7 @@
 | `outbox` و `processed_events` | عیناً از [شاسی](../../libs/go/kit/README.md)؛ شاسی می‌خواند و می‌نویسد |
 | `audit_log` | `venue_id` NOT NULL، همان شکل سرویس `order` |
 
-جدول‌های منو (`menu_categories`، `menu_items`، `option_groups`، `options`، `media`) در هفته‌ی ۲ ساخته می‌شوند و جدول‌های `menu_schedules`، `item_pairings` و `import_jobs` مال انتشار ۲ هستند — طبق تصمیم ۱۶ الان ساخته نمی‌شوند. بازبینی کاغذی طرح این جدول‌ها در README هفته‌ی ۲ انجام می‌شود. نمودار هفته‌ی ۱:
+جدول‌های منو (`menu_categories`، `menu_items`، `option_groups`، `options`، `media`) و `dining_tables` در هفته‌ی ۲ ساخته می‌شوند و جدول‌های `menu_schedules`، `item_pairings` و `import_jobs` مال انتشار ۲ هستند — طبق تصمیم ۱۶ الان ساخته نمی‌شوند. بازبینی کاغذی طرح این جدول‌ها در README هفته‌ی ۲ انجام می‌شود. نمودار هفته‌ی ۱:
 
 </div>
 
