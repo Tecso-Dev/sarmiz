@@ -1,0 +1,5 @@
+# Shell scripts run inside containers and CI. On Windows with
+# core.autocrlf=true a checkout turns the shebang into "bash\r" and breaks
+# the script (issue #138), so every *.sh file is checked out with LF on all
+# machines.
+*.sh text eol=lf
