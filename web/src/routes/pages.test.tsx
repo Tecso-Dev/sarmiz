@@ -1,6 +1,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import i18n from '../i18n/config'
+import { AuthProvider } from '../auth/AuthContext'
 import AdminPage from './admin/AdminPage'
 import GuestPage from './guest/GuestPage'
 import MenuPage from './guest/MenuPage'
@@ -38,7 +39,11 @@ describe('Pages in English', () => {
   })
 
   it.each(pages)('$name displays English text', ({ Page, expected }) => {
-    render(<Page />)
+    render(
+      <AuthProvider>
+        <Page />
+      </AuthProvider>,
+    )
 
     const main = screen.getByRole('main')
 

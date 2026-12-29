@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import PhonePage from './PhonePage'
 
 describe('PhonePage', () => {
-  it.each(['09123456789', '۰۹۱۲۳۴۵۶۷۸۹', '+989123456789'])(
+  it.each(['09123456789', '۰۹۱۲۳۴۵۶۷۸۹', '٠٩١٢٣٤٥٦٧٨٩', '+989123456789', '+98 912 345 6789'])(
     'normalizes the mobile number %s',
     (phone) => {
       const onContinue = vi.fn()

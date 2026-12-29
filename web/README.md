@@ -23,6 +23,8 @@
 
 در وضعیت فعلی، مسیر <span dir="ltr">`/panel/*`</span> به `PanelPage` و مسیر <span dir="ltr">`/admin/*`</span> به `AdminPage` متصل است. مسیر <span dir="ltr">`/panel/kitchen`</span> در این مرحله زیرمسیری از پنل است و صفحه‌ی مستقل آشپزخانه هنوز پیاده‌سازی نشده است. تعیین و پیاده‌سازی زیرصفحه‌های مستقل پنل در تسک‌های بعدی انجام می‌شود.
 
+مسیر <span dir="ltr">`/login`</span> صفحه‌ی ورود را نشان می‌دهد و <span dir="ltr">`/panel/*`</span> با `RequireAuth` محافظت می‌شود؛ کاربر واردنشده به صفحه‌ی ورود می‌رود و بعد از ورود به همان مسیر برمی‌گردد. در این مرحله جریان ورود و ساخت کسب‌وکار روی state محلی (لایه‌ی جعلی) است و اتصال واقعی به API، تازه‌سازی توکن و آزمون `staging` بعد از ادغام `W1-WEB-5` و قراردادهای `identity` و `catalog` انجام می‌شود.
+
 ## ۳. قاعده‌هایی که نباید بشکنند
 
 از `AGENTS.md` و بخش ۱۹ [مشخصات فنی](../docs/SPEC.md):
@@ -70,6 +72,10 @@ web/
 │   │   ├── OFL.txt
 │   │   ├── Vazirmatn-Regular.woff2
 │   │   └── Vazirmatn-Bold.woff2
+│   ├── auth/
+│   │   ├── AuthContext.tsx, AuthStateContext.ts, RequireAuth.tsx, useAuth.ts
+│   │   ├── phone.ts
+│   │   └── returnTo.ts
 │   ├── i18n/
 │   │   ├── config.ts
 │   │   ├── config.test.ts
@@ -77,9 +83,10 @@ web/
 │   │   └── en.json
 │   ├── routes/
 │   │   ├── admin/      AdminPage.tsx
+│   │   ├── auth/       LoginPage.tsx, PhonePage.tsx, OtpPage.tsx
 │   │   ├── guest/      GuestPage.tsx, MenuPage.tsx, OrderPage.tsx
 │   │   ├── landing/    HomePage.tsx, PricingPage.tsx
-│   │   ├── panel/      PanelPage.tsx
+│   │   ├── panel/      PanelPage.tsx, CreateVenueForm.tsx
 │   │   └── pages.test.tsx
 │   ├── styles/         tokens.css
 │   ├── test/           setup.ts

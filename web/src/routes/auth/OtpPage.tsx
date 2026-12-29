@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
+import { normalizeOtpCode } from '../../auth/phone'
 
 type OtpPageProps = {
   onVerify: (code: string) => void
@@ -25,9 +26,7 @@ function OtpPage({ onVerify, onResend, onChangePhone }: OtpPageProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const digits = code
-      .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
-      .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    const digits = normalizeOtpCode(code)
 
     if (!/^\d{6}$/.test(digits)) {
       setHasError(true)

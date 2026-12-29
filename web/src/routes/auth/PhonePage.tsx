@@ -2,26 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
+import { normalizeIranianMobile } from '../../auth/phone'
 
 type PhonePageProps = {
   onContinue: (phone: string) => void
-}
-
-function normalizePhone(value: string): string | null {
-  const digits = value
-    .trim()
-    .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
-    .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-
-  if (/^09\d{9}$/.test(digits)) {
-    return `+98${digits.slice(1)}`
-  }
-
-  if (/^\+989\d{9}$/.test(digits)) {
-    return digits
-  }
-
-  return null
 }
 
 function PhonePage({ onContinue }: PhonePageProps) {
@@ -32,7 +16,7 @@ function PhonePage({ onContinue }: PhonePageProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const normalized = normalizePhone(phone)
+    const normalized = normalizeIranianMobile(phone)
 
     if (!normalized) {
       setHasError(true)
