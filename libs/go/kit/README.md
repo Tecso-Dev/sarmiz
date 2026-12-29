@@ -24,7 +24,7 @@
 | `config` | خواندن تنظیمات از متغیر محیطی، خطای روشن برای مقدار لازمیِ جاافتاده | موجود |
 | `log` | `log/slog` با خروجی JSON و فیلدهای بخش ۱۲ مشخصات؛ پوشاندن شماره‌ی موبایل | موجود |
 | `errors` | نگاشت خطاهای سرویس به کد gRPC در یک جا، بدون نشت جزئیات داخلی | موجود |
-| `grpcserver` | سرور gRPC با interceptorهای request id، متریک، لاگ و recovery و خاموش شدن آرام | موجود |
+| `grpcserver` | سرور gRPC با interceptorهای request id، متریک، لاگ، recovery و اعتبارسنجی protovalidate، و خاموش شدن آرام | موجود |
 | `health` | <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> و سرویس health استاندارد gRPC | موجود |
 | `db` | pool از pgx (پیش‌فرض ۱۰ اتصال برای هر pod) و کمک‌کننده‌ی تراکنش | موجود |
 | `redis` | client ردیس با ping محدود به مهلت | موجود |
@@ -70,6 +70,8 @@ Stream واحد همه‌ی رویدادها `SARMIZ` است (تصمیم ۰۰۰�
 فیلدهای `request_id`، `trace_id`، `user_id` و `venue_id` را interceptorهای `grpcserver` از context و metadata به خطوط لاگ اضافه می‌کنند، نه بسته‌ی `log` به‌تنهایی. `trace_id` فقط وقتی پر می‌شود که فراخوان هدر W3C `traceparent` را فرستاده باشد. `user_id` و `venue_id` از metadata مطمئن `x-user-id` و `x-venue-id` خوانده می‌شوند و برای مهمان خالی‌اند.
 
 سطح لاگ هر RPC از کد gRPC می‌آید: `OK` با `INFO`؛ خطای سمت سرور (`Unknown`، `DeadlineExceeded`، `Unimplemented`، `Internal`، `Unavailable`، `DataLoss`) با `ERROR`؛ بقیه‌ی خطاها با `WARN`. سرور شناسه‌ی درخواست را در header پاسخ (`x-request-id`) برمی‌گرداند.
+
+interceptor اعتبارسنجی هر پیام ورودی (unary و stream) را پیش از handler با قاعده‌های `protovalidate` همان proto می‌سنجد. ورودی نامعتبر با `InvalidArgument` و جزئیات `buf.validate.Violations` در status details برمی‌گردد و به handler نمی‌رسد؛ لاگ و متریک آن هم با کد `InvalidArgument` ثبت می‌شود. این کار جای بررسی قاعده‌های کسب‌وکار در `service` را نمی‌گیرد (بخش ۱۷ SPEC). `protovalidate` خودش interceptor gRPC ندارد، پس کیت میان‌افزار رسمی `go-grpc-middleware/v2/interceptors/protovalidate` را با `protovalidate.GlobalValidator` به کار می‌برد. نسخه‌ی `protovalidate` روی `v1.3.0` قفل است، چون `v1.4.0` به Go 1.26 نیاز دارد و استاندارد مخزن `go 1.25.0` است.
 
 بسته‌ی `config` تگ مقدار پیش‌فرض ندارد: فیلد اختیاریِ تنظیم‌نشده مقدار صفر می‌گیرد. مقدار `time.Duration` باید واحد داشته باشد، مثلاً `5s`.
 

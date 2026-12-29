@@ -35,9 +35,11 @@ func WithShutdownTimeout(d time.Duration) Option {
 }
 
 // New creates a gRPC server with the standard interceptor chain: request
-// id, metrics, logging and panic recovery, outermost first. Recovery is
-// innermost so a panicking handler still produces a log line and a
-// metrics sample with code Internal.
+// id, metrics, logging, panic recovery and input validation, outermost
+// first. Recovery stays outside validation and the handler so a panicking
+// handler still produces a log line and a metrics sample with code Internal,
+// and validation runs innermost so an invalid request is logged and counted
+// with code InvalidArgument before the handler is called.
 //
 // The server always carries a health manager; register readiness checks
 // with srv.Health().Register. Pass a non-nil logger; nil falls back to
@@ -62,12 +64,14 @@ func New(logger *slog.Logger, opts ...Option) *Server {
 			MetricsUnaryInterceptor(),
 			LoggingUnaryInterceptor(logger),
 			RecoveryUnaryInterceptor(logger),
+			ValidationUnaryInterceptor(),
 		),
 		grpc.ChainStreamInterceptor(
 			RequestIDStreamInterceptor(),
 			MetricsStreamInterceptor(),
 			LoggingStreamInterceptor(logger),
 			RecoveryStreamInterceptor(logger),
+			ValidationStreamInterceptor(),
 		),
 	)
 	srv.healthManager.RegisterGRPC(srv.Server)

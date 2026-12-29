@@ -121,7 +121,7 @@ services/order/
 
 ## ۸. اجرا و تست
 
-پیش‌فرض‌های محلی از <span dir="ltr">`.env`</span> و `deploy/compose` می‌آیند. سرویس با `SERVICE`، `ENV`، `GRPC_ADDR`، `HTTP_ADDR` و `DATABASE_URL` بالا می‌آید؛ بعد از اتصال PostgreSQL، <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> روی `HTTP_ADDR` و سرویس health استاندارد gRPC روی `GRPC_ADDR` جواب می‌دهند. متدهای `OrderService` در این مرحله `Unimplemented` برمی‌گردانند.
+پیش‌فرض‌های محلی از <span dir="ltr">`.env`</span> و `deploy/compose` می‌آیند. سرویس با `SERVICE`، `ENV`، `GRPC_ADDR`، `HTTP_ADDR` و `DATABASE_URL` بالا می‌آید؛ بعد از اتصال PostgreSQL، <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> روی `HTTP_ADDR` و سرویس health استاندارد gRPC روی `GRPC_ADDR` جواب می‌دهند. interceptor اعتبارسنجی شاسی ورودی نامعتبر را پیش از handler با `InvalidArgument` و جزئیات فیلد برمی‌گرداند؛ متدهای `OrderService` در این مرحله برای ورودی معتبر `Unimplemented` برمی‌گردانند.
 
 </div>
 
