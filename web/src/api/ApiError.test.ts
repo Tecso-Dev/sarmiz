@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError } from './ApiError'
+import { ApiError, normalizeApiErrorCode } from './ApiError'
 
 describe('ApiError', () => {
   it('stores the error code, message, and HTTP status', () => {
@@ -21,7 +21,7 @@ describe('ApiError', () => {
     expect(error.status).toBe(404)
   })
 
-  it('stores field errors and request ID', () => {
+  it('stores field errors, request ID, and retry delay', () => {
     const error = new ApiError(
       {
         error: {
@@ -34,12 +34,14 @@ describe('ApiError', () => {
         },
       },
       422,
+      15,
     )
 
     expect(error.fields).toEqual({
       name: 'Name is required',
     })
     expect(error.requestId).toBe('request-123')
+    expect(error.retryAfterSeconds).toBe(15)
     expect(error.status).toBe(422)
   })
 
@@ -56,6 +58,12 @@ describe('ApiError', () => {
 
     expect(error.fields).toBeUndefined()
     expect(error.requestId).toBeUndefined()
+    expect(error.retryAfterSeconds).toBeUndefined()
     expect(error.status).toBe(500)
+  })
+
+  it('normalizes codes outside the API contract', () => {
+    expect(normalizeApiErrorCode('not_found')).toBe('not_found')
+    expect(normalizeApiErrorCode('something_new')).toBe('unknown')
   })
 })

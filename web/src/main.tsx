@@ -5,15 +5,18 @@ import { RouterProvider } from 'react-router'
 import './index.css'
 import './i18n/config'
 import router from './app/router'
+import ErrorBoundary from './app/ErrorBoundary'
 import { queryClient } from './api/queryClient'
 import { AuthProvider } from './auth/AuthContext'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </ErrorBoundary>
     </QueryClientProvider>
   </StrictMode>,
 )

@@ -62,9 +62,17 @@
 ```text
 web/
 ├── src/
+│   ├── api/
+│   │   ├── ApiError.ts
+│   │   ├── client.ts
+│   │   ├── generated/schema.d.ts
+│   │   ├── queryClient.ts
+│   │   └── toApiError.ts
 │   ├── app/
+│   │   ├── ErrorBoundary.tsx
 │   │   ├── LanguageSwitcher.tsx
 │   │   ├── LanguageSwitcher.test.tsx
+│   │   ├── RouteElement.tsx
 │   │   ├── routeComponents.tsx
 │   │   ├── routeComponents.test.tsx
 │   │   └── router.tsx
@@ -76,14 +84,17 @@ web/
 │   │   ├── AuthContext.tsx, AuthStateContext.ts, RequireAuth.tsx, useAuth.ts
 │   │   ├── phone.ts
 │   │   └── returnTo.ts
+│   ├── components/ui/  Button, Card, EmptyState, Input, Modal, Sheet, Skeleton, Toast
 │   ├── i18n/
 │   │   ├── config.ts
 │   │   ├── config.test.ts
 │   │   ├── fa.json
 │   │   └── en.json
+│   ├── lib/            reportError.ts
 │   ├── routes/
 │   │   ├── admin/      AdminPage.tsx
 │   │   ├── auth/       LoginPage.tsx, PhonePage.tsx, OtpPage.tsx
+│   │   ├── dev/        ComponentShowcase.tsx
 │   │   ├── guest/      GuestPage.tsx, MenuPage.tsx, OrderPage.tsx
 │   │   ├── landing/    HomePage.tsx, PricingPage.tsx
 │   │   ├── panel/      PanelPage.tsx, CreateVenueForm.tsx
@@ -114,9 +125,11 @@ web/
 ## ۵. ساختن کلاینت API
 
 1. بخش پلتفرم `docs/api/openapi.yaml` را از protoها می‌سازد (`W1-PA-3`).
-2. بخش فرانت در `W1-WEB-5` ابزار ساخت کلاینت TypeScript را انتخاب می‌کند و دستورش را در جدول بخش ۶ می‌نویسد.
-3. خروجی در <span dir="ltr">`src/api/generated/`</span> می‌نشیند و دستی ویرایش نمی‌شود. اگر نوعی اشتباه است، proto را درست کن.
-4. هر PR که `openapi.yaml` را عوض می‌کند، کلاینت را هم دوباره می‌سازد.
+2. ابزار ساخت typeهای TypeScript در `W1-WEB-5` انتخاب شده است: <span dir="ltr">`openapi-typescript`</span>. دستورش <span dir="ltr">`npm run generate:api`</span> است و در جدول بخش ۶ هم آمده است. این ابزار هنوز TypeScript 5 را به‌عنوان peer dependency اعلام می‌کند؛ چون اپ روی TypeScript 6 است، در `package.json` با `overrides` نسخه‌ی TypeScript ریشه به آن پاس داده می‌شود تا <span dir="ltr">`npm ci`</span> بدون پرچم اضافه کار کند.
+3. خروجی در <span dir="ltr">`src/api/generated/schema.d.ts`</span> می‌نشیند و دستی ویرایش نمی‌شود. اگر نوعی اشتباه است، proto را درست کن. این پوشه در <span dir="ltr">`.prettierignore`</span> و <span dir="ltr">`eslint.config.js`</span> نادیده گرفته می‌شود.
+4. هر PR که `openapi.yaml` را عوض می‌کند، کلاینت را هم با <span dir="ltr">`npm run generate:api`</span> دوباره می‌سازد. CI در <span dir="ltr">`.github/workflows/web.yml`</span> اگر خروجی تولیدشده با نسخه‌ی commit‌شده فرق داشته باشد شکست می‌خورد.
+
+لایه‌ی fetch در <span dir="ltr">`src/api/client.ts`</span> است و typeهای مسیر، پارامترها، بدنه و پاسخ را از <span dir="ltr">`src/api/generated/schema.d.ts`</span> می‌گیرد. پارامترهای مسیر و بدنه‌ی لازم در سطح type اجباری‌اند و درخواست‌ها همیشه با <span dir="ltr">`credentials: "include"`</span> فرستاده می‌شوند تا کوکی‌های <span dir="ltr">`HttpOnly`</span> همراهشان بروند. خطاهای پاسخ با <span dir="ltr">`toApiError`</span> به <span dir="ltr">`ApiError`</span> تبدیل می‌شوند؛ <span dir="ltr">`apiErrorMessageKey`</span> کلید ترجمه‌ی پیام را برمی‌گرداند و <span dir="ltr">`fieldError`</span> خطای هر فیلد فرم را از <span dir="ltr">`fields`</span> بیرون می‌کشد. خطاهای رندر در <span dir="ltr">`src/app/ErrorBoundary.tsx`</span> گرفته می‌شوند و گزارش خطاهای غیرمنتظره فعلاً از <span dir="ltr">`src/lib/reportError.ts`</span> فقط در کنسول توسعه می‌نویسد و اتصال GlitchTip در <span dir="ltr">`W2-PA-3`</span> انجام می‌شود.
 
 ## ۶. اجرا و تست
 
@@ -125,6 +138,7 @@ web/
 | کار                         | دستور                                                 |
 | --------------------------- | ----------------------------------------------------- |
 | نصب وابستگی‌ها              | `npm ci`                                              |
+| ساخت typeهای API            | `npm run generate:api`                                |
 | اجرای سرور توسعه            | `npm run dev`                                         |
 | بررسی کد با ESLint          | `npm run lint`                                        |
 | بررسی قالب‌بندی فایل‌ها     | `npm run format:check`                                |
@@ -148,8 +162,6 @@ web/
 همین ساخت و اجرا در CI هم امتحان می‌شود (<span dir="ltr">`.github/workflows/web.yml`</span>).
 
 تست سرتاسری (Playwright، در <span dir="ltr">`tests/e2e/`</span>) در هفته‌ی پنجم اضافه می‌شود.
-
-ساخت کلاینت API نیز در `W1-WEB-5` انجام خواهد شد.
 
 ## ۷. کارهای فرانت در هر هفته
 

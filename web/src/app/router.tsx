@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react'
+import { lazy } from 'react'
 import { createBrowserRouter } from 'react-router'
 import RequireAuth from '../auth/RequireAuth'
+import RouteElement from './RouteElement'
 import {
   HomePage,
   PricingPage,
@@ -10,74 +11,73 @@ import {
   PanelPage,
   LoginPage,
   AdminPage,
-  Loading,
 } from './routeComponents'
 
 const routes = [
   {
     path: '/',
     element: (
-      <Suspense fallback={<Loading />}>
+      <RouteElement>
         <HomePage />
-      </Suspense>
+      </RouteElement>
     ),
   },
   {
     path: '/t/:qrToken',
     element: (
-      <Suspense fallback={<Loading />}>
+      <RouteElement>
         <GuestPage />
-      </Suspense>
+      </RouteElement>
     ),
   },
   {
     path: '/login',
     element: (
-      <Suspense fallback={<Loading />}>
+      <RouteElement>
         <LoginPage />
-      </Suspense>
+      </RouteElement>
     ),
   },
   {
     path: '/panel/*',
     element: (
-      <RequireAuth>
-        <Suspense fallback={<Loading />}>
+      <RouteElement>
+        <RequireAuth>
           <PanelPage />
-        </Suspense>
-      </RequireAuth>
+        </RequireAuth>
+      </RouteElement>
     ),
   },
   {
     path: '/admin/*',
     element: (
-      <Suspense fallback={<Loading />}>
+      <RouteElement>
         <AdminPage />
-      </Suspense>
+      </RouteElement>
     ),
   },
   {
     path: '/pricing',
     element: (
-      <Suspense fallback={<Loading />}>
+      <RouteElement>
         <PricingPage />
-      </Suspense>
+      </RouteElement>
     ),
   },
   {
     path: '/m/:slug',
     element: (
-      <Suspense fallback={<Loading />}>
+      <RouteElement>
         <MenuPage />
-      </Suspense>
+      </RouteElement>
     ),
   },
   {
     path: '/o/:orderId',
     element: (
-      <Suspense fallback={<Loading />}>
+      <RouteElement>
         <OrderPage />
-      </Suspense>
+      </RouteElement>
     ),
   },
 ]
@@ -88,9 +88,9 @@ if (import.meta.env.DEV) {
   routes.push({
     path: '/dev/components',
     element: (
-      <Suspense fallback={<Loading />}>
+      <RouteElement>
         <ComponentShowcase />
-      </Suspense>
+      </RouteElement>
     ),
   })
 }

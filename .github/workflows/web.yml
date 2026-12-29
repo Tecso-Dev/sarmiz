@@ -26,6 +26,11 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Install
         run: npm ci --ignore-scripts
+      - name: Generated API types are fresh
+        run: |
+          npm run generate:api
+          git diff --exit-code -- src/api/generated
+          test -z "$(git status --porcelain -- src/api/generated)"
       - name: Lint
         run: npm run lint
       - name: Formatting
