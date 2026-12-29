@@ -222,6 +222,8 @@ Envelope for every event:
 }
 ```
 
+`traceparent` is optional in the envelope: a publisher with no active trace context (for example a system job) omits it, and consumers must not require it.
+
 JSON Schema for each event lives in `proto/events/`. Outbox: the service writes the event row in the same transaction as the business change; a relay loop publishes rows and marks them sent. Metric `outbox_lag_seconds` must stay under 60.
 
 ### 6.4 WebSocket
