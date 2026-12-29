@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import Button from '../../components/ui/Button'
 import { useAuth } from '../../auth/useAuth'
 import CreateVenueForm from './CreateVenueForm'
@@ -22,9 +23,15 @@ function PanelPage() {
       </div>
 
       {venueName ? (
-        <p className="mt-4" role="status">
-          {t('createVenue.success')}
-        </p>
+        <div className="mt-4 flex flex-col gap-3">
+          <p role="status">{t('createVenue.success')}</p>
+          <Link
+            to="/panel/menu"
+            className="inline-flex min-h-11 items-center justify-center self-start rounded-lg bg-saffron px-4 py-2 font-sans font-bold text-espresso transition-colors hover:bg-saffron/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso"
+          >
+            {t('panel.openMenuEditor')}
+          </Link>
+        </div>
       ) : (
         <div className="mt-6">
           <CreateVenueForm onCreated={setVenueName} />

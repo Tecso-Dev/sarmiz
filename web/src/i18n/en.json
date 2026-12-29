@@ -54,7 +54,8 @@
   },
   "common": {
     "closeMessage": "Close message",
-    "close": "Close"
+    "close": "Close",
+    "toman": "Toman"
   },
   "auth": {
     "loginTitle": "Sign in to Sarmiz",
@@ -83,6 +84,101 @@
     "success": "Your business was created successfully."
   },
   "panel": {
-    "venueTitle": "{{name}} panel"
+    "venueTitle": "{{name}} panel",
+    "openMenuEditor": "Edit menu",
+    "backToPanel": "Back to panel"
+  },
+  "contentLocales": {
+    "fa": "Persian",
+    "en": "English",
+    "ar": "Arabic",
+    "ckb": "Kurdish (Sorani)",
+    "azb": "Azerbaijani (Arabic script)"
+  },
+  "menuTaxonomy": {
+    "badges": {
+      "popular": "Popular",
+      "new": "New",
+      "chef": "Chef's pick"
+    },
+    "dietTags": {
+      "vegetarian": "Vegetarian",
+      "vegan": "Vegan",
+      "gluten_free": "Gluten-free",
+      "sugar_free": "Sugar-free",
+      "spicy": "Spicy",
+      "caffeine_free": "Caffeine-free"
+    },
+    "allergens": {
+      "gluten": "Gluten",
+      "dairy": "Dairy",
+      "egg": "Egg",
+      "nuts": "Nuts",
+      "peanut": "Peanut",
+      "soy": "Soy",
+      "sesame": "Sesame",
+      "fish": "Fish",
+      "shellfish": "Shellfish"
+    }
+  },
+  "menuEditor": {
+    "title": "Menu editor",
+    "description": "Build and reorder menu categories and items.",
+    "loading": "Loading menu...",
+    "loadErrorTitle": "Could not load the menu",
+    "loadErrorDescription": "Check the connection and try again.",
+    "retry": "Try again",
+    "categories": "Categories",
+    "items": "Menu items",
+    "addCategory": "Add category",
+    "editCategory": "Edit category",
+    "addItem": "Add item",
+    "editItem": "Edit item",
+    "emptyCategoriesTitle": "Create your first category",
+    "emptyCategoriesDescription": "Start the menu by creating a category.",
+    "emptyItemsTitle": "No items in this category yet",
+    "emptyItemsDescription": "Add the first item to this category.",
+    "categoryName": "Category name ({{locale}})",
+    "nameForLocale": "Name ({{locale}})",
+    "descriptionForLocale": "Description ({{locale}})",
+    "namePlaceholder": "Enter a name",
+    "descriptionPlaceholder": "Optional description",
+    "required": "Required",
+    "priceToman": "Price (Toman)",
+    "pricePlaceholder": "e.g. 280000",
+    "category": "Category",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "isAvailable": "Show this item on the menu",
+    "badges": "Badges",
+    "dietTags": "Diet tags",
+    "allergens": "Allergens",
+    "image": "Item image",
+    "imagePreviewAlt": "Item image preview",
+    "imageChoose": "Choose image",
+    "imageHint": "JPEG, PNG or WebP, up to 5 MB.",
+    "imageTooLarge": "The image is larger than 5 MB.",
+    "imageInvalidType": "Only JPEG, PNG or WebP images are allowed.",
+    "imageUploading": "Uploading image: {{percent}}%",
+    "imageUploadFailed": "Could not upload the image. Try again.",
+    "imageRemove": "Remove image",
+    "localeTabs": "Item content languages",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "nameRequired": "Enter the Persian name.",
+    "priceInvalid": "Enter the price in Toman as a whole number.",
+    "saveFailed": "Could not save. Try again.",
+    "reorderSaved": "Order saved.",
+    "reorderFailed": "Could not save the order.",
+    "editCategoryNamed": "Edit {{name}}",
+    "deleteCategoryNamed": "Delete {{name}}",
+    "editItemNamed": "Edit {{name}}",
+    "deleteItemNamed": "Delete {{name}}",
+    "moveUpNamed": "Move {{name}} up",
+    "moveDownNamed": "Move {{name}} down",
+    "dragHandleNamed": "Drag {{name}}"
   }
 }

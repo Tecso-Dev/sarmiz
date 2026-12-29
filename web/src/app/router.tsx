@@ -8,6 +8,7 @@ import {
   MenuPage,
   OrderPage,
   PanelPage,
+  MenuEditorPage,
   LoginPage,
   AdminPage,
   Loading,
@@ -36,6 +37,16 @@ const routes = [
       <Suspense fallback={<Loading />}>
         <LoginPage />
       </Suspense>
+    ),
+  },
+  {
+    path: '/panel/menu',
+    element: (
+      <RequireAuth>
+        <Suspense fallback={<Loading />}>
+          <MenuEditorPage />
+        </Suspense>
+      </RequireAuth>
     ),
   },
   {

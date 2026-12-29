@@ -54,7 +54,8 @@
   },
   "common": {
     "closeMessage": "بستن پیام",
-    "close": "بستن"
+    "close": "بستن",
+    "toman": "تومان"
   },
   "auth": {
     "loginTitle": "ورود به سرمیز",
@@ -83,6 +84,101 @@
     "success": "کسب‌وکار با موفقیت ساخته شد."
   },
   "panel": {
-    "venueTitle": "پنل {{name}}"
+    "venueTitle": "پنل {{name}}",
+    "openMenuEditor": "ویرایش منو",
+    "backToPanel": "بازگشت به پنل"
+  },
+  "contentLocales": {
+    "fa": "فارسی",
+    "en": "انگلیسی",
+    "ar": "عربی",
+    "ckb": "کردی سورانی",
+    "azb": "ترکی آذربایجانی"
+  },
+  "menuTaxonomy": {
+    "badges": {
+      "popular": "محبوب",
+      "new": "جدید",
+      "chef": "انتخاب سرآشپز"
+    },
+    "dietTags": {
+      "vegetarian": "گیاه‌خواری",
+      "vegan": "وگان",
+      "gluten_free": "بدون گلوتن",
+      "sugar_free": "بدون شکر",
+      "spicy": "تند",
+      "caffeine_free": "بدون کافئین"
+    },
+    "allergens": {
+      "gluten": "گلوتن",
+      "dairy": "لبنیات",
+      "egg": "تخم‌مرغ",
+      "nuts": "مغزها",
+      "peanut": "بادام‌زمینی",
+      "soy": "سویا",
+      "sesame": "کنجد",
+      "fish": "ماهی",
+      "shellfish": "صدف"
+    }
+  },
+  "menuEditor": {
+    "title": "مدیریت منو",
+    "description": "دسته‌ها و آیتم‌های منو را بساز و مرتب کن.",
+    "loading": "در حال دریافت منو...",
+    "loadErrorTitle": "دریافت منو ناموفق بود",
+    "loadErrorDescription": "اتصال را بررسی کن و دوباره تلاش کن.",
+    "retry": "تلاش مجدد",
+    "categories": "دسته‌بندی‌ها",
+    "items": "آیتم‌های منو",
+    "addCategory": "افزودن دسته‌بندی",
+    "editCategory": "ویرایش دسته‌بندی",
+    "addItem": "افزودن آیتم",
+    "editItem": "ویرایش آیتم",
+    "emptyCategoriesTitle": "اولین دسته‌ات را بساز",
+    "emptyCategoriesDescription": "برای شروع منو، یک دسته‌بندی بساز.",
+    "emptyItemsTitle": "هنوز آیتمی در این دسته نیست",
+    "emptyItemsDescription": "اولین آیتم را به این دسته اضافه کن.",
+    "categoryName": "نام دسته‌بندی ({{locale}})",
+    "nameForLocale": "نام ({{locale}})",
+    "descriptionForLocale": "توضیحات ({{locale}})",
+    "namePlaceholder": "نام را وارد کن",
+    "descriptionPlaceholder": "توضیحات اختیاری",
+    "required": "اجباری",
+    "priceToman": "قیمت (تومان)",
+    "pricePlaceholder": "مثلاً ۲۸۰۰۰۰",
+    "category": "دسته‌بندی",
+    "available": "موجود",
+    "unavailable": "ناموجود",
+    "isAvailable": "این آیتم در منو نمایش داده شود",
+    "badges": "نشان‌ها",
+    "dietTags": "رژیم‌های غذایی",
+    "allergens": "حساسیت‌ها",
+    "image": "تصویر آیتم",
+    "imagePreviewAlt": "پیش‌نمایش تصویر آیتم",
+    "imageChoose": "انتخاب تصویر",
+    "imageHint": "JPEG، PNG یا WebP، حداکثر ۵ مگابایت.",
+    "imageTooLarge": "حجم تصویر بیشتر از ۵ مگابایت است.",
+    "imageInvalidType": "فقط تصویر JPEG، PNG یا WebP مجاز است.",
+    "imageUploading": "در حال بارگذاری تصویر: {{percent}}٪",
+    "imageUploadFailed": "بارگذاری تصویر انجام نشد. دوباره امتحان کن.",
+    "imageRemove": "حذف تصویر",
+    "localeTabs": "زبان‌های محتوای آیتم",
+    "save": "ذخیره",
+    "saving": "در حال ذخیره...",
+    "cancel": "انصراف",
+    "edit": "ویرایش",
+    "delete": "حذف",
+    "nameRequired": "نام فارسی را وارد کن.",
+    "priceInvalid": "قیمت را به تومان و به‌صورت عدد صحیح وارد کن.",
+    "saveFailed": "ذخیره انجام نشد. دوباره امتحان کن.",
+    "reorderSaved": "ترتیب ذخیره شد.",
+    "reorderFailed": "ذخیره‌ی ترتیب انجام نشد.",
+    "editCategoryNamed": "ویرایش {{name}}",
+    "deleteCategoryNamed": "حذف {{name}}",
+    "editItemNamed": "ویرایش {{name}}",
+    "deleteItemNamed": "حذف {{name}}",
+    "moveUpNamed": "بالا بردن {{name}}",
+    "moveDownNamed": "پایین بردن {{name}}",
+    "dragHandleNamed": "جابجایی {{name}}"
   }
 }

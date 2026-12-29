@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 export const HomePage = lazy(() => import('../routes/landing/HomePage'))
 export const GuestPage = lazy(() => import('../routes/guest/GuestPage'))
 export const PanelPage = lazy(() => import('../routes/panel/PanelPage'))
+export const MenuEditorPage = lazy(() => import('../routes/panel/menu/MenuEditorPage'))
 export const AdminPage = lazy(() => import('../routes/admin/AdminPage'))
 
 export function Loading() {
