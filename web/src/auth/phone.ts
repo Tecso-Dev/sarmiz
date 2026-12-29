@@ -1,11 +1,6 @@
-const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
-const ARABIC_INDIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
+import { toLatinDigits } from '../lib/digits'
 
-export function toLatinDigits(value: string): string {
-  return value
-    .replace(/[۰-۹]/g, (digit) => String(PERSIAN_DIGITS.indexOf(digit)))
-    .replace(/[٠-٩]/g, (digit) => String(ARABIC_INDIC_DIGITS.indexOf(digit)))
-}
+export { toLatinDigits }
 
 export function normalizeIranianMobile(value: string): string | null {
   const digits = toLatinDigits(value).replace(/[\s-]/g, '')
