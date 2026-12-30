@@ -1,5 +1,13 @@
 import type { MenuRepository } from './repository'
-import type { LocalizedText, MenuCategory, MenuEditorData, MenuItem, MenuItemDraft } from './types'
+import type {
+  LocalizedText,
+  MenuCategory,
+  MenuEditorData,
+  MenuItem,
+  MenuItemDraft,
+  MenuOption,
+  OptionGroup,
+} from './types'
 
 export const DEMO_VENUE_ID = 'demo-venue'
 
@@ -32,6 +40,34 @@ export function createMenuSeed(): MenuEditorData {
         badges: ['popular'],
         dietTags: ['vegan'],
         allergens: [],
+        optionGroups: [
+          {
+            id: 'group-coffee-size',
+            itemId: 'item-coffee',
+            name: { fa: 'اندازه', en: 'Size' },
+            minSelect: 1,
+            maxSelect: 1,
+            sortOrder: 0,
+            options: [
+              {
+                id: 'option-coffee-small',
+                groupId: 'group-coffee-size',
+                name: { fa: 'کوچک', en: 'Small' },
+                priceDeltaRial: 0,
+                isAvailable: true,
+                sortOrder: 0,
+              },
+              {
+                id: 'option-coffee-large',
+                groupId: 'group-coffee-size',
+                name: { fa: 'بزرگ', en: 'Large' },
+                priceDeltaRial: 200_000,
+                isAvailable: true,
+                sortOrder: 1,
+              },
+            ],
+          },
+        ],
         sortOrder: 0,
         isActive: true,
       },
@@ -45,6 +81,7 @@ export function createMenuSeed(): MenuEditorData {
         badges: [],
         dietTags: ['vegan', 'caffeine_free'],
         allergens: [],
+        optionGroups: [],
         sortOrder: 1,
         isActive: true,
       },
@@ -58,6 +95,60 @@ export function createMenuSeed(): MenuEditorData {
         badges: ['chef'],
         dietTags: ['vegetarian'],
         allergens: ['gluten', 'dairy'],
+        optionGroups: [
+          {
+            id: 'group-pasta-size',
+            itemId: 'item-pasta',
+            name: { fa: 'اندازه', en: 'Size' },
+            minSelect: 1,
+            maxSelect: 1,
+            sortOrder: 0,
+            options: [
+              {
+                id: 'option-pasta-regular',
+                groupId: 'group-pasta-size',
+                name: { fa: 'معمولی', en: 'Regular' },
+                priceDeltaRial: 0,
+                isAvailable: true,
+                sortOrder: 0,
+              },
+              {
+                id: 'option-pasta-large',
+                groupId: 'group-pasta-size',
+                name: { fa: 'بزرگ', en: 'Large' },
+                priceDeltaRial: 600_000,
+                isAvailable: true,
+                sortOrder: 1,
+              },
+            ],
+          },
+          {
+            id: 'group-pasta-extras',
+            itemId: 'item-pasta',
+            name: { fa: 'افزودنی‌ها', en: 'Extras' },
+            minSelect: 0,
+            maxSelect: 3,
+            sortOrder: 1,
+            options: [
+              {
+                id: 'option-pasta-cheese',
+                groupId: 'group-pasta-extras',
+                name: { fa: 'پنیر اضافه', en: 'Extra cheese' },
+                priceDeltaRial: 300_000,
+                isAvailable: true,
+                sortOrder: 0,
+              },
+              {
+                id: 'option-pasta-mushroom',
+                groupId: 'group-pasta-extras',
+                name: { fa: 'قارچ اضافه', en: 'Extra mushrooms' },
+                priceDeltaRial: 200_000,
+                isAvailable: false,
+                sortOrder: 1,
+              },
+            ],
+          },
+        ],
         sortOrder: 0,
         isActive: true,
       },
@@ -101,6 +192,30 @@ export function createMockMenuRepository(initialSeed?: MenuEditorData): MenuRepo
     }
 
     return ordered
+  }
+
+  function findGroup(groupId: string): { item: MenuItem; group: OptionGroup } | null {
+    for (const item of state.items) {
+      const group = item.optionGroups.find((candidate) => candidate.id === groupId)
+      if (group) {
+        return { item, group }
+      }
+    }
+
+    return null
+  }
+
+  function findOption(optionId: string): { group: OptionGroup; option: MenuOption } | null {
+    for (const item of state.items) {
+      for (const group of item.optionGroups) {
+        const option = group.options.find((candidate) => candidate.id === optionId)
+        if (option) {
+          return { group, option }
+        }
+      }
+    }
+
+    return null
   }
 
   return {
@@ -150,6 +265,7 @@ export function createMockMenuRepository(initialSeed?: MenuEditorData): MenuRepo
         badges: [...draft.badges],
         dietTags: [...draft.dietTags],
         allergens: [...draft.allergens],
+        optionGroups: [],
         sortOrder: categoryItems.length,
         isActive: true,
       }
@@ -196,6 +312,110 @@ export function createMockMenuRepository(initialSeed?: MenuEditorData): MenuRepo
           ? { ...item, sortOrder: sortOrderById.get(item.id) ?? item.sortOrder }
           : item,
       )
+    },
+
+    async createOptionGroup(_venueId, itemId, draft) {
+      const item = state.items.find((candidate) => candidate.id === itemId)
+      if (!item) {
+        return
+      }
+
+      item.optionGroups.push({
+        id: createId('group'),
+        itemId,
+        name: structuredClone(draft.name),
+        minSelect: draft.minSelect,
+        maxSelect: draft.maxSelect,
+        sortOrder: item.optionGroups.length,
+        options: [],
+      })
+    },
+
+    async updateOptionGroup(_venueId, groupId, draft) {
+      const found = findGroup(groupId)
+      if (!found) {
+        return
+      }
+
+      found.group.name = structuredClone(draft.name)
+      found.group.minSelect = draft.minSelect
+      found.group.maxSelect = draft.maxSelect
+    },
+
+    async deleteOptionGroup(_venueId, groupId) {
+      state.items = state.items.map((item) => {
+        const remaining = item.optionGroups.filter((group) => group.id !== groupId)
+        if (remaining.length === item.optionGroups.length) {
+          return item
+        }
+
+        return {
+          ...item,
+          optionGroups: remaining.map((group, index) => ({ ...group, sortOrder: index })),
+        }
+      })
+    },
+
+    async reorderOptionGroups(_venueId, itemId, ids) {
+      const item = state.items.find((candidate) => candidate.id === itemId)
+      if (!item) {
+        return
+      }
+
+      item.optionGroups = orderedIds(item.optionGroups, ids).map((group, index) => ({
+        ...group,
+        sortOrder: index,
+      }))
+    },
+
+    async createOption(_venueId, groupId, draft) {
+      const found = findGroup(groupId)
+      if (!found) {
+        return
+      }
+
+      found.group.options.push({
+        id: createId('option'),
+        groupId,
+        name: structuredClone(draft.name),
+        priceDeltaRial: draft.priceDeltaRial,
+        isAvailable: draft.isAvailable,
+        sortOrder: found.group.options.length,
+      })
+    },
+
+    async updateOption(_venueId, optionId, draft) {
+      const found = findOption(optionId)
+      if (!found) {
+        return
+      }
+
+      found.option.name = structuredClone(draft.name)
+      found.option.priceDeltaRial = draft.priceDeltaRial
+      found.option.isAvailable = draft.isAvailable
+    },
+
+    async deleteOption(_venueId, optionId) {
+      for (const item of state.items) {
+        for (const group of item.optionGroups) {
+          const remaining = group.options.filter((option) => option.id !== optionId)
+          if (remaining.length !== group.options.length) {
+            group.options = remaining.map((option, index) => ({ ...option, sortOrder: index }))
+          }
+        }
+      }
+    },
+
+    async reorderOptions(_venueId, groupId, ids) {
+      const found = findGroup(groupId)
+      if (!found) {
+        return
+      }
+
+      found.group.options = orderedIds(found.group.options, ids).map((option, index) => ({
+        ...option,
+        sortOrder: index,
+      }))
     },
 
     async uploadImage(file, onProgress) {
