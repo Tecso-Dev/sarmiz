@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { qk } from '../../api/queryKeys'
 import { mockMenuRepository } from './mockRepository'
 import type { MenuRepository } from './repository'
-import type { LocalizedText, MenuItemDraft } from './types'
+import type { LocalizedText, MenuItemDraft, OptionDraft, OptionGroupDraft } from './types'
 
 export function useMenu(venueId: string, repository: MenuRepository = mockMenuRepository) {
   return useQuery({
@@ -56,6 +56,56 @@ export function useMenuMutations(venueId: string, repository: MenuRepository = m
     onSuccess: invalidateMenu,
   })
 
+  const createOptionGroup = useMutation({
+    mutationFn: ({ itemId, draft }: { itemId: string; draft: OptionGroupDraft }) =>
+      repository.createOptionGroup(venueId, itemId, draft),
+    onSuccess: invalidateMenu,
+  })
+
+  const updateOptionGroup = useMutation({
+    mutationFn: ({ groupId, draft }: { groupId: string; draft: OptionGroupDraft }) =>
+      repository.updateOptionGroup(venueId, groupId, draft),
+    onSuccess: invalidateMenu,
+  })
+
+  const deleteOptionGroup = useMutation({
+    mutationFn: (groupId: string) => repository.deleteOptionGroup(venueId, groupId),
+    onSuccess: invalidateMenu,
+  })
+
+  const reorderOptionGroups = useMutation({
+    mutationFn: ({ itemId, orderedIds }: { itemId: string; orderedIds: string[] }) =>
+      repository.reorderOptionGroups(venueId, itemId, orderedIds),
+    onSuccess: invalidateMenu,
+  })
+
+  const saveOption = useMutation({
+    mutationFn: ({
+      optionId,
+      groupId,
+      draft,
+    }: {
+      optionId?: string
+      groupId: string
+      draft: OptionDraft
+    }) =>
+      optionId
+        ? repository.updateOption(venueId, optionId, draft)
+        : repository.createOption(venueId, groupId, draft),
+    onSuccess: invalidateMenu,
+  })
+
+  const deleteOption = useMutation({
+    mutationFn: (optionId: string) => repository.deleteOption(venueId, optionId),
+    onSuccess: invalidateMenu,
+  })
+
+  const reorderOptions = useMutation({
+    mutationFn: ({ groupId, orderedIds }: { groupId: string; orderedIds: string[] }) =>
+      repository.reorderOptions(venueId, groupId, orderedIds),
+    onSuccess: invalidateMenu,
+  })
+
   return {
     createCategory,
     updateCategory,
@@ -64,5 +114,12 @@ export function useMenuMutations(venueId: string, repository: MenuRepository = m
     saveItem,
     deleteItem,
     reorderItems,
+    createOptionGroup,
+    updateOptionGroup,
+    deleteOptionGroup,
+    reorderOptionGroups,
+    saveOption,
+    deleteOption,
+    reorderOptions,
   }
 }

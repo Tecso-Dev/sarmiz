@@ -82,6 +82,7 @@ web/
 │   ├── features/menu/
 │   │   ├── mockRepository.ts, repository.ts, useMenu.ts
 │   │   ├── taxonomy.ts, imageValidation.ts, ImageUploadField.tsx
+│   │   ├── optionsRules.ts, useRuleText.ts, OptionPriceLabel.tsx
 │   │   └── localizedForm.ts, reorder.ts, fieldErrors.ts, types.ts
 │   ├── i18n/
 │   │   ├── config.ts
@@ -98,7 +99,9 @@ web/
 │   │   ├── guest/      GuestPage.tsx, MenuPage.tsx, OrderPage.tsx
 │   │   ├── landing/    HomePage.tsx, PricingPage.tsx
 │   │   ├── panel/      PanelPage.tsx, CreateVenueForm.tsx
-│   │   ├── panel/menu/ MenuEditorPage.tsx, CategoryFormModal.tsx, ItemFormModal.tsx
+│   │   ├── panel/menu/ MenuEditorPage.tsx, CategoryFormModal.tsx, ItemFormModal.tsx,
+│   │   │                OptionEditorPage.tsx, OptionGroupFormModal.tsx,
+│   │   │                OptionFormModal.tsx, OptionGroupPreview.tsx
 │   │   └── pages.test.tsx
 │   ├── styles/         tokens.css
 │   ├── test/           setup.ts
@@ -123,7 +126,7 @@ web/
 
 هیچ فایلی در `routes/guest` از `routes/panel` یا `routes/admin` import نمی‌کند.
 
-مسیر <span dir="ltr">`/panel/menu`</span> ویرایشگر منو را با همان `RequireAuth` نشان می‌دهد و در chunk جداگانه‌ی پنل بارگذاری می‌شود. در این مرحله، تا رسیدن قرارداد `catalog` در `openapi.yaml`، داده‌ی منو از لایه‌ی محلی `features/menu/mockRepository.ts` می‌آید؛ بعد از هر تغییر `qk.menu` با TanStack Query invalidate می‌شود. تبدیل تومان به ریال در `lib/money.ts`، فهرست‌های مجاز نشان/رژیم/حساسیت در `features/menu/taxonomy.ts` و بررسی حجم و نوع تصویر در `features/menu/imageValidation.ts` است. آپلود واقعی تصویر و اتصال به APIهای دسته‌ها و آیتم‌ها بعد از ادغام `W1-WEB-5` و اضافه شدن مسیرهای `catalog` انجام می‌شود.
+مسیر <span dir="ltr">`/panel/menu`</span> ویرایشگر منو را با همان `RequireAuth` نشان می‌دهد و در chunk جداگانه‌ی پنل بارگذاری می‌شود. مسیر <span dir="ltr">`/panel/menu/items/:itemId/options`</span> ویرایشگر گروه‌های گزینه‌ی هر آیتم است: فرم گروه `min_select` و `max_select` را پیش از ارسال اعتبارسنجی می‌کند، قاعده را به متن ساده تبدیل می‌کند و کنار فهرست، پیش‌نمایش برگه‌ی آیتم مهمان را نشان می‌دهد. در این مرحله، تا رسیدن قرارداد `catalog` در `openapi.yaml`، داده‌ی منو از لایه‌ی محلی `features/menu/mockRepository.ts` می‌آید؛ بعد از هر تغییر `qk.menu` با TanStack Query invalidate می‌شود. تبدیل تومان به ریال در `lib/money.ts`، فهرست‌های مجاز نشان/رژیم/حساسیت در `features/menu/taxonomy.ts`، منطق قاعده‌ی گزینه‌ها در `features/menu/optionsRules.ts` و بررسی حجم و نوع تصویر در `features/menu/imageValidation.ts` است. آپلود واقعی تصویر و اتصال به APIهای دسته‌ها، آیتم‌ها و گزینه‌ها بعد از ادغام `W1-WEB-5` و اضافه شدن مسیرهای `catalog` انجام می‌شود.
 
 ## ۵. ساختن کلاینت API
 

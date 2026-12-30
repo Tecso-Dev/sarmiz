@@ -425,6 +425,13 @@ function MenuEditorPage({
                         >
                           {t('menuEditor.edit')}
                         </Button>
+                        <Link
+                          to={`/panel/menu/items/${item.id}/options`}
+                          aria-label={t('optionEditor.optionsForItem', { name })}
+                          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-espresso bg-surface px-3 py-2 font-sans text-sm font-bold text-espresso transition-colors hover:bg-grey-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso"
+                        >
+                          {t('optionEditor.options')}
+                        </Link>
                         <Button
                           size="sm"
                           variant="secondary"

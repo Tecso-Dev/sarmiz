@@ -9,6 +9,7 @@ import {
   OrderPage,
   PanelPage,
   MenuEditorPage,
+  OptionEditorPage,
   LoginPage,
   AdminPage,
   Loading,
@@ -45,6 +46,16 @@ const routes = [
       <RequireAuth>
         <Suspense fallback={<Loading />}>
           <MenuEditorPage />
+        </Suspense>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/panel/menu/items/:itemId/options',
+    element: (
+      <RequireAuth>
+        <Suspense fallback={<Loading />}>
+          <OptionEditorPage />
         </Suspense>
       </RequireAuth>
     ),

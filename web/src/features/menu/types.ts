@@ -10,6 +10,25 @@ export interface MenuCategory {
   isActive: boolean
 }
 
+export interface MenuOption {
+  id: string
+  groupId: string
+  name: LocalizedText
+  priceDeltaRial: number
+  isAvailable: boolean
+  sortOrder: number
+}
+
+export interface OptionGroup {
+  id: string
+  itemId: string
+  name: LocalizedText
+  minSelect: number
+  maxSelect: number
+  sortOrder: number
+  options: MenuOption[]
+}
+
 export interface MenuItem {
   id: string
   categoryId: string
@@ -22,6 +41,7 @@ export interface MenuItem {
   badges: MenuBadge[]
   dietTags: DietTag[]
   allergens: Allergen[]
+  optionGroups: OptionGroup[]
   sortOrder: number
   isActive: boolean
 }
@@ -31,6 +51,18 @@ export interface MenuEditorData {
   enabledLocales: ContentLocale[]
   categories: MenuCategory[]
   items: MenuItem[]
+}
+
+export interface OptionGroupDraft {
+  name: LocalizedText
+  minSelect: number
+  maxSelect: number
+}
+
+export interface OptionDraft {
+  name: LocalizedText
+  priceDeltaRial: number
+  isAvailable: boolean
 }
 
 export interface MenuItemDraft {
