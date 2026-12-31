@@ -222,6 +222,8 @@ Envelope for every event:
 }
 ```
 
+`traceparent` is optional in the envelope: a publisher with no active trace context (for example a system job) omits it, and consumers must not require it.
+
 JSON Schema for each event lives in `proto/events/`. Outbox: the service writes the event row in the same transaction as the business change; a relay loop publishes rows and marks them sent. Metric `outbox_lag_seconds` must stay under 60.
 
 ### 6.4 WebSocket
@@ -266,7 +268,7 @@ OTP codes live in Redis only: key `otp:{phone}`, value a hash of the code plus a
 | `item_pairings` | `venue_id`, `item_id`, `paired_item_id`, `sort_order` |
 | `media` | `venue_id`, `storage_key`, `content_type`, `width`, `height`, `bytes` |
 | `import_jobs` | `venue_id`, `kind` (`photo`, `excel`), `file_key`, `status` (`queued`, `processing`, `ready`, `applied`, `failed`), `draft` jsonb, `error` |
-| `outbox` | `event_id`, `subject`, `payload` jsonb, `sent_at` |
+| `outbox` | `event_id`, `venue_id` uuid not null, `subject`, `payload` jsonb, `sent_at`, `created_at` timestamptz not null default now(). The relay finds unsent rows through the partial index `idx_outbox_unsent` (`created_at`) `WHERE sent_at IS NULL`; `idx_outbox_venue_created_at` scopes rows per venue |
 | `processed_events` | `event_id` primary key, `processed_at` (dedupe for `ai.import.completed`) |
 | `audit_log` | `venue_id`, `user_id`, `action`, `target`, `meta` jsonb |
 
@@ -339,6 +341,8 @@ Roles are read from the `mem` claim of the access token. After a membership chan
 `gateway` checks the token and the role for the route. Every service checks again that the resource belongs to the venue in the trusted metadata. A wrong venue returns `not_found`, not `permission_denied`, so ids cannot be probed. This includes a `venue_id` in the path that is not in the token's `mem` claim: `gateway` answers `not_found` (a known member with too low a role gets `permission_denied`).
 
 System jobs that work across all venues (expiring unpaid orders, payment reconciliation, outbox relay) are the only code allowed to query without `venue_id`; each such query carries a comment saying so.
+
+The public `GetOrder` is a documented exception to this rule: it reads one order by `order_id` with no `venue_id`, because the route carries no trusted venue id. The capability is the order UUID plus the `X-Order-Token` hash compared in constant time; a wrong or missing token answers `not_found`, as does a missing order, so ids cannot be probed, and the row's own `venue_id` scopes every later query.
 
 Guests have no account. The browser keeps a random `guest_session_id` and sends it in `X-Guest-Session`; it is used for rate limits and for "my orders on this device". An order is readable only with its `order_token`, a random 128-bit value returned once at creation and stored hashed.
 
