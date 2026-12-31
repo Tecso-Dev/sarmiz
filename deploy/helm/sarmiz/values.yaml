@@ -1,0 +1,53 @@
+# Generic chart for the Go services. One chart for all five services; only
+# the values files differ (deploy/helm/values/<service>/<environment>.yaml).
+# Rules from deploy/README.md: the image tag is a git SHA, secrets are
+# referenced by name only, migrations run as a pre-upgrade job before the
+# new pods roll out.
+
+# Service name: used for the SERVICE env var, the container name and the
+# resource labels. Required; every values file sets it.
+serviceName: ""
+
+image:
+  # Repository without tag, for example ghcr.io/tecso-dev/sarmiz/order.
+  repository: ""
+  # Git SHA of the commit being deployed. CI sets it at deploy time; never
+  # "latest" and never a human-edited tag.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicas: 1
+
+# kit convention: every Go service listens on a gRPC port and an HTTP port.
+grpcPort: 50051
+httpPort: 8080
+
+# Extra environment variables, a list of {name, value} maps. The chart
+# already sets SERVICE, ENV, GRPC_ADDR, HTTP_ADDR and DATABASE_URL, so use
+# this only for service-specific variables.
+env: []
+
+database:
+  # true for the services with their own PostgreSQL database: identity,
+  # catalog and order. The URL comes from a Kubernetes secret; only the
+  # secret name is stored here, never the URL itself.
+  enabled: false
+  secretName: ""
+  secretKey: DATABASE_URL
+
+migration:
+  # Runs goose as a pre-upgrade hook job before the new pods roll out.
+  # Only used when the service has a database. The image must contain the
+  # goose binary and the migrations under /migrations.
+  enabled: true
+
+# Modest defaults for the single-node demo cluster. Override per service or
+# environment in the values files; autoscaling and real sizing land in
+# W5-PA-3.
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

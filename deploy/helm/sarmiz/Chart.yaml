@@ -1,0 +1,5 @@
+apiVersion: v2
+name: sarmiz
+description: Generic chart for the Sarmiz Go services (gateway, identity, catalog, order, realtime). One chart for all five; only the values files differ.
+type: application
+version: 0.1.0
