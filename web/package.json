@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "generate:api": "openapi-typescript ../docs/api/openapi.yaml -o src/api/generated/schema.d.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "format": "prettier --write .",
@@ -42,10 +43,16 @@
     "eslint-plugin-tailwind-rtl": "^1.2.1",
     "globals": "^17.13.0",
     "jsdom": "^29.1.1",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.6",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

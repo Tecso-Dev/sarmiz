@@ -52,6 +52,11 @@
     "internal": "A server error occurred.",
     "unknown": "An unknown error occurred."
   },
+  "errors": {
+    "title": "Something went wrong",
+    "description": "It didn't work. Please try again.",
+    "retry": "Try again"
+  },
   "common": {
     "closeMessage": "Close message",
     "close": "Close"

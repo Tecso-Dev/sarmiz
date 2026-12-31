@@ -7,7 +7,7 @@ import tailwindRtl from 'eslint-plugin-tailwind-rtl'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'src/api/generated']),
 
   tailwindRtl.configs['recommended-tailwind'],
 
