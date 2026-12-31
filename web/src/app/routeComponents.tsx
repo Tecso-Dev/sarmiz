@@ -15,3 +15,4 @@ export function Loading() {
 export const PricingPage = lazy(() => import('../routes/landing/PricingPage'))
 export const MenuPage = lazy(() => import('../routes/guest/MenuPage'))
 export const OrderPage = lazy(() => import('../routes/guest/OrderPage'))
+export const LoginPage = lazy(() => import('../routes/auth/LoginPage'))

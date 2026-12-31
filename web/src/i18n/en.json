@@ -55,5 +55,34 @@
   "common": {
     "closeMessage": "Close message",
     "close": "Close"
+  },
+  "auth": {
+    "loginTitle": "Sign in to Sarmiz",
+    "loginDescription": "Enter your mobile number to access the panel.",
+    "phoneLabel": "Mobile number",
+    "phonePlaceholder": "09123456789",
+    "phoneHint": "Enter your mobile number starting with 0.",
+    "sendCode": "Send verification code",
+    "otpTitle": "Verify your mobile number",
+    "otpDescription": "Enter the verification code we sent you.",
+    "otpLabel": "Verification code",
+    "otpPlaceholder": "6-digit code",
+    "verify": "Verify and sign in",
+    "resendCode": "Resend code",
+    "resendCountdown": "Resend in {{seconds}} seconds",
+    "changePhone": "Change mobile number",
+    "invalidPhone": "Please enter a valid mobile number.",
+    "invalidOtp": "The verification code must be 6 digits.",
+    "logout": "Sign out"
+  },
+  "createVenue": {
+    "title": "Create your business",
+    "name": "Business name",
+    "nameRequired": "Enter the business name.",
+    "submit": "Create business",
+    "success": "Your business was created successfully."
+  },
+  "panel": {
+    "venueTitle": "{{name}} panel"
   }
 }
