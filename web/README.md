@@ -70,9 +70,11 @@ web/
 │   │   └── toApiError.ts
 │   ├── app/
 │   │   ├── ErrorBoundary.tsx
+│   │   ├── ErrorBoundary.test.tsx
 │   │   ├── LanguageSwitcher.tsx
 │   │   ├── LanguageSwitcher.test.tsx
 │   │   ├── RouteElement.tsx
+│   │   ├── RouteElement.test.tsx
 │   │   ├── routeComponents.tsx
 │   │   ├── routeComponents.test.tsx
 │   │   └── router.tsx
@@ -90,7 +92,7 @@ web/
 │   │   ├── config.test.ts
 │   │   ├── fa.json
 │   │   └── en.json
-│   ├── lib/            reportError.ts
+│   ├── lib/            reportError.ts, reloadPage.ts
 │   ├── routes/
 │   │   ├── admin/      AdminPage.tsx
 │   │   ├── auth/       LoginPage.tsx, PhonePage.tsx, OtpPage.tsx
@@ -129,7 +131,7 @@ web/
 3. خروجی در `src/api/generated/schema.d.ts` می‌نشیند و دستی ویرایش نمی‌شود. اگر نوعی اشتباه است، proto را درست کن. این پوشه در <span dir="ltr">`.prettierignore`</span> و `eslint.config.js` نادیده گرفته می‌شود.
 4. هر PR که `openapi.yaml` را عوض می‌کند، کلاینت را هم با `npm run generate:api` دوباره می‌سازد. CI در <span dir="ltr">`.github/workflows/web.yml`</span> اگر خروجی تولیدشده با نسخه‌ی commit‌شده فرق داشته باشد شکست می‌خورد.
 
-لایه‌ی fetch در `src/api/client.ts` است و typeهای مسیر، پارامترها، بدنه و پاسخ را از `src/api/generated/schema.d.ts` می‌گیرد. پارامترهای مسیر و بدنه‌ی لازم در سطح type اجباری‌اند و درخواست‌ها همیشه با <span dir="ltr">`credentials: "include"`</span> فرستاده می‌شوند تا کوکی‌های `HttpOnly` همراهشان بروند. خطاهای پاسخ با `toApiError` به `ApiError` تبدیل می‌شوند؛ `apiErrorMessageKey` کلید ترجمه‌ی پیام را برمی‌گرداند و `fieldError` خطای هر فیلد فرم را از `fields` بیرون می‌کشد. خطاهای رندر در `src/app/ErrorBoundary.tsx` گرفته می‌شوند و گزارش خطاهای غیرمنتظره فعلاً از `src/lib/reportError.ts` فقط در کنسول توسعه می‌نویسد و اتصال GlitchTip در `W2-PA-3` انجام می‌شود.
+لایه‌ی fetch در `src/api/client.ts` است و typeهای مسیر، پارامترها، بدنه و پاسخ را از `src/api/generated/schema.d.ts` می‌گیرد. پارامترهای مسیر و بدنه‌ی لازم در سطح type اجباری‌اند و درخواست‌ها همیشه با <span dir="ltr">`credentials: "include"`</span> فرستاده می‌شوند تا کوکی‌های `HttpOnly` همراهشان بروند. خطاهای پاسخ با `toApiError` به `ApiError` تبدیل می‌شوند؛ `apiErrorMessageKey` کلید ترجمه‌ی پیام را برمی‌گرداند و `fieldError` خطای هر فیلد فرم را از `fields` بیرون می‌کشد. خطاهای رندر در `src/app/ErrorBoundary.tsx` گرفته می‌شوند و گزارش خطاهای غیرمنتظره فعلاً از `src/lib/reportError.ts` فقط در کنسول توسعه می‌نویسد و اتصال GlitchTip در `W2-PA-3` انجام می‌شود. دکمه‌ی «دوباره امتحان کن» صفحه را کامل reload می‌کند تا بارگذاری شکست‌خورده‌ی `React.lazy` دوباره امتحان شود. خطای شبکه (مثل آفلاین بودن گوشی) هم به `ApiError` با کد `unavailable` تبدیل می‌شود.
 
 ## ۶. اجرا و تست
 

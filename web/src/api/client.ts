@@ -137,10 +137,7 @@ export async function apiRequest<M extends ApiMethod, P extends PathsForMethod<M
     })
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new ApiError(
-        { error: { code: 'unavailable', message: 'Network unavailable' } },
-        0,
-      )
+      throw new ApiError({ error: { code: 'unavailable', message: 'Network unavailable' } }, 503)
     }
 
     throw error

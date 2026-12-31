@@ -118,7 +118,7 @@ describe('apiRequest', () => {
     }
 
     expect(error.code).toBe('unavailable')
-    expect(error.status).toBe(0)
+    expect(error.status).toBe(503)
   })
 
   it('does not convert an aborted request to unavailable', async () => {
