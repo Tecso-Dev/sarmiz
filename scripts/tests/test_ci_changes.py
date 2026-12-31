@@ -53,17 +53,22 @@ class PlanTest(unittest.TestCase):
 
     def test_flags(self):
         cases = [
-            (["services/order/go.mod"], False, False),
-            (["proto/buf.yaml"], True, False),
-            (["proto/events/sarmiz.order.order.paid.schema.json"], True, False),
-            (["docs/api/openapi.yaml"], True, True),
-            (["web/package.json"], False, True),
-            (None, True, True),
+            (["services/order/go.mod"], False, False, False),
+            (["proto/buf.yaml"], True, False, False),
+            (["proto/events/sarmiz.order.order.paid.schema.json"], True, False, False),
+            (["docs/api/openapi.yaml"], True, True, False),
+            (["web/package.json"], False, True, False),
+            # deploy/ files are checked by helm lint and helm template.
+            (["deploy/helm/values/order/staging.yaml"], False, False, True),
+            (["deploy/compose/compose.yaml"], False, False, True),
+            (["docs/plan.md"], False, False, False),
+            (None, True, True, True),
         ]
-        for changed, proto, web in cases:
+        for changed, proto, web, helm in cases:
             with self.subTest(changed=changed):
                 result = ci_changes.plan(changed, self.root)
-                self.assertEqual((result["proto"], result["web"]), (proto, web))
+                self.assertEqual((result["proto"], result["web"], result["helm"]),
+                                 (proto, web, helm))
 
     def test_workspace_flag(self):
         gowork = {m["dir"]: m["gowork"] for m in ci_changes.plan(None, self.root)["go"]}
