@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -222,6 +223,40 @@ func TestIntegrationRelayLogsOutageOnce(t *testing.T) {
 	relay.drain(ctx)
 	if n := capLog.count(slog.LevelInfo, "outbox publishing resumed"); n != 1 {
 		t.Errorf("resumed lines = %d, want 1", n)
+	}
+}
+
+func TestIntegrationRelayRepeatsWarningDuringOutage(t *testing.T) {
+	t.Parallel()
+
+	pool := testPool(t)
+	ctx := context.Background()
+
+	// A row that always fails, then the broker goes down behind it: the
+	// warning must not go silent after the first line.
+	bad := addEvent(t, pool)
+	publisher := &fakePublisher{failIDs: map[string]bool{bad.ID: true}}
+	capLog := &captureLogger{}
+	relay := NewRelay(pool, publisher, slog.New(capLog))
+	relay.warnInterval = 50 * time.Millisecond
+
+	// The reported error names the event, so the bad row can be found.
+	if _, err := relay.PublishBatch(ctx); err == nil || !strings.Contains(err.Error(), bad.ID) {
+		t.Errorf("PublishBatch() error = %v, want it to name event %s", err, bad.ID)
+	}
+
+	relay.drain(ctx)
+	if n := capLog.count(slog.LevelWarn, "outbox publish failed"); n != 1 {
+		t.Errorf("warn lines after the bad row = %d, want 1", n)
+	}
+
+	// The broker is down now. Before the fix degraded stayed true forever and
+	// this outage produced no warning at all.
+	publisher.err = errors.New("broker is down")
+	time.Sleep(60 * time.Millisecond) // past warnInterval
+	relay.drain(ctx)
+	if n := capLog.count(slog.LevelWarn, "outbox publish failed"); n != 2 {
+		t.Errorf("warn lines after the outage = %d, want 2 (the warning repeats)", n)
 	}
 }
 

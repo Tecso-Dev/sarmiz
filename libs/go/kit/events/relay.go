@@ -19,6 +19,11 @@ const (
 	relayInterval  = time.Second
 	relayBatchSize = 50
 	publishTimeout = 5 * time.Second
+	// defaultWarnInterval is how long the degraded warning waits before
+	// repeating while the problem lasts: at most 288 lines a day instead of
+	// one line per tick. NewRelay copies it into the relay, so a test can
+	// shorten it.
+	defaultWarnInterval = 5 * time.Minute
 )
 
 var outboxLagSeconds = prometheus.NewGauge(prometheus.GaugeOpts{
@@ -55,9 +60,13 @@ type Relay struct {
 	logger    *slog.Logger
 
 	// degraded is true once a publish has failed and stays true until a publish
-	// succeeds again, so an outage is logged once instead of every tick. It is
-	// only read and written by the goroutine running Run.
-	degraded bool
+	// succeeds again. While it is true the warning repeats at most every
+	// warnInterval, so an outage that lasts keeps being reported instead of
+	// going silent after the first line. Only read and written by the
+	// goroutine running Run.
+	degraded     bool
+	warnInterval time.Duration
+	lastWarned   time.Time
 }
 
 // NewRelay returns a relay. A nil logger falls back to slog.Default(). The first
@@ -68,7 +77,7 @@ func NewRelay(pool *pgxpool.Pool, publisher Publisher, logger *slog.Logger) *Rel
 		logger = slog.Default()
 	}
 	registerOutboxLag()
-	return &Relay{pool: pool, publisher: publisher, logger: logger}
+	return &Relay{pool: pool, publisher: publisher, logger: logger, warnInterval: defaultWarnInterval}
 }
 
 // Run publishes waiting events until ctx is done. A failure is logged and
@@ -109,14 +118,16 @@ func (r *Relay) drain(ctx context.Context) {
 	}
 }
 
-// noteFailure logs a publish failure, but only the first time. While the broker
-// stays down the relay runs every tick, and logging each tick would spam the
-// log; degraded marks the first failure so the warning is emitted once.
+// noteFailure logs a publish failure, and repeats it while the problem lasts:
+// at most one line every warnInterval instead of one per tick. Without the
+// repeat, one row that always fails keeps degraded true forever and a real
+// outage behind it is never logged.
 func (r *Relay) noteFailure(ctx context.Context, err error) {
-	if r.degraded {
+	if r.degraded && time.Since(r.lastWarned) < r.warnInterval {
 		return
 	}
 	r.degraded = true
+	r.lastWarned = time.Now()
 	r.logger.WarnContext(ctx, "outbox publish failed", slog.String("error", err.Error()))
 }
 
@@ -173,9 +184,10 @@ func (r *Relay) PublishBatch(ctx context.Context) (int, error) {
 			if err != nil {
 				// Keep going past this row: it stays unsent and is
 				// retried on the next tick, but the rows behind it must
-				// be sent now. Only the first failure is reported.
+				// be sent now. Only the first failure is reported, and it
+				// names the event so the bad row can be found.
 				if publishErr == nil {
-					publishErr = fmt.Errorf("publish %s: %w", row.Subject, err)
+					publishErr = fmt.Errorf("publish %s, event %s: %w", row.Subject, row.EventID, err)
 				}
 				// A timeout means the broker does not answer, not that this
 				// row is bad: every other row would wait just as long, so
