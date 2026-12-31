@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1580" viewBox="0 0 1600 1580" role="img" aria-labelledby="title desc">
+<title id="title">Sarmiz — Guest Item Sheet Phone Wireframe v2</title>
+<desc id="desc">وایرفریم موبایل برگه‌ی آیتم منوی مهمان برای W2-WEB-4، بدون دکمه‌ی افزودن و انتخاب تعداد، با حالت‌های فارسی راست‌به‌چپ، انگلیسی چپ‌به‌راست، خطای گروه اجباری، آیتم تمام‌شده، بارگذاری، خطای شبکه و محتوای عربی با برچسب‌های پیشنهادی فارسی.</desc>
+<defs><style>
+text{font-family:Tahoma,Arial,sans-serif;fill:#333}.bg{fill:#f4f4f4}
+.panel{fill:#fff;stroke:#aaa;stroke-width:2}
+.phone{fill:#fff;stroke:#333;stroke-width:4}.screen{fill:#fff;stroke:#ddd;stroke-width:1}
+.cover{fill:#dedede;stroke:#bbb;stroke-width:1}.theme{fill:#1F6F5C;stroke:#145044;stroke-width:1}
+.sheet{fill:#fff;stroke:#555;stroke-width:1.5}
+.card{fill:#fff;stroke:#999;stroke-width:1.2}.cardoff{fill:#efefef;stroke:#aaa;stroke-width:1.2}
+.optionOn{fill:#eef7f4;stroke:#1F6F5C;stroke-width:1.6}
+.bad{fill:#fff;stroke:#B42318;stroke-width:1.8}
+.chip{fill:#fff;stroke:#777;stroke-width:1.2}.chipon{fill:#1F6F5C;stroke:#145044;stroke-width:1.2}
+.radio{fill:#fff;stroke:#555;stroke-width:2}.check{fill:#fff;stroke:#555;stroke-width:2}
+.btn2{fill:#fff;stroke:#777;stroke-width:1.2}.dark{fill:#555;stroke:#444;stroke-width:1.2}
+.soft{fill:#f2f2f2;stroke:#ddd;stroke-width:1}.skel{fill:#e3e3e3}
+.line{stroke:#c5c5c5;stroke-width:1.2}
+.reserve{fill:none;stroke:#999;stroke-width:1.2;stroke-dasharray:5 4}
+.h1{font-size:25px;font-weight:bold}.h2{font-size:18px;font-weight:bold}.h3{font-size:14px;font-weight:bold}
+.itemname{font-size:16px;font-weight:bold}.price{font-size:13px;font-weight:bold}
+.strong{font-size:11.5px;font-weight:bold}.body{font-size:12px}.small{font-size:10.5px}.label{font-size:10px;fill:#444}
+.tiny{font-size:9px}.note{font-size:10.5px}.muted{fill:#666}.wt{fill:#fff}.err{fill:#B42318}
+.center{text-anchor:middle}.end{text-anchor:end}
+.rtl{direction:rtl;unicode-bidi:plaintext}.ltr{direction:ltr;unicode-bidi:plaintext}
+</style></defs>
+<rect width="1600" height="1580" class="bg"/>
+<text x="800" y="38" class="h1 center">Sarmiz — Guest Item Sheet Phone Wireframe v2</text>
+<text x="800" y="62" class="small muted center">Low-fidelity • Phone • No add-to-cart or quantity in W2-WEB-4 • Review draft</text>
+
+<!-- 1. Main RTL -->
+<rect x="20" y="82" width="380" height="710" rx="14" class="panel"/>
+<text x="210" y="112" class="h2 center">۱. برگه‌ی آیتم — فارسی (RTL)</text>
+<g transform="translate(65 140)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="248" y="43" class="center body">→</text>
+  <text x="145" y="41" class="center rtl strong">جزئیات آیتم</text>
+
+  <rect x="20" y="64" width="250" height="82" rx="8" class="cover"/>
+  <text x="145" y="101" class="center rtl tiny muted">تصویر آیتم</text>
+  <text x="145" y="116" class="center rtl tiny muted">srcset ۳۲۰ / ۸۰۰ / ۱۶۰۰</text>
+
+  <text x="270" y="170" class="rtl itemname">پاستا آلفردو</text>
+  <text x="270" y="188" class="rtl small muted">پاستا با سس خامه، قارچ</text>
+  <text x="270" y="204" class="rtl small muted">و پنیر پارمزان</text>
+  <text x="270" y="228" class="rtl price">۲۸۰٬۰۰۰ تومان</text>
+
+  <rect x="202" y="238" width="68" height="20" rx="10" class="theme"/>
+  <text x="236" y="252" class="center rtl wt tiny">محبوب</text>
+  <rect x="128" y="238" width="68" height="20" rx="10" class="chip"/>
+  <text x="162" y="252" class="center rtl tiny">گیاهی</text>
+
+  <line x1="20" y1="270" x2="270" y2="270" class="line"/>
+
+  <text x="270" y="290" class="rtl strong">اندازه *</text>
+  <text x="270" y="306" class="rtl tiny muted">دقیقاً یکی را انتخاب کن</text>
+
+  <rect x="20" y="316" width="250" height="44" rx="8" class="card"/>
+  <circle cx="251" cy="338" r="8" class="radio"/>
+  <text x="235" y="343" class="rtl small">معمولی</text>
+  <text x="72" y="343" class="center rtl tiny muted">بدون هزینه</text>
+
+  <rect x="20" y="366" width="250" height="44" rx="8" class="optionOn"/>
+  <circle cx="251" cy="388" r="8" class="radio"/>
+  <circle cx="251" cy="388" r="4" fill="#1F6F5C"/>
+  <text x="235" y="393" class="rtl small">بزرگ</text>
+  <text x="72" y="393" class="center rtl tiny">+۶۰٬۰۰۰</text>
+
+  <text x="270" y="432" class="rtl strong">افزودنی‌ها (اختیاری)</text>
+  <text x="270" y="448" class="rtl tiny muted">تا ۲ تا</text>
+
+  <rect x="20" y="458" width="250" height="44" rx="8" class="optionOn"/>
+  <rect x="242" y="471" width="18" height="18" rx="3" class="check"/>
+  <path d="M246 480 l4 4 l7 -9" fill="none" stroke="#1F6F5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="234" y="485" class="rtl small">پنیر اضافه</text>
+  <text x="72" y="485" class="center rtl tiny">+۳۰٬۰۰۰</text>
+
+  <rect x="20" y="508" width="250" height="44" rx="8" class="card"/>
+  <rect x="242" y="521" width="18" height="18" rx="3" class="check"/>
+  <text x="234" y="535" class="rtl small">قارچ اضافه</text>
+  <text x="72" y="535" class="center rtl tiny">+۲۰٬۰۰۰</text>
+
+  <line x1="20" y1="566" x2="270" y2="566" class="line"/>
+  <rect x="20" y="574" width="250" height="42" rx="8" class="reserve"/>
+  <text x="145" y="599" class="center rtl tiny muted">رزرو اکشن سبد — هفته‌ی ۳</text>
+</g>
+
+<!-- 2. Main LTR -->
+<rect x="410" y="82" width="380" height="710" rx="14" class="panel"/>
+<text x="600" y="112" class="h2 center">2. Item Sheet — English (LTR)</text>
+<g transform="translate(455 140)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="20" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="42" y="43" class="center body">←</text>
+  <text x="145" y="41" class="center ltr strong">Item details</text>
+
+  <rect x="20" y="64" width="250" height="82" rx="8" class="cover"/>
+  <text x="145" y="101" class="center ltr tiny muted">Item image</text>
+  <text x="145" y="116" class="center ltr tiny muted">srcset 320 / 800 / 1600</text>
+
+  <text x="20" y="170" class="ltr itemname">Pasta Alfredo</text>
+  <text x="20" y="188" class="ltr small muted">Pasta with cream sauce,</text>
+  <text x="20" y="204" class="ltr small muted">mushrooms and parmesan</text>
+  <text x="20" y="228" class="ltr price">280,000 Toman</text>
+
+  <rect x="20" y="238" width="68" height="20" rx="10" class="theme"/>
+  <text x="54" y="252" class="center ltr wt tiny">Popular</text>
+  <rect x="94" y="238" width="68" height="20" rx="10" class="chip"/>
+  <text x="128" y="252" class="center ltr tiny">Vegetarian</text>
+
+  <line x1="20" y1="270" x2="270" y2="270" class="line"/>
+
+  <text x="20" y="290" class="ltr strong">Size *</text>
+  <text x="20" y="306" class="ltr tiny muted">Choose exactly one</text>
+
+  <rect x="20" y="316" width="250" height="44" rx="8" class="card"/>
+  <circle cx="39" cy="338" r="8" class="radio"/>
+  <text x="55" y="343" class="ltr small">Regular</text>
+  <text x="218" y="343" class="center ltr tiny muted">No charge</text>
+
+  <rect x="20" y="366" width="250" height="44" rx="8" class="optionOn"/>
+  <circle cx="39" cy="388" r="8" class="radio"/>
+  <circle cx="39" cy="388" r="4" fill="#1F6F5C"/>
+  <text x="55" y="393" class="ltr small">Large</text>
+  <text x="218" y="393" class="center ltr tiny">+60,000</text>
+
+  <text x="20" y="432" class="ltr strong">Add-ons (optional)</text>
+  <text x="20" y="448" class="ltr tiny muted">Up to 2</text>
+
+  <rect x="20" y="458" width="250" height="44" rx="8" class="optionOn"/>
+  <rect x="30" y="471" width="18" height="18" rx="3" class="check"/>
+  <path d="M34 480 l4 4 l7 -9" fill="none" stroke="#1F6F5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="56" y="485" class="ltr small">Extra cheese</text>
+  <text x="218" y="485" class="center ltr tiny">+30,000</text>
+
+  <rect x="20" y="508" width="250" height="44" rx="8" class="card"/>
+  <rect x="30" y="521" width="18" height="18" rx="3" class="check"/>
+  <text x="56" y="535" class="ltr small">Extra mushrooms</text>
+  <text x="218" y="535" class="center ltr tiny">+20,000</text>
+
+  <line x1="20" y1="566" x2="270" y2="566" class="line"/>
+  <rect x="20" y="574" width="250" height="42" rx="8" class="reserve"/>
+  <text x="145" y="599" class="center ltr tiny muted">Cart action reserved — Week 3</text>
+</g>
+
+<!-- 3. Validation -->
+<rect x="800" y="82" width="380" height="710" rx="14" class="panel"/>
+<text x="990" y="112" class="h2 center">۳. خطای گروه اجباری</text>
+<g transform="translate(845 140)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="248" y="43" class="center body">→</text>
+  <text x="145" y="41" class="center rtl strong">جزئیات آیتم</text>
+
+  <rect x="20" y="64" width="250" height="72" rx="8" class="cover"/>
+  <text x="145" y="106" class="center rtl tiny muted">تصویر آیتم</text>
+
+  <text x="270" y="160" class="rtl itemname">پاستا آلفردو</text>
+  <text x="270" y="178" class="rtl small muted">پاستا با سس خامه، قارچ</text>
+  <text x="270" y="194" class="rtl small muted">و پنیر پارمزان</text>
+  <text x="270" y="218" class="rtl price">۲۸۰٬۰۰۰ تومان</text>
+
+  <line x1="20" y1="232" x2="270" y2="232" class="line"/>
+
+  <text x="270" y="252" class="rtl strong">اندازه *</text>
+  <text x="270" y="268" class="rtl tiny muted">دقیقاً یکی را انتخاب کن</text>
+
+  <rect x="20" y="278" width="250" height="44" rx="8" class="bad"/>
+  <circle cx="251" cy="300" r="8" class="radio"/>
+  <text x="235" y="305" class="rtl small">معمولی</text>
+  <text x="72" y="305" class="center rtl tiny muted">بدون هزینه</text>
+
+  <rect x="20" y="328" width="250" height="44" rx="8" class="bad"/>
+  <circle cx="251" cy="350" r="8" class="radio"/>
+  <text x="235" y="355" class="rtl small">بزرگ</text>
+  <text x="72" y="355" class="center rtl tiny muted">+۶۰٬۰۰۰</text>
+
+  <circle cx="260" cy="385" r="7" fill="none" stroke="#B42318" stroke-width="1.5"/>
+  <line x1="260" y1="381" x2="260" y2="386" stroke="#B42318" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="260" cy="389" r="1" fill="#B42318"/>
+  <text x="248" y="389" class="rtl tiny err">یک اندازه انتخاب کن.</text>
+
+  <text x="270" y="412" class="rtl strong">افزودنی‌ها (اختیاری)</text>
+  <text x="270" y="428" class="rtl tiny muted">تا ۲ تا</text>
+
+  <rect x="20" y="438" width="250" height="44" rx="8" class="card"/>
+  <rect x="242" y="451" width="18" height="18" rx="3" class="check"/>
+  <text x="234" y="465" class="rtl small">پنیر اضافه</text>
+  <text x="72" y="465" class="center rtl tiny">+۳۰٬۰۰۰</text>
+
+  <rect x="20" y="488" width="250" height="44" rx="8" class="card"/>
+  <rect x="242" y="501" width="18" height="18" rx="3" class="check"/>
+  <text x="234" y="515" class="rtl small">قارچ اضافه</text>
+  <text x="72" y="515" class="center rtl tiny">+۲۰٬۰۰۰</text>
+
+  <line x1="20" y1="544" x2="270" y2="544" class="line"/>
+  <rect x="20" y="552" width="250" height="42" rx="8" class="reserve"/>
+  <text x="145" y="577" class="center rtl tiny muted">رزرو اکشن سبد — هفته‌ی ۳</text>
+</g>
+
+<!-- 4. Sold out -->
+<rect x="1190" y="82" width="380" height="710" rx="14" class="panel"/>
+<text x="1380" y="112" class="h2 center">۴. آیتم تمام‌شده</text>
+<g transform="translate(1235 140)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="248" y="43" class="center body">→</text>
+  <text x="145" y="41" class="center rtl strong">جزئیات آیتم</text>
+
+  <rect x="20" y="64" width="250" height="82" rx="8" class="cover"/>
+  <text x="145" y="101" class="center rtl tiny muted">تصویر آیتم</text>
+  <rect x="101" y="110" width="88" height="22" rx="4" class="dark"/>
+  <text x="145" y="125" class="center rtl wt tiny">تمام شد</text>
+
+  <text x="270" y="170" class="rtl itemname muted">کیک هویج</text>
+  <text x="270" y="188" class="rtl small muted">با خامه و گردو</text>
+  <text x="270" y="204" class="rtl small muted">مناسب عصرانه</text>
+  <text x="270" y="228" class="rtl price muted">۶۵٬۰۰۰ تومان</text>
+
+  <rect x="20" y="238" width="250" height="30" rx="6" class="dark"/>
+  <text x="145" y="257" class="center rtl wt tiny">این آیتم الان موجود نیست</text>
+
+  <line x1="20" y1="280" x2="270" y2="280" class="line"/>
+
+  <text x="270" y="298" class="rtl strong muted">اندازه *</text>
+  <text x="270" y="314" class="rtl tiny muted">دقیقاً یکی را انتخاب کن</text>
+
+  <rect x="20" y="324" width="250" height="40" rx="8" class="cardoff"/>
+  <circle cx="251" cy="344" r="8" fill="none" stroke="#aaa" stroke-width="1.5"/>
+  <text x="235" y="348" class="rtl small muted">معمولی</text>
+  <text x="72" y="348" class="center rtl tiny muted">بدون هزینه</text>
+
+  <rect x="20" y="370" width="250" height="40" rx="8" class="cardoff"/>
+  <circle cx="251" cy="390" r="8" fill="none" stroke="#aaa" stroke-width="1.5"/>
+  <text x="235" y="394" class="rtl small muted">بزرگ</text>
+  <text x="72" y="394" class="center rtl tiny muted">+۶۰٬۰۰۰</text>
+
+  <text x="270" y="432" class="rtl strong muted">افزودنی‌ها (اختیاری)</text>
+  <text x="270" y="448" class="rtl tiny muted">تا ۲ تا</text>
+
+  <rect x="20" y="458" width="250" height="40" rx="8" class="cardoff"/>
+  <rect x="242" y="470" width="18" height="18" rx="3" fill="#fff" stroke="#aaa" stroke-width="1.2"/>
+  <text x="234" y="483" class="rtl small muted">قارچ اضافه</text>
+  <text x="72" y="483" class="center rtl tiny err">ناموجود</text>
+
+  <rect x="20" y="504" width="250" height="40" rx="8" class="cardoff"/>
+  <rect x="242" y="516" width="18" height="18" rx="3" fill="#fff" stroke="#aaa" stroke-width="1.2"/>
+  <text x="234" y="529" class="rtl small muted">پنیر اضافه</text>
+  <text x="72" y="529" class="center rtl tiny muted">+۳۰٬۰۰۰</text>
+
+  <line x1="20" y1="558" x2="270" y2="558" class="line"/>
+  <rect x="20" y="568" width="250" height="42" rx="8" class="reserve"/>
+  <text x="145" y="593" class="center rtl tiny muted">بدون دکمه‌ی افزودن در W2</text>
+</g>
+
+<!-- 5. Loading -->
+<rect x="20" y="812" width="380" height="710" rx="14" class="panel"/>
+<text x="210" y="842" class="h2 center">۵. حالت بارگذاری (Loading)</text>
+<g transform="translate(65 870)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="skel"/>
+  <rect x="100" y="28" width="90" height="12" rx="5" class="skel"/>
+
+  <rect x="20" y="68" width="250" height="82" rx="8" class="skel"/>
+  <rect x="120" y="168" width="150" height="14" rx="5" class="skel"/>
+  <rect x="150" y="192" width="120" height="8" rx="4" class="skel"/>
+  <rect x="170" y="208" width="100" height="8" rx="4" class="skel"/>
+  <rect x="160" y="230" width="110" height="12" rx="5" class="skel"/>
+
+  <line x1="20" y1="266" x2="270" y2="266" class="line"/>
+  <rect x="190" y="282" width="80" height="10" rx="4" class="skel"/>
+  <rect x="20" y="300" width="250" height="44" rx="8" class="soft"/>
+  <rect x="20" y="352" width="250" height="44" rx="8" class="soft"/>
+  <rect x="180" y="420" width="90" height="10" rx="4" class="skel"/>
+  <rect x="20" y="438" width="250" height="44" rx="8" class="soft"/>
+  <rect x="20" y="490" width="250" height="44" rx="8" class="soft"/>
+  <rect x="20" y="558" width="250" height="44" rx="8" class="skel"/>
+
+  <text x="145" y="626" class="center rtl tiny muted">در حال بارگذاری جزئیات آیتم...</text>
+</g>
+
+<!-- 6. Error -->
+<rect x="410" y="812" width="380" height="710" rx="14" class="panel"/>
+<text x="600" y="842" class="h2 center">۶. خطای شبکه (Error)</text>
+<g transform="translate(455 870)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="248" y="43" class="center body">→</text>
+  <text x="145" y="41" class="center rtl strong">جزئیات آیتم</text>
+
+  <rect x="20" y="70" width="250" height="90" rx="8" class="cover"/>
+  <text x="145" y="112" class="center rtl tiny muted">تصویر آیتم</text>
+  <text x="145" y="128" class="center rtl tiny muted">بارگذاری نشد</text>
+
+  <circle cx="145" cy="235" r="22" fill="none" stroke="#888" stroke-width="2"/>
+  <line x1="145" y1="224" x2="145" y2="242" stroke="#888" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="145" cy="249" r="2" fill="#888"/>
+
+  <text x="145" y="292" class="center rtl h3">بارگذاری آیتم ناموفق بود</text>
+  <text x="145" y="318" class="center rtl small muted">اتصال را بررسی و</text>
+  <text x="145" y="335" class="center rtl small muted">دوباره تلاش کن.</text>
+
+  <rect x="65" y="365" width="160" height="44" rx="8" class="theme"/>
+  <text x="145" y="393" class="center rtl wt small">تلاش دوباره</text>
+</g>
+
+<!-- 7. Arabic content with Persian labels -->
+<rect x="800" y="812" width="380" height="710" rx="14" class="panel"/>
+<text x="990" y="842" class="h2 center">۷. محتوای عربی + UI فارسی</text>
+<g transform="translate(845 870)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="248" y="43" class="center body">→</text>
+  <text x="145" y="41" class="center rtl strong">جزئیات آیتم</text>
+
+  <rect x="20" y="64" width="250" height="82" rx="8" class="cover"/>
+  <text x="145" y="101" class="center rtl tiny muted">تصویر آیتم</text>
+
+  <text x="270" y="170" class="rtl itemname" lang="ar">لاتيه</text>
+  <text x="270" y="188" class="rtl small muted" lang="ar">إسبريسو مع الحليب</text>
+  <text x="270" y="204" class="rtl small muted" lang="ar">قهوة ساخنة</text>
+  <text x="270" y="228" class="rtl price" lang="ar">٨٥٬٠٠٠ تومان</text>
+
+  <rect x="202" y="238" width="68" height="20" rx="10" class="theme"/>
+  <text x="236" y="252" class="center rtl wt tiny">محبوب</text>
+  <rect x="128" y="238" width="68" height="20" rx="10" class="chip"/>
+  <text x="162" y="252" class="center rtl tiny">گیاهی</text>
+
+  <line x1="20" y1="270" x2="270" y2="270" class="line"/>
+
+  <text x="270" y="290" class="rtl strong" lang="ar">الحجم *</text>
+  <text x="270" y="306" class="rtl tiny muted">دقیقاً یکی را انتخاب کن</text>
+
+  <rect x="20" y="316" width="250" height="44" rx="8" class="card"/>
+  <circle cx="251" cy="338" r="8" class="radio"/>
+  <text x="235" y="343" class="rtl small" lang="ar">وسط</text>
+  <text x="72" y="343" class="center rtl tiny muted">بدون هزینه</text>
+
+  <rect x="20" y="366" width="250" height="44" rx="8" class="optionOn"/>
+  <circle cx="251" cy="388" r="8" class="radio"/>
+  <circle cx="251" cy="388" r="4" fill="#1F6F5C"/>
+  <text x="235" y="393" class="rtl small" lang="ar">كبير</text>
+  <text x="72" y="393" class="center rtl tiny" lang="ar">+١٠٬٠٠٠</text>
+
+  <text x="270" y="432" class="rtl strong" lang="ar">إضافات</text>
+  <text x="270" y="448" class="rtl tiny muted">تا ۲ تا</text>
+
+  <rect x="20" y="458" width="250" height="44" rx="8" class="optionOn"/>
+  <rect x="242" y="471" width="18" height="18" rx="3" class="check"/>
+  <path d="M246 480 l4 4 l7 -9" fill="none" stroke="#1F6F5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="234" y="485" class="rtl small" lang="ar">جبن إضافي</text>
+  <text x="72" y="485" class="center rtl tiny" lang="ar">+٥٬٠٠٠</text>
+
+  <rect x="20" y="508" width="250" height="44" rx="8" class="card"/>
+  <rect x="242" y="521" width="18" height="18" rx="3" class="check"/>
+  <text x="234" y="535" class="rtl small" lang="ar">فطر إضافي</text>
+  <text x="72" y="535" class="center rtl tiny" lang="ar">+٣٬٠٠٠</text>
+
+  <line x1="20" y1="566" x2="270" y2="566" class="line"/>
+  <rect x="20" y="574" width="250" height="42" rx="8" class="reserve"/>
+  <text x="145" y="599" class="center rtl tiny muted">رزرو اکشن سبد — هفته‌ی ۳</text>
+</g>
+
+<!-- 8. Notes -->
+<rect x="1190" y="812" width="380" height="710" rx="14" class="panel"/>
+<text x="1380" y="842" class="h2 center">۸. یادداشت‌ها و تصمیم‌های پیشنهادی</text>
+<text x="1550" y="884" class="rtl note">• در W2-WEB-4 دکمه‌ی افزودن و انتخاب تعداد نیست؛</text>
+<text x="1550" y="908" class="rtl note">  کادر خط‌چین پایین فقط جای اکشن سبد در W3-WEB-1 است</text>
+<text x="1550" y="932" class="rtl note">  و در W2 دیده نمی‌شود.</text>
+<text x="1550" y="956" class="rtl note">• گزینه‌ها از min_select و max_select پیروی می‌کنند؛</text>
+<text x="1550" y="980" class="rtl note">  «دقیقاً یکی» و «تا ۲ تا» نمونه‌اند.</text>
+<text x="1550" y="1004" class="rtl note">• هر کنترل ۴۴×۴۴ با برچسب واقعی و focus دیدنی است.</text>
+<text x="1550" y="1028" class="rtl note">• خطای گروه کنار همان گروه، با متن و آیکون، نه فقط رنگ.</text>
+<text x="1550" y="1052" class="rtl note">• قیمت پایه و اختلاف گزینه‌ها با یک تابع از ریال به تومان</text>
+<text x="1550" y="1076" class="rtl note">  و Intl.NumberFormat نمایش داده می‌شوند.</text>
+<text x="1550" y="1100" class="rtl note">• گزینه‌ی ناموجود غیرفعال و با متن «ناموجود» علامت‌دار است.</text>
+<text x="1550" y="1124" class="rtl note">• آیتم تمام‌شده بنر روشن دارد و دکمه‌ی سفارش ندارد.</text>
+<text x="1550" y="1148" class="rtl note">• متن منو فقط متن ساده است؛ هیچ HTML رندر نمی‌شود.</text>
+<text x="1550" y="1172" class="rtl note">• عکس با srcset ۳۲۰/۸۰۰/۱۶۰۰، ابعاد ثابت و lazy.</text>
+<text x="1550" y="1196" class="rtl note">• UI فقط fa و en؛ برای ar/ckb/azb برچسب فارسی و RTL</text>
+<text x="1550" y="1220" class="rtl note">  پیشنهاد است و منتظر نظر منتور.</text>
+<text x="1550" y="1244" class="rtl note">• سؤال: انتخاب گزینه در W2 فعال باشد یا فقط نمایش؟</text>
+<text x="1550" y="1268" class="rtl note">• سؤال: اندازه‌ی ناحیه‌ی رزروشده‌ی اکشن سبد در W3؟</text>
+<text x="1550" y="1292" class="rtl note">• هویت کسب‌وکار در پس‌زمینه‌ی منو جلوتر از سرمیز است؛</text>
+<text x="1550" y="1316" class="rtl note">  برگه فقط محتوای همان آیتم را نشان می‌دهد.</text>
+<text x="1550" y="1340" class="rtl note">• متن بلند در کارت دو خط و در برگه کامل، بدون HTML.</text>
+
+<text x="800" y="1562" class="tiny muted center">Review draft v2 for W2-WEB-4 · v1 remains the approved reference until mentor approves v2</text>
+</svg>
