@@ -7,6 +7,7 @@ Prints key=value lines for $GITHUB_OUTPUT:
   go    JSON list of Go modules to lint, test and build
   proto true when the contracts or the generated files must be checked
   web   true when the web app must be checked
+  helm  true when the deploy files need helm lint and helm template
 Without a usable BASE_REF every job runs, so a mistake never skips a check.
 """
 import json
@@ -25,6 +26,7 @@ ALL_GO = ("go.work", "go.work.sum", ".golangci.yml")
 PROTO = ("proto/", "libs/go/gen/", "docs/api/openapi.yaml",
          "scripts/build-openapi.py", "scripts/check-openapi.py")
 WEB = ("web/", "docs/api/openapi.yaml", ".github/workflows/web.yml")
+HELM = ("deploy/",)
 
 
 def find_modules(root):
@@ -78,6 +80,7 @@ def plan(changed, root=ROOT):
         "go": go,
         "proto": everything or any(f.startswith(PROTO) for f in changed),
         "web": everything or any(f.startswith(WEB) for f in changed),
+        "helm": everything or any(f.startswith(HELM) for f in changed),
     }
 
 

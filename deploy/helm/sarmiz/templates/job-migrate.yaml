@@ -1,0 +1,38 @@
+{{- if and .Values.database.enabled .Values.migration.enabled }}
+{{/*
+Runs the service's goose migrations before the new pods roll out, so the
+schema is ready for the new code (expand-then-contract, guide 14 section 10).
+The hook deletes itself on success and is kept on failure so the logs stay
+for review. The image must contain the goose binary and the migrations under
+/migrations. helm rollback only moves the code back; it does not undo the
+migration, which is why every migration must be safe for the old code.
+*/}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "sarmiz.fullname" . }}-migrate
+  labels:
+    {{- include "sarmiz.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": pre-upgrade
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        {{- include "sarmiz.selectorLabels" . | nindent 8 }}
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: {{ include "sarmiz.fullname" . }}
+      containers:
+        - name: migrate
+          image: {{ include "sarmiz.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["goose", "-dir", "/migrations", "postgres", "$(DATABASE_URL)", "up"]
+          env:
+            {{- include "sarmiz.databaseEnv" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+{{- end }}

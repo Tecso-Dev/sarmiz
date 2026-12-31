@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "sarmiz.fullname" . }}
+  labels:
+    {{- include "sarmiz.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels:
+      {{- include "sarmiz.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "sarmiz.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "sarmiz.fullname" . }}
+      containers:
+        - name: {{ include "sarmiz.name" . }}
+          image: {{ include "sarmiz.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: SERVICE
+              value: {{ include "sarmiz.name" . | quote }}
+            # The environment is the namespace: staging or production.
+            - name: ENV
+              value: {{ .Release.Namespace | quote }}
+            - name: GRPC_ADDR
+              value: ":{{ .Values.grpcPort }}"
+            - name: HTTP_ADDR
+              value: ":{{ .Values.httpPort }}"
+            {{- if .Values.database.enabled }}
+            {{- include "sarmiz.databaseEnv" . | nindent 12 }}
+            {{- end }}
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: grpc
+              containerPort: {{ .Values.grpcPort }}
+              protocol: TCP
+            - name: http
+              containerPort: {{ .Values.httpPort }}
+              protocol: TCP
+          startupProbe:
+            # The service must connect to its database (and maybe NATS) before
+            # it is ready; give it a minute before liveness starts counting.
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          # Container hardening (non-root user, dropped capabilities,
+          # NetworkPolicy) lands in W4-PA-2.
+          securityContext:
+            allowPrivilegeEscalation: false

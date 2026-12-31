@@ -3,7 +3,8 @@ name: ci
 # Code checks for every pull request (task W1-PA-5, SPEC section 14).
 # scripts/ci_changes.py picks the jobs from the changed paths; the last job, "ci",
 # always runs, so it can be made a required status check.
-# Documents are checked by docs.yml. Images are not pushed yet: no registry is decided.
+# Documents are checked by docs.yml. Images are not pushed yet: the registry
+# is GHCR and the push lands with the deploy workflow (W1-PA-6).
 
 on:
   pull_request:
@@ -28,6 +29,7 @@ jobs:
       go: ${{ steps.plan.outputs.go }}
       proto: ${{ steps.plan.outputs.proto }}
       web: ${{ steps.plan.outputs.web }}
+      helm: ${{ steps.plan.outputs.helm }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -148,6 +150,38 @@ jobs:
     if: needs.changes.outputs.web == 'true'
     uses: ./.github/workflows/web.yml
 
+  helm:
+    needs: changes
+    if: needs.changes.outputs.helm == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HELM_VERSION: "3.22.2"
+      HELM_SHA256: ceb5ab7ba9f8e973a79c23fe68b5932dbf4f943cb2de0679aaf54e68794a9ffd
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install helm
+        run: |
+          set -euo pipefail
+          file="helm-v${HELM_VERSION}-linux-amd64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$file" "https://get.helm.sh/$file"
+          echo "${HELM_SHA256}  $RUNNER_TEMP/$file" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/linux-amd64" >> "$GITHUB_PATH"
+      # The chart defaults are empty on purpose (every service must set its
+      # name and image), so lint gets dummy values for the required fields.
+      - name: Lint
+        run: |
+          helm lint --strict deploy/helm/sarmiz \
+            --set serviceName=lint --set image.repository=ghcr.io/example/lint \
+            --set image.tag=0000000000000000000000000000000000000000
+      - name: Template every service and environment
+        run: |
+          set -euo pipefail
+          for values in deploy/helm/values/*/*.yaml; do
+            helm template check deploy/helm/sarmiz -f "$values" --set image.tag="$GITHUB_SHA"
+          done
+
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -179,7 +213,7 @@ jobs:
         run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts=HEAD .'
 
   ci:
-    needs: [changes, go, proto, web, secrets]
+    needs: [changes, go, proto, web, helm, secrets]
     if: always()
     runs-on: ubuntu-latest
     steps:

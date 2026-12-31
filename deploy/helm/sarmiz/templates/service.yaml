@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "sarmiz.fullname" . }}
+  labels:
+    {{- include "sarmiz.labels" . | nindent 4 }}
+spec:
+  # Only gateway and realtime are reachable from outside, through the
+  # ingress. Every other service is called inside the cluster only.
+  type: ClusterIP
+  selector:
+    {{- include "sarmiz.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: grpc
+      port: {{ .Values.grpcPort }}
+      targetPort: grpc
+      protocol: TCP
+    - name: http
+      port: {{ .Values.httpPort }}
+      targetPort: http
+      protocol: TCP
