@@ -279,7 +279,12 @@ func TestNatsDownKeepsRowAndUpPublishesIt(t *testing.T) {
 // for a specific log line instead of guessing a fixed sleep.
 type captureLogger struct {
 	mu   sync.Mutex
-	msgs []string
+	msgs []capturedMsg
+}
+
+type capturedMsg struct {
+	level slog.Level
+	msg   string
 }
 
 func (c *captureLogger) Enabled(context.Context, slog.Level) bool { return true }
@@ -287,7 +292,7 @@ func (c *captureLogger) Enabled(context.Context, slog.Level) bool { return true 
 func (c *captureLogger) Handle(_ context.Context, r slog.Record) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.msgs = append(c.msgs, r.Message)
+	c.msgs = append(c.msgs, capturedMsg{level: r.Level, msg: r.Message})
 	return nil
 }
 
@@ -300,11 +305,24 @@ func (c *captureLogger) saw(sub string) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for _, m := range c.msgs {
-		if strings.Contains(m, sub) {
+		if strings.Contains(m.msg, sub) {
 			return true
 		}
 	}
 	return false
+}
+
+// count reports how many captured messages at the given level contain sub.
+func (c *captureLogger) count(level slog.Level, sub string) int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	n := 0
+	for _, m := range c.msgs {
+		if m.level == level && strings.Contains(m.msg, sub) {
+			n++
+		}
+	}
+	return n
 }
 
 // waitForLog polls until the capture logger has a message containing sub, or

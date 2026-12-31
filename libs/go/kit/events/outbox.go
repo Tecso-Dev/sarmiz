@@ -13,9 +13,14 @@ import (
 // transaction, so an event cannot be written apart from the business change it
 // reports. The relay publishes it after the commit.
 //
-// The stored payload is the whole envelope. When the event has no traceparent,
-// the one of the span in ctx is used.
+// The event must pass validateEnvelope (type, id and venue), so a hand-built
+// envelope cannot slip through to the database. The stored payload is the whole
+// envelope. When the event has no traceparent, the one of the span in ctx is
+// used.
 func AddToOutbox(ctx context.Context, tx pgx.Tx, event Envelope) error {
+	if err := validateEnvelope(event); err != nil {
+		return err
+	}
 	if event.Traceparent == "" {
 		event.Traceparent = traceparent(ctx)
 	}

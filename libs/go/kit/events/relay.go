@@ -2,8 +2,10 @@ package events
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -17,6 +19,11 @@ const (
 	relayInterval  = time.Second
 	relayBatchSize = 50
 	publishTimeout = 5 * time.Second
+	// defaultWarnInterval is how long the degraded warning waits before
+	// repeating while the problem lasts: at most 288 lines a day instead of
+	// one line per tick. NewRelay copies it into the relay, so a test can
+	// shorten it.
+	defaultWarnInterval = 5 * time.Minute
 )
 
 var outboxLagSeconds = prometheus.NewGauge(prometheus.GaugeOpts{
@@ -24,8 +31,17 @@ var outboxLagSeconds = prometheus.NewGauge(prometheus.GaugeOpts{
 	Help: "Age of the oldest event that is not published yet.",
 })
 
-func init() {
-	prometheus.MustRegister(outboxLagSeconds)
+// registerOutboxLagOnce registers the gauge the first time a relay is built.
+// Registering at import would expose outbox_lag_seconds for every service that
+// imports the package, including ones that only consume events, which would
+// report a fake zero. Tying registration to NewRelay means the metric exists
+// only where a relay exists, so an alert can fire when it is absent.
+var registerOutboxLagOnce sync.Once
+
+func registerOutboxLag() {
+	registerOutboxLagOnce.Do(func() {
+		prometheus.MustRegister(outboxLagSeconds)
+	})
 }
 
 // Publisher sends one message to the broker.
@@ -42,14 +58,26 @@ type Relay struct {
 	pool      *pgxpool.Pool
 	publisher Publisher
 	logger    *slog.Logger
+
+	// degraded is true once a publish has failed and stays true until a publish
+	// succeeds again. While it is true the warning repeats at most every
+	// warnInterval, so an outage that lasts keeps being reported instead of
+	// going silent after the first line. Only read and written by the
+	// goroutine running Run.
+	degraded     bool
+	warnInterval time.Duration
+	lastWarned   time.Time
 }
 
-// NewRelay returns a relay. A nil logger falls back to slog.Default().
+// NewRelay returns a relay. A nil logger falls back to slog.Default(). The first
+// relay built also registers the outbox_lag_seconds gauge, so the metric exists
+// only for services that actually run a relay.
 func NewRelay(pool *pgxpool.Pool, publisher Publisher, logger *slog.Logger) *Relay {
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return &Relay{pool: pool, publisher: publisher, logger: logger}
+	registerOutboxLag()
+	return &Relay{pool: pool, publisher: publisher, logger: logger, warnInterval: defaultWarnInterval}
 }
 
 // Run publishes waiting events until ctx is done. A failure is logged and
@@ -79,14 +107,37 @@ func (r *Relay) drain(ctx context.Context) {
 		sent, err := r.PublishBatch(ctx)
 		if err != nil {
 			if ctx.Err() == nil {
-				r.logger.WarnContext(ctx, "outbox publish failed", slog.String("error", err.Error()))
+				r.noteFailure(ctx, err)
 			}
 			return
 		}
+		r.noteResumed(ctx)
 		if sent < relayBatchSize {
 			return
 		}
 	}
+}
+
+// noteFailure logs a publish failure, and repeats it while the problem lasts:
+// at most one line every warnInterval instead of one per tick. Without the
+// repeat, one row that always fails keeps degraded true forever and a real
+// outage behind it is never logged.
+func (r *Relay) noteFailure(ctx context.Context, err error) {
+	if r.degraded && time.Since(r.lastWarned) < r.warnInterval {
+		return
+	}
+	r.degraded = true
+	r.lastWarned = time.Now()
+	r.logger.WarnContext(ctx, "outbox publish failed", slog.String("error", err.Error()))
+}
+
+// noteResumed logs once when publishing works again after a failure.
+func (r *Relay) noteResumed(ctx context.Context) {
+	if !r.degraded {
+		return
+	}
+	r.degraded = false
+	r.logger.InfoContext(ctx, "outbox publishing resumed")
 }
 
 type outboxRow struct {
@@ -98,7 +149,11 @@ type outboxRow struct {
 // PublishBatch publishes up to one batch of waiting events, oldest first, and
 // returns how many it sent. The rows stay locked while they are published, and
 // other relays skip locked rows, so two replicas never take the same event.
-// It stops at the first publish error; events already sent stay marked.
+// It keeps going past a row that cannot be published, so one bad event does not
+// hold back the rows behind it; the failed row stays unsent and is retried on
+// the next tick. Only the first failure is reported. A timeout stops the batch
+// instead: the broker is not answering, so every other row would wait just as
+// long.
 //
 // It reads the events of every venue on purpose: the outbox is the service's
 // own queue, and no venue's caller can reach this query.
@@ -127,10 +182,21 @@ func (r *Relay) PublishBatch(ctx context.Context) (int, error) {
 			err := r.publisher.Publish(publishCtx, row.Subject, row.EventID, row.Payload)
 			cancel()
 			if err != nil {
-				// Not returned here: that would roll back the marks of the
-				// events that were already published.
-				publishErr = fmt.Errorf("publish %s: %w", row.Subject, err)
-				return nil
+				// Keep going past this row: it stays unsent and is
+				// retried on the next tick, but the rows behind it must
+				// be sent now. Only the first failure is reported, and it
+				// names the event so the bad row can be found.
+				if publishErr == nil {
+					publishErr = fmt.Errorf("publish %s, event %s: %w", row.Subject, row.EventID, err)
+				}
+				// A timeout means the broker does not answer, not that this
+				// row is bad: every other row would wait just as long, so
+				// stop the batch. The rows stay unsent and are retried on
+				// the next tick.
+				if errors.Is(err, context.DeadlineExceeded) {
+					break
+				}
+				continue
 			}
 
 			if _, err := tx.Exec(ctx,
