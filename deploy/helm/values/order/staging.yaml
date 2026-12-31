@@ -1,0 +1,7 @@
+# order on staging: own database, migrations run before the pods.
+serviceName: order
+image:
+  repository: ghcr.io/tecso-dev/sarmiz/order
+database:
+  enabled: true
+  secretName: order-db

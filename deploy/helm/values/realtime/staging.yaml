@@ -1,0 +1,4 @@
+# realtime on staging: no database, no migration job.
+serviceName: realtime
+image:
+  repository: ghcr.io/tecso-dev/sarmiz/realtime

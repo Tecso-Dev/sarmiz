@@ -1,0 +1,9 @@
+# order on production: same shape as staging for now. The production
+# database secret has its own name in the production namespace; secrets are
+# never shared between environments (deploy/README.md rule 8).
+serviceName: order
+image:
+  repository: ghcr.io/tecso-dev/sarmiz/order
+database:
+  enabled: true
+  secretName: order-db

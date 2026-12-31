@@ -1,0 +1,4 @@
+# gateway on staging: no database, no migration job.
+serviceName: gateway
+image:
+  repository: ghcr.io/tecso-dev/sarmiz/gateway

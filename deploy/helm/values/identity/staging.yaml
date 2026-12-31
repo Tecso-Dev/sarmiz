@@ -1,0 +1,7 @@
+# identity on staging: own database, migrations run before the pods.
+serviceName: identity
+image:
+  repository: ghcr.io/tecso-dev/sarmiz/identity
+database:
+  enabled: true
+  secretName: identity-db

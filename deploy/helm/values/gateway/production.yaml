@@ -1,0 +1,6 @@
+# gateway on production: same shape as staging for now. Replicas, resource
+# sizing and the production release path land with the production enablement
+# (W5-PA-3) and the deploy workflow.
+serviceName: gateway
+image:
+  repository: ghcr.io/tecso-dev/sarmiz/gateway

@@ -1,0 +1,4 @@
+# realtime on production: same shape as staging for now.
+serviceName: realtime
+image:
+  repository: ghcr.io/tecso-dev/sarmiz/realtime

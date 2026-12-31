@@ -1,0 +1,7 @@
+# catalog on staging: own database, migrations run before the pods.
+serviceName: catalog
+image:
+  repository: ghcr.io/tecso-dev/sarmiz/catalog
+database:
+  enabled: true
+  secretName: catalog-db
