@@ -268,7 +268,7 @@ OTP codes live in Redis only: key `otp:{phone}`, value a hash of the code plus a
 | `item_pairings` | `venue_id`, `item_id`, `paired_item_id`, `sort_order` |
 | `media` | `venue_id`, `storage_key`, `content_type`, `width`, `height`, `bytes` |
 | `import_jobs` | `venue_id`, `kind` (`photo`, `excel`), `file_key`, `status` (`queued`, `processing`, `ready`, `applied`, `failed`), `draft` jsonb, `error` |
-| `outbox` | `event_id`, `subject`, `payload` jsonb, `sent_at` |
+| `outbox` | `event_id`, `venue_id` uuid not null, `subject`, `payload` jsonb, `sent_at`, `created_at` timestamptz not null default now(). The relay finds unsent rows through the partial index `idx_outbox_unsent` (`created_at`) `WHERE sent_at IS NULL`; `idx_outbox_venue_created_at` scopes rows per venue |
 | `processed_events` | `event_id` primary key, `processed_at` (dedupe for `ai.import.completed`) |
 | `audit_log` | `venue_id`, `user_id`, `action`, `target`, `meta` jsonb |
 
