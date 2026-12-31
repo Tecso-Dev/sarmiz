@@ -42,6 +42,11 @@ type Relay struct {
 	pool      *pgxpool.Pool
 	publisher Publisher
 	logger    *slog.Logger
+
+	// degraded is true once a publish has failed and stays true until a publish
+	// succeeds again, so an outage is logged once instead of every tick. It is
+	// only read and written by the goroutine running Run.
+	degraded bool
 }
 
 // NewRelay returns a relay. A nil logger falls back to slog.Default().
@@ -79,14 +84,35 @@ func (r *Relay) drain(ctx context.Context) {
 		sent, err := r.PublishBatch(ctx)
 		if err != nil {
 			if ctx.Err() == nil {
-				r.logger.WarnContext(ctx, "outbox publish failed", slog.String("error", err.Error()))
+				r.noteFailure(ctx, err)
 			}
 			return
 		}
+		r.noteResumed(ctx)
 		if sent < relayBatchSize {
 			return
 		}
 	}
+}
+
+// noteFailure logs a publish failure, but only the first time. While the broker
+// stays down the relay runs every tick, and logging each tick would spam the
+// log; degraded marks the first failure so the warning is emitted once.
+func (r *Relay) noteFailure(ctx context.Context, err error) {
+	if r.degraded {
+		return
+	}
+	r.degraded = true
+	r.logger.WarnContext(ctx, "outbox publish failed", slog.String("error", err.Error()))
+}
+
+// noteResumed logs once when publishing works again after a failure.
+func (r *Relay) noteResumed(ctx context.Context) {
+	if !r.degraded {
+		return
+	}
+	r.degraded = false
+	r.logger.InfoContext(ctx, "outbox publishing resumed")
 }
 
 type outboxRow struct {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"sync"
 	"testing"
 	"time"
@@ -145,6 +146,35 @@ func TestIntegrationRelayContinuesPastFailedRow(t *testing.T) {
 	}
 	if n := count(t, pool, unsentQuery); n != 2 {
 		t.Errorf("unsent rows = %d, want 2 (the failed rows stay for retry)", n)
+	}
+}
+
+func TestIntegrationRelayLogsOutageOnce(t *testing.T) {
+	t.Parallel()
+
+	pool := testPool(t)
+	ctx := context.Background()
+	addEvent(t, pool)
+
+	capLog := &captureLogger{}
+	publisher := &fakePublisher{err: errors.New("broker is down")}
+	relay := NewRelay(pool, publisher, slog.New(capLog))
+
+	// The broker stays down across three ticks: the failure is logged once,
+	// not every tick.
+	relay.drain(ctx)
+	relay.drain(ctx)
+	relay.drain(ctx)
+	if n := capLog.count(slog.LevelWarn, "outbox publish failed"); n != 1 {
+		t.Errorf("warn lines while down = %d, want 1", n)
+	}
+
+	// The broker recovers: the resume is logged once.
+	publisher.err = nil
+	relay.drain(ctx)
+	relay.drain(ctx)
+	if n := capLog.count(slog.LevelInfo, "outbox publishing resumed"); n != 1 {
+		t.Errorf("resumed lines = %d, want 1", n)
 	}
 }
 
