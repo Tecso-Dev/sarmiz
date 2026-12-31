@@ -98,7 +98,9 @@ type outboxRow struct {
 // PublishBatch publishes up to one batch of waiting events, oldest first, and
 // returns how many it sent. The rows stay locked while they are published, and
 // other relays skip locked rows, so two replicas never take the same event.
-// It stops at the first publish error; events already sent stay marked.
+// It keeps going past a row that cannot be published, so one bad event does not
+// hold back the rows behind it; the failed row stays unsent and is retried on
+// the next tick. Only the first failure is reported.
 //
 // It reads the events of every venue on purpose: the outbox is the service's
 // own queue, and no venue's caller can reach this query.
@@ -127,10 +129,13 @@ func (r *Relay) PublishBatch(ctx context.Context) (int, error) {
 			err := r.publisher.Publish(publishCtx, row.Subject, row.EventID, row.Payload)
 			cancel()
 			if err != nil {
-				// Not returned here: that would roll back the marks of the
-				// events that were already published.
-				publishErr = fmt.Errorf("publish %s: %w", row.Subject, err)
-				return nil
+				// Keep going past this row: it stays unsent and is
+				// retried on the next tick, but the rows behind it must
+				// be sent now. Only the first failure is reported.
+				if publishErr == nil {
+					publishErr = fmt.Errorf("publish %s: %w", row.Subject, err)
+				}
+				continue
 			}
 
 			if _, err := tx.Exec(ctx,

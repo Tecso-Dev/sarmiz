@@ -2,11 +2,13 @@ package events
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 )
 
@@ -14,6 +16,9 @@ type fakePublisher struct {
 	mu   sync.Mutex
 	err  error
 	sent []string
+	// failIDs makes Publish fail for exactly those message ids, so a test can
+	// fail chosen rows and let the rest through. Set before the relay runs.
+	failIDs map[string]bool
 
 	// When block is not nil, Publish reports on started and waits for block.
 	started chan struct{}
@@ -33,6 +38,9 @@ func (p *fakePublisher) Publish(ctx context.Context, _, msgID string, _ []byte) 
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
+	if p.failIDs[msgID] {
+		return errors.New("publish failed for this id")
+	}
 	if p.err != nil {
 		return p.err
 	}
@@ -44,6 +52,22 @@ const (
 	unsentQuery = "SELECT count(*) FROM outbox WHERE sent_at IS NULL"
 	sentQuery   = "SELECT count(*) FROM outbox WHERE sent_at IS NOT NULL"
 )
+
+// addEventAt inserts an event with an explicit created_at, so a test controls
+// the order the relay reads rows in.
+func addEventAt(t *testing.T, pool *pgxpool.Pool, event Envelope, createdAt time.Time) {
+	t.Helper()
+
+	payload, err := json.Marshal(event)
+	if err != nil {
+		t.Fatalf("marshal event: %v", err)
+	}
+	if _, err := pool.Exec(context.Background(),
+		`INSERT INTO outbox (event_id, venue_id, subject, payload, created_at) VALUES ($1, $2, $3, $4, $5)`,
+		event.ID, event.VenueID, event.Type, payload, createdAt); err != nil {
+		t.Fatalf("insert outbox row: %v", err)
+	}
+}
 
 // Not parallel: it reads the process-wide lag gauge.
 func TestIntegrationRelayKeepsRowsWhileBrokerIsDown(t *testing.T) {
@@ -84,6 +108,43 @@ func TestIntegrationRelayKeepsRowsWhileBrokerIsDown(t *testing.T) {
 	}
 	if lag := testutil.ToFloat64(outboxLagSeconds); lag != 0 {
 		t.Errorf("lag with nothing waiting = %v, want 0", lag)
+	}
+}
+
+func TestIntegrationRelayContinuesPastFailedRow(t *testing.T) {
+	t.Parallel()
+
+	pool := testPool(t)
+	ctx := context.Background()
+
+	base := time.Now()
+	first := newTestEvent(t)
+	second := newTestEvent(t)
+	third := newTestEvent(t)
+	// The two failed rows sort before the good one, so a relay that stopped at
+	// the first failure would never reach the good row.
+	addEventAt(t, pool, first, base)
+	addEventAt(t, pool, second, base.Add(time.Millisecond))
+	addEventAt(t, pool, third, base.Add(2*time.Millisecond))
+
+	publisher := &fakePublisher{failIDs: map[string]bool{first.ID: true, second.ID: true}}
+	relay := NewRelay(pool, publisher, nil)
+
+	sent, err := relay.PublishBatch(ctx)
+	if err == nil {
+		t.Error("PublishBatch() error = nil, want the publish failure")
+	}
+	if sent != 1 {
+		t.Errorf("PublishBatch() sent = %d, want 1", sent)
+	}
+	if len(publisher.sent) != 1 || publisher.sent[0] != third.ID {
+		t.Errorf("published = %v, want [%s]", publisher.sent, third.ID)
+	}
+	if n := count(t, pool, sentQuery); n != 1 {
+		t.Errorf("sent rows = %d, want 1", n)
+	}
+	if n := count(t, pool, unsentQuery); n != 2 {
+		t.Errorf("unsent rows = %d, want 2 (the failed rows stay for retry)", n)
 	}
 }
 
