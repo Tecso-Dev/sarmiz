@@ -35,13 +35,13 @@ deploy/
 > [!NOTE]
 > در طرح سه‌نفره ([سند تصمیم ۷](../docs/decisions/0007-three-person-team.md)) دیتابیس `ai` و Ollama لازم نیستند. برای محیط محلی، RustFS به‌عنوان object storage سازگار با S3 انتخاب و در `W1-PA-1` راه‌اندازی شده است. ستون «کار» بالا شناسه‌ی هر کار را دارد؛ صاحب و هفته‌ی اجرای هر کار در [تیم و تقسیم کار](../docs/team.md) است.
 
-ساختار داخلی هر پوشه را همان کار تعیین می‌کند. اینکه سرویس `ai` (Python) و `web` (Nginx) chart جدا دارند یا با valueهای دیگری مستقر می‌شوند، و اینکه ابزارهای مشاهده‌پذیری با چه chartهایی نصب می‌شوند، در `W1-PA-6` و `W3-PA-1` تصمیم گرفته و همین‌جا نوشته می‌شود.
+ساختار داخلی هر پوشه را همان کار تعیین می‌کند. در `W1-PA-6` تصمیم گرفته شد که سرویس `ai` (Python) و `web` (Nginx) هر کدام chart کوچک جدا دارند و chart عمومی فقط برای پنج سرویس Go است (بخش ۷). اینکه ابزارهای مشاهده‌پذیری با چه chartهایی نصب می‌شوند در `W3-PA-1` تصمیم گرفته و همین‌جا نوشته می‌شود.
 
 ## ۲. قواعد
 
 1. **هیچ رازی اینجا نیست.** نه رمز، نه کلید، نه توکن، نه DSN بک‌اند، نه حتی «فقط برای `staging`». valueها فقط **نام** Kubernetes secret را می‌آورند. gitleaks روی هر PR این را می‌سنجد.
 2. **یک chart عمومی برای سرویس‌های Go.** `gateway`، `identity`، `catalog`، `order` و `realtime` همه با یک chart مستقر می‌شوند و فقط valueهایشان فرق دارد. chart را برای یک سرویس کپی نکن؛ اگر چیزی کم است، به chart عمومی اضافه‌اش کن تا همه از آن استفاده کنند.
-3. **valueها برای هر محیط.** هر سرویس برای `staging` و `production` valueهای جدا دارد. پیشنهاد اولیه برای نام فایل‌ها: `helm/values/<service>/staging.yaml` و `helm/values/<service>/production.yaml`؛ قطعی‌اش با `W1-PA-6`.
+3. **valueها برای هر محیط.** هر سرویس برای `staging` و `production` valueهای جدا دارد: `helm/values/<service>/staging.yaml` و `helm/values/<service>/production.yaml` (قطعی‌شده در `W1-PA-6`، بخش ۷).
 4. **tag image فقط git SHA.** CI آن را هنگام استقرار می‌گذارد. `latest` در هیچ فایلی نمی‌آید.
 5. **migration قبل از کد.** هر سرویس دیتابیس‌دار یک job از نوع `pre-upgrade` دارد. migrationها expand-then-contract هستند تا `helm rollback` بی‌خطر باشد.
 6. **داشبورد و هشدار فایل‌اند.** داشبوردی که فقط در رابط Grafana ساخته شده، با رفتن سرور می‌رود. بعد از ساختن در Grafana، JSON را export کن و PR بده.
@@ -158,5 +158,68 @@ make ps
 ### Object storage
 
 سرویس `bucket-init` دو bucket با نام‌های `sarmiz-media` و `sarmiz-imports` را در RustFS ایجاد می‌کند. این تنظیم برای توسعه محلی است؛ نسخه imageها و تنظیمات امنیتی محیط‌های استقرار باید جداگانه تعیین شوند.
+
+
+## ۷. chart عمومی سرویس‌های Go (W1-PA-6)
+
+
+یک chart در <span dir="ltr">`helm/sarmiz/`</span> است و هر پنج سرویس Go (`gateway`، `identity`، `catalog`، `order`، `realtime`) با آن مستقر می‌شوند؛ فقط valueهایشان فرق دارد. سرویس‌های `web` و `ai` شکل دیگری دارند و هر کدام chart کوچک جدا دارند؛ chartهایشان در PRهای بعدی همین کار ساخته می‌شوند. cluster، ingress و TLS واقعی هم در PRهای بعدی می‌آیند.
+
+### ساختار
+
+</div>
+
+```text
+deploy/helm/
+├── sarmiz/                       chart عمومی
+│   ├── Chart.yaml
+│   ├── values.yaml               پیش‌فرض‌های عمومی؛ serviceName و image عمداً خالی‌اند
+│   └── templates/                deployment، service، serviceaccount، job مهاجرت
+└── values/
+    ├── gateway/                  staging.yaml و production.yaml
+    ├── identity/                 staging.yaml و production.yaml
+    ├── catalog/                  staging.yaml و production.yaml
+    ├── order/                    staging.yaml و production.yaml
+    └── realtime/                 staging.yaml و production.yaml
+```
+
+<div dir="rtl">
+
+### نگاشت و استقرار
+
+هر استقرار یک release جدا به نام <span dir="ltr">`<service>-<environment>`</span> است، مثل `order-staging`. شکل دستور استقرار (که CI در PRهای بعدی این کار خودکار می‌کند):
+
+</div>
+
+```bash
+helm upgrade --install order-staging deploy/helm/sarmiz \
+  -f deploy/helm/values/order/staging.yaml \
+  --set image.tag=<git-sha> \
+  --namespace staging
+```
+
+<div dir="rtl">
+
+chart این متغیرهای محیطی را برای هر سرویس می‌سازد: `SERVICE` (از value)، `ENV` (برابر namespace استقرار)، `GRPC_ADDR` (پیش‌فرض <span dir="ltr">`:50051`</span>)، `HTTP_ADDR` (پیش‌فرض <span dir="ltr">`:8080`</span>) و `DATABASE_URL` (از secret، فقط برای سرویس‌های دیتابیس‌دار). پورت‌ها، replicas و resources با value قابل تغییرند. name و image خالی بودن یعنی بدون value سرویس، chart رندر نمی‌شود؛ tag هم فقط git SHA است.
+
+### رازها
+
+مقدار هیچ رازی در Git نیست؛ valueها فقط **نام** secret را می‌آورند:
+
+| secret | کلید | سرویس‌ها |
+|---|---|---|
+| `identity-db` | `DATABASE_URL` | `identity` |
+| `catalog-db` | `DATABASE_URL` | `catalog` |
+| `order-db` | `DATABASE_URL` | `order` |
+
+این secretها روی cluster ساخته می‌شوند؛ در namespace هر محیط با نام یکسان ولی داده جدا (قاعده ۸). روش ساختشان همراه استقرار خودکار در PRهای بعدی همین کار نوشته می‌شود.
+
+### job مهاجرت
+
+هر سرویس دیتابیس‌دار یک job از نوع `pre-upgrade` دارد که goose را با همان image اجرا می‌کند: `goose -dir /migrations postgres $DATABASE_URL up`. یعنی image هر سرویس دیتابیس‌دار باید goose و migrationها را در مسیر <span dir="ltr">`/migrations`</span> داشته باشد؛ Dockerfileها در PRهای بعدی همین کار ساخته می‌شوند. job موفق خودش حذف می‌شود و job ناموفق نگه داشته می‌شود تا لاگش برای بررسی بماند. migrationها expand-then-contract هستند تا `helm rollback` بی‌خطر باشد (فصل ۱۴، بخش ۱۰).
+
+### بررسی در CI
+
+هر تغییر در <span dir="ltr">`deploy/**`</span> job `helm` را در CI روشن می‌کند: `helm lint --strict` روی chart و `helm template` برای همه فایل‌های value. helm در CI از نسخه پین‌شده `3.22.2` با checksum نصب می‌شود. چون name و image در پیش‌فرض خالی‌اند، lint با valueهای ساختگی برای این دو فیلد اجرا می‌شود.
 
 </div>
