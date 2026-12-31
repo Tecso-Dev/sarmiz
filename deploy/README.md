@@ -216,10 +216,42 @@ chart این متغیرهای محیطی را برای هر سرویس می‌س
 
 ### job مهاجرت
 
-هر سرویس دیتابیس‌دار یک job از نوع `pre-upgrade` دارد که goose را با همان image اجرا می‌کند: `goose -dir /migrations postgres $DATABASE_URL up`. یعنی image هر سرویس دیتابیس‌دار باید goose و migrationها را در مسیر <span dir="ltr">`/migrations`</span> داشته باشد؛ Dockerfileها در PRهای بعدی همین کار ساخته می‌شوند. job موفق خودش حذف می‌شود و job ناموفق نگه داشته می‌شود تا لاگش برای بررسی بماند. migrationها expand-then-contract هستند تا `helm rollback` بی‌خطر باشد (فصل ۱۴، بخش ۱۰).
+هر سرویس دیتابیس‌دار یک job از نوع `pre-upgrade` دارد که goose را با همان image اجرا می‌کند: `goose -dir /migrations postgres $DATABASE_URL up`. یعنی image هر سرویس دیتابیس‌دار باید goose و migrationها را در مسیر <span dir="ltr">`/migrations`</span> داشته باشد؛ Dockerfile سرویس `order` در بخش ۸ آمده و سرویس‌های دیگر Dockerfile را همراه اسکلت سرورشان می‌گیرند. job موفق خودش حذف می‌شود و job ناموفق نگه داشته می‌شود تا لاگش برای بررسی بماند. migrationها expand-then-contract هستند تا `helm rollback` بی‌خطر باشد (فصل ۱۴، بخش ۱۰).
 
 ### بررسی در CI
 
 هر تغییر در <span dir="ltr">`deploy/**`</span> job `helm` را در CI روشن می‌کند: `helm lint --strict` روی chart و `helm template` برای همه فایل‌های value. helm در CI از نسخه پین‌شده `3.22.2` با checksum نصب می‌شود. چون name و image در پیش‌فرض خالی‌اند، lint با valueهای ساختگی برای این دو فیلد اجرا می‌شود.
+
+## ۸. Dockerfile و imageها (W1-PA-6)
+
+</div>
+
+```text
+services/<service>/Dockerfile   image هر سرویس Go؛ فعلاً order
+.dockerignore                   .env، .git و web/node_modules در context نمی‌آیند
+```
+
+<div dir="rtl">
+
+Dockerfile هر سرویس Go در `services/<service>/Dockerfile` است و **context ساخت ریشه‌ی مخزن است**، چون سرویس از شاسی `libs/go/kit` و کد تولیدشده‌ی `libs/go/gen` استفاده می‌کند:
+
+</div>
+
+```bash
+docker build -f services/order/Dockerfile -t sarmiz-order .
+```
+
+<div dir="rtl">
+
+image چندمرحله‌ای است: مرحله‌ی ساخت با `golang:1.25-alpine` binary سرور را می‌سازد و `goose` نسخه‌ی `v3.27.3` (آخرین نسخه‌ای که با Go 1.25 ساخته می‌شود؛ فقط درایور postgres با build tagهای بقیه حذف شده) را نصب می‌کند. image نهایی `alpine:3.25` است با کاربر غیر root (`USER 65532:65532`)، `ca-certificates` و `tzdata` (برای `Asia/Tehran`)، binary در <span dir="ltr">`/usr/local/bin/server`</span>، `goose` در <span dir="ltr">`/usr/local/bin/goose`</span> و migrationها در <span dir="ltr">`/migrations`</span>. همان image هم سرور را اجرا می‌کند و هم job مهاجرت را؛ پیش‌فرض entrypoint سرور است و job مهاجرت `command` را عوض می‌کند.
+
+فعلاً فقط `order` کد سرور دارد و Dockerfile دارد. چهار سرویس دیگر Dockerfile را همراه اسکلت سرورشان می‌گیرند؛ CI خودش هر سرویسی را که `services/*/go.mod` و `services/*/Dockerfile` داشته باشد و تغییر کرده باشد پیدا می‌کند، پس اضافه شدن‌شان تغییر دیگری در CI لازم ندارد.
+
+### ساخت و push در CI
+
+- **روی هر PR:** برای هر سرویس Go تغییرکرده، image با tag همان commit ساخته می‌شود ولی push نمی‌شود (فصل ۱۴، بخش ۷).
+- **روی push به `main`:** همان image با tag برابر git SHA به GHCR می‌رود: <span dir="ltr">`ghcr.io/tecso-dev/sarmiz/<service>:<git-sha>`</span>. `latest` هرگز (قاعده ۴).
+- تغییر در شاسی، `go.work` یا <span dir="ltr">`.github/workflows/ci.yml`</span> همه‌ی imageها را بازمی‌سازد.
+- login با `secrets.GITHUB_TOKEN` و `packages: write` انجام می‌شود؛ هیچ رازی در فایل workflow نیست. اینکه سرور چطور این image را از GHCR pull می‌کند و بررسی دسترسی سرور به registry همچنان همراه آماده شدن سرور است (فصل ۱۳، بخش ۱۰).
 
 </div>

@@ -1,0 +1,8 @@
+# Keep secrets and files no image needs out of the Docker build context.
+.git
+**/.env
+**/.env.*
+**/node_modules
+web/dist
+docs
+Claude outputs

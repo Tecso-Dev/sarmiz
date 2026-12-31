@@ -3,8 +3,8 @@ name: ci
 # Code checks for every pull request (task W1-PA-5, SPEC section 14).
 # scripts/ci_changes.py picks the jobs from the changed paths; the last job, "ci",
 # always runs, so it can be made a required status check.
-# Documents are checked by docs.yml. Images are not pushed yet: the registry
-# is GHCR and the push lands with the deploy workflow (W1-PA-6).
+# Documents are checked by docs.yml. Images of changed Go services are built on
+# every PR and pushed to GHCR with the git SHA tag on main (W1-PA-6).
 
 on:
   pull_request:
@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       go: ${{ steps.plan.outputs.go }}
+      images: ${{ steps.plan.outputs.images }}
       proto: ${{ steps.plan.outputs.proto }}
       web: ${{ steps.plan.outputs.web }}
       helm: ${{ steps.plan.outputs.helm }}
@@ -101,6 +102,35 @@ jobs:
         run: go test -race ./...
       - name: Build
         run: go build ./...
+
+  images:
+    needs: changes
+    if: needs.changes.outputs.images != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.images) }}
+    env:
+      IMAGE: ghcr.io/tecso-dev/sarmiz/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v7
+      # The build context is the repository root: the service imports the
+      # shared kit and the generated contract code.
+      - name: Build the image
+        run: docker build -f "services/${{ matrix.service }}/Dockerfile" -t "$IMAGE:$GITHUB_SHA" .
+      - name: Log in to GHCR
+        if: github.event_name == 'push'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Push the image
+        if: github.event_name == 'push'
+        run: docker push "$IMAGE:$GITHUB_SHA"
 
   proto:
     needs: changes
@@ -213,7 +243,7 @@ jobs:
         run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts=HEAD .'
 
   ci:
-    needs: [changes, go, proto, web, helm, secrets]
+    needs: [changes, go, images, proto, web, helm, secrets]
     if: always()
     runs-on: ubuntu-latest
     steps:
