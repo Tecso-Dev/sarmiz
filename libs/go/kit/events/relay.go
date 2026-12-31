@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -24,8 +25,17 @@ var outboxLagSeconds = prometheus.NewGauge(prometheus.GaugeOpts{
 	Help: "Age of the oldest event that is not published yet.",
 })
 
-func init() {
-	prometheus.MustRegister(outboxLagSeconds)
+// registerOutboxLagOnce registers the gauge the first time a relay is built.
+// Registering at import would expose outbox_lag_seconds for every service that
+// imports the package, including ones that only consume events, which would
+// report a fake zero. Tying registration to NewRelay means the metric exists
+// only where a relay exists, so an alert can fire when it is absent.
+var registerOutboxLagOnce sync.Once
+
+func registerOutboxLag() {
+	registerOutboxLagOnce.Do(func() {
+		prometheus.MustRegister(outboxLagSeconds)
+	})
 }
 
 // Publisher sends one message to the broker.
@@ -49,11 +59,14 @@ type Relay struct {
 	degraded bool
 }
 
-// NewRelay returns a relay. A nil logger falls back to slog.Default().
+// NewRelay returns a relay. A nil logger falls back to slog.Default(). The first
+// relay built also registers the outbox_lag_seconds gauge, so the metric exists
+// only for services that actually run a relay.
 func NewRelay(pool *pgxpool.Pool, publisher Publisher, logger *slog.Logger) *Relay {
 	if logger == nil {
 		logger = slog.Default()
 	}
+	registerOutboxLag()
 	return &Relay{pool: pool, publisher: publisher, logger: logger}
 }
 

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 )
 
@@ -243,4 +244,23 @@ func TestIntegrationRelayRunStopsWithContext(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("Run did not stop after cancel")
 	}
+}
+
+func TestRegisterOutboxLag(t *testing.T) {
+	t.Parallel()
+
+	// Registering twice must not panic; the sync.Once makes it idempotent.
+	registerOutboxLag()
+	registerOutboxLag()
+
+	families, err := prometheus.DefaultGatherer.Gather()
+	if err != nil {
+		t.Fatalf("gather: %v", err)
+	}
+	for _, f := range families {
+		if f.GetName() == "outbox_lag_seconds" {
+			return
+		}
+	}
+	t.Error("outbox_lag_seconds not registered after registerOutboxLag")
 }

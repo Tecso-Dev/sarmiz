@@ -125,7 +125,7 @@
 | Error rate | `5xx` بالای ۲٪ برای ۵ دقیقه | بخشی از درخواست‌ها شکست می‌خورند | ۱. در داشبورد overview ببین کدام سرویس و مسیر. ۲. GlitchTip: issue تازه با `release` تازه؟ ۳. وابستگی پایین است؟ <span dir="ltr">`/readyz`</span> و هشدار دیتابیس |
 | Latency | `p95` بالای ۱ ثانیه برای ۱۰ دقیقه | کند شده، هنوز نیفتاده | ۱. کدام سرویس و متد. ۲. یک trace کند در Tempo باز کن. ۳. دیتابیس (query کند، pool پر) و node (CPU، مدل AI که CPU را گرفته) |
 | Payments | بیشتر از ۳ verify ناموفق در ۱۰ دقیقه | پول مهمان‌ها ممکن است گیر کرده باشد | ۱. لاگ `HandleCallback` و پاسخ درگاه. ۲. درگاه پایین است؟ پرداخت در صندوق هنوز کار می‌کند. ۳. تغییر اخیر در کد یا config پرداخت (`audit_log`). منتور را خبر کن |
-| Outbox | `outbox_lag_seconds` بالای ۶۰ | رویدادها منتشر نمی‌شوند؛ آشپزخانه با polling کار می‌کند | ۱. NATS سالم است؟ ۲. لاگ `warn` حلقه‌ی relay در همان سرویس. ۳. ردیفی که هر بار شکست می‌خورد یا قفل طولانی روی جدول `outbox` |
+| Outbox | `outbox_lag_seconds` بالای ۶۰ یا metric غایب است | رویدادها منتشر نمی‌شوند؛ آشپزخانه با polling کار می‌کند | ۱. NATS سالم است؟ ۲. relay اصلاً ساخته و اجرا شده؟ لاگ `warn` حلقه‌ی relay را در همان سرویس ببین. ۳. ردیفی که هر بار شکست می‌خورد یا قفل طولانی روی جدول `outbox` |
 | Database | اتصال‌ها بالای ۸۰٪ سقف | به‌زودی اتصال تازه رد می‌شود | ۱. کدام role بیشترین اتصال را دارد (`pg_stat_activity`). ۲. اندازه‌ی pool ضرب در تعداد Pod (autoscaling بالا رفته؟). ۳. تراکنش‌های `idle in transaction` |
 | Disk | بالای ۸۰٪ | پر شدن دیسک یعنی افتادن دیتابیس | ۱. چه چیزی بزرگ شده: Loki، Prometheus، PostgreSQL، imageها؟ ۲. retention لاگ و metric واقعاً پاک می‌کند؟ ۳. imageهای قدیمی را پاک کن. هرگز فایل دیتابیس را دستی پاک نکن |
 | Certificate | انقضا کمتر از ۱۴ روز | تمدید خودکار کار نکرده | ۱. وضعیت و eventهای Certificate در cert-manager. ۲. دسترسی سرور به صادرکننده و رکورد DNS. ۳. ۱۴ روز وقت داری؛ با آرامش درست کن |
@@ -146,9 +146,14 @@ sum(rate(http_requests_total{job="gateway", code=~"5.."}[5m]))
 # p95 latency per service
 histogram_quantile(0.95, sum by (le, job) (rate(grpc_server_handling_seconds_bucket[10m]))) > 1
 
-# failed payment verifications and outbox lag
+# failed payment verifications
 increase(payments_failed_total[10m]) > 3
+
+# outbox lag above 60s, per service
 max by (job) (outbox_lag_seconds) > 60
+
+# or a relay that is not reporting its lag at all (metric missing)
+absent(outbox_lag_seconds{job="order"})
 ```
 
 <div dir="rtl">
