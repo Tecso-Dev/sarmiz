@@ -2,6 +2,7 @@ package events
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"sync"
@@ -139,7 +140,9 @@ type outboxRow struct {
 // other relays skip locked rows, so two replicas never take the same event.
 // It keeps going past a row that cannot be published, so one bad event does not
 // hold back the rows behind it; the failed row stays unsent and is retried on
-// the next tick. Only the first failure is reported.
+// the next tick. Only the first failure is reported. A timeout stops the batch
+// instead: the broker is not answering, so every other row would wait just as
+// long.
 //
 // It reads the events of every venue on purpose: the outbox is the service's
 // own queue, and no venue's caller can reach this query.
@@ -173,6 +176,13 @@ func (r *Relay) PublishBatch(ctx context.Context) (int, error) {
 				// be sent now. Only the first failure is reported.
 				if publishErr == nil {
 					publishErr = fmt.Errorf("publish %s: %w", row.Subject, err)
+				}
+				// A timeout means the broker does not answer, not that this
+				// row is bad: every other row would wait just as long, so
+				// stop the batch. The rows stay unsent and are retried on
+				// the next tick.
+				if errors.Is(err, context.DeadlineExceeded) {
+					break
 				}
 				continue
 			}

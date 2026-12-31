@@ -18,6 +18,9 @@ type fakePublisher struct {
 	mu   sync.Mutex
 	err  error
 	sent []string
+	// attempts counts every Publish call, so a test can tell how many rows the
+	// batch actually tried.
+	attempts int
 	// failIDs makes Publish fail for exactly those message ids, so a test can
 	// fail chosen rows and let the rest through. Set before the relay runs.
 	failIDs map[string]bool
@@ -28,6 +31,10 @@ type fakePublisher struct {
 }
 
 func (p *fakePublisher) Publish(ctx context.Context, _, msgID string, _ []byte) error {
+	p.mu.Lock()
+	p.attempts++
+	p.mu.Unlock()
+
 	if p.block != nil {
 		p.started <- struct{}{}
 		select {
@@ -147,6 +154,45 @@ func TestIntegrationRelayContinuesPastFailedRow(t *testing.T) {
 	}
 	if n := count(t, pool, unsentQuery); n != 2 {
 		t.Errorf("unsent rows = %d, want 2 (the failed rows stay for retry)", n)
+	}
+}
+
+func TestIntegrationRelayStopsBatchOnPublishTimeout(t *testing.T) {
+	t.Parallel()
+
+	pool := testPool(t)
+	ctx := context.Background()
+
+	base := time.Now()
+	for i := range 4 {
+		addEventAt(t, pool, newTestEvent(t), base.Add(time.Duration(i)*time.Millisecond))
+	}
+
+	// A frozen broker: Publish never answers and waits for its context to end,
+	// so every attempt ends at the publish timeout.
+	publisher := &fakePublisher{started: make(chan struct{}, relayBatchSize), block: make(chan struct{})}
+	relay := NewRelay(pool, publisher, nil)
+
+	start := time.Now()
+	sent, err := relay.PublishBatch(ctx)
+	elapsed := time.Since(start)
+
+	if err == nil {
+		t.Error("PublishBatch() error = nil, want the publish timeout")
+	}
+	if sent != 0 {
+		t.Errorf("PublishBatch() sent = %d, want 0", sent)
+	}
+	// The batch stops at the first timeout instead of making every row wait
+	// its own timeout: four frozen rows cost one timeout, not four.
+	if publisher.attempts != 1 {
+		t.Errorf("publish attempts = %d, want 1", publisher.attempts)
+	}
+	if elapsed > 3*publishTimeout {
+		t.Errorf("PublishBatch took %v, want about one publish timeout (%v)", elapsed, publishTimeout)
+	}
+	if n := count(t, pool, unsentQuery); n != 4 {
+		t.Errorf("unsent rows = %d, want 4", n)
 	}
 }
 
