@@ -148,3 +148,37 @@ func TestIntegrationAddToOutboxFollowsTransaction(t *testing.T) {
 		t.Errorf("row = (%s, %s, %s), want the stored event", id, venueID, subject)
 	}
 }
+
+func TestIntegrationAddToOutboxRejectsInvalidEnvelope(t *testing.T) {
+	t.Parallel()
+
+	pool := testPool(t)
+	ctx := context.Background()
+
+	// "bad type" is the case that proves validation runs: subject has no
+	// database constraint, so without validateEnvelope it would insert.
+	tests := []struct {
+		name  string
+		event Envelope
+	}{
+		{"empty id", Envelope{Type: "sarmiz.order.order.created", VenueID: testVenueID}},
+		{"id is not a uuid", Envelope{ID: "not-a-uuid", Type: "sarmiz.order.order.created", VenueID: testVenueID}},
+		{"bad type", Envelope{ID: testVenueID, Type: "order.created", VenueID: testVenueID}},
+		{"bad venue", Envelope{ID: testVenueID, Type: "sarmiz.order.order.created", VenueID: "venue-1"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := db.InTx(ctx, pool, func(tx pgx.Tx) error {
+				return AddToOutbox(ctx, tx, tt.event)
+			})
+			if err == nil {
+				t.Fatalf("AddToOutbox accepted %q", tt.name)
+			}
+		})
+	}
+
+	if n := count(t, pool, "SELECT count(*) FROM outbox"); n != 0 {
+		t.Fatalf("rows after rejected adds = %d, want 0", n)
+	}
+}

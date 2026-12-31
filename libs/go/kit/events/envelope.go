@@ -67,6 +67,23 @@ func New(eventType, venueID string, data any) (Envelope, error) {
 	}, nil
 }
 
+// validateEnvelope checks the fields every stored event must carry: the type,
+// the id and the venue. New builds envelopes that already satisfy it;
+// AddToOutbox runs it too, so a hand-built envelope cannot reach the database
+// with a bad type, id or venue. Errors never include the data itself.
+func validateEnvelope(e Envelope) error {
+	if !subjectPattern.MatchString(e.Type) {
+		return fmt.Errorf("events: type %q is not sarmiz.<service>.<entity>.<event>", e.Type)
+	}
+	if !uuidPattern.MatchString(e.ID) {
+		return fmt.Errorf("events: %s: id is not a UUID", e.Type)
+	}
+	if !uuidPattern.MatchString(e.VenueID) {
+		return fmt.Errorf("events: %s: venue_id is not a UUID", e.Type)
+	}
+	return nil
+}
+
 // newUUID returns a random (version 4) UUID.
 func newUUID() (string, error) {
 	var b [16]byte

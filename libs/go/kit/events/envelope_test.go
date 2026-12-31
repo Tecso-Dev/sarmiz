@@ -55,6 +55,36 @@ func TestNew(t *testing.T) {
 	}
 }
 
+func TestValidateEnvelope(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		event   Envelope
+		wantErr bool
+	}{
+		{"valid", Envelope{ID: testVenueID, Type: "sarmiz.order.order.created", VenueID: testVenueID}, false},
+		{"underscore entity", Envelope{ID: testVenueID, Type: "sarmiz.order.service_request.created", VenueID: testVenueID}, false},
+		{"bad type", Envelope{ID: testVenueID, Type: "order.created", VenueID: testVenueID}, true},
+		{"wrong prefix", Envelope{ID: testVenueID, Type: "other.order.order.created", VenueID: testVenueID}, true},
+		{"empty id", Envelope{ID: "", Type: "sarmiz.order.order.created", VenueID: testVenueID}, true},
+		{"id is not a uuid", Envelope{ID: "not-a-uuid", Type: "sarmiz.order.order.created", VenueID: testVenueID}, true},
+		{"empty venue", Envelope{ID: testVenueID, Type: "sarmiz.order.order.created", VenueID: ""}, true},
+		{"venue is not a uuid", Envelope{ID: testVenueID, Type: "sarmiz.order.order.created", VenueID: "venue-1"}, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			err := validateEnvelope(tt.event)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("validateEnvelope() error = %v, wantErr %v", err, tt.wantErr)
+			}
+		})
+	}
+}
+
 func TestEnvelopeJSONFieldNames(t *testing.T) {
 	t.Parallel()
 
