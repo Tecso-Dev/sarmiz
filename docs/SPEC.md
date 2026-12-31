@@ -342,6 +342,8 @@ Roles are read from the `mem` claim of the access token. After a membership chan
 
 System jobs that work across all venues (expiring unpaid orders, payment reconciliation, outbox relay) are the only code allowed to query without `venue_id`; each such query carries a comment saying so.
 
+The public `GetOrder` is a documented exception to this rule: it reads one order by `order_id` with no `venue_id`, because the route carries no trusted venue id. The capability is the order UUID plus the `X-Order-Token` hash compared in constant time; a wrong or missing token answers `not_found`, as does a missing order, so ids cannot be probed, and the row's own `venue_id` scopes every later query.
+
 Guests have no account. The browser keeps a random `guest_session_id` and sends it in `X-Guest-Session`; it is used for rate limits and for "my orders on this device". An order is readable only with its `order_token`, a random 128-bit value returned once at creation and stored hashed.
 
 Service-to-service trust in R1: private cluster network plus NetworkPolicy. Only `gateway` and `realtime` are reachable from the ingress. Internal HTTP calls to `ai` carry a shared secret header. Mutual TLS and a service mesh are out of scope for R1.
