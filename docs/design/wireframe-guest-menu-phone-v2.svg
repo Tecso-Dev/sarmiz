@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1940" viewBox="0 0 1600 1940" role="img" aria-labelledby="title desc">
+<title id="title">Sarmiz — Guest Menu Phone Wireframe v2</title>
+<desc id="desc">وایرفریم موبایل منوی مهمان برای W2-WEB-4 با حالت فارسی راست‌به‌چپ، انگلیسی چپ‌به‌راست، فیلتر رژیم و حساسیت، حالت چیزی پیدا نشد، QR نامعتبر، بارگذاری، منوی خالی و خطای شبکه.</desc>
+<defs><style>
+text{font-family:Tahoma,Arial,sans-serif;fill:#333}.bg{fill:#f4f4f4}
+.panel{fill:#fff;stroke:#aaa;stroke-width:2}
+.phone{fill:#fff;stroke:#333;stroke-width:4}.screen{fill:#fff;stroke:#ddd;stroke-width:1}
+.cover{fill:#dedede;stroke:#bbb;stroke-width:1}.theme{fill:#1F6F5C;stroke:#145044;stroke-width:1}
+.sheet{fill:#fff;stroke:#555;stroke-width:1.5}
+.card{fill:#fff;stroke:#999;stroke-width:1.2}.cardoff{fill:#efefef;stroke:#aaa;stroke-width:1.2}
+.chip{fill:#fff;stroke:#777;stroke-width:1.2}.chipon{fill:#1F6F5C;stroke:#145044;stroke-width:1.2}
+.btn2{fill:#fff;stroke:#777;stroke-width:1.2}.dark{fill:#555;stroke:#444;stroke-width:1.2}
+.soft{fill:#f2f2f2;stroke:#ddd;stroke-width:1}.skel{fill:#e3e3e3}
+.line{stroke:#c5c5c5;stroke-width:1.2}
+.h1{font-size:25px;font-weight:bold}.h2{font-size:18px;font-weight:bold}.h3{font-size:14px;font-weight:bold}
+.strong{font-size:11.5px;font-weight:bold}.body{font-size:12px}.small{font-size:10.5px}.label{font-size:10px;fill:#444}
+.tiny{font-size:9px}.muted{fill:#666}.wt{fill:#fff}
+.center{text-anchor:middle}.end{text-anchor:end}
+.rtl{direction:rtl;unicode-bidi:plaintext}.ltr{direction:ltr;unicode-bidi:plaintext}
+</style></defs>
+<rect width="1600" height="1940" class="bg"/>
+<text x="800" y="38" class="h1 center">Sarmiz — Guest Menu Phone Wireframe v2</text>
+<text x="800" y="62" class="small muted center">Low-fidelity • Phone • Persian RTL and English LTR • Review draft for W2-WEB-4</text>
+
+<!-- 1. Main RTL -->
+<rect x="25" y="82" width="500" height="640" rx="14" class="panel"/>
+<text x="275" y="112" class="h2 center">۱. منوی مهمان — فارسی (RTL)</text>
+<g transform="translate(130 140)">
+  <rect x="0" y="0" width="290" height="570" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="550" rx="16" class="screen"/>
+  <rect x="10" y="10" width="270" height="48" class="cover"/>
+  <text x="145" y="39" class="center tiny muted">کاور کسب‌وکار</text>
+  <rect x="10" y="58" width="270" height="58" class="theme"/>
+  <rect x="236" y="69" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="254" y="91" class="center tiny muted">لو</text>
+  <text x="228" y="84" class="rtl wt strong">کافه رز</text>
+  <text x="228" y="101" class="rtl wt tiny">میز ۱۲</text>
+  <rect x="18" y="65" width="86" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+  <text x="61" y="92" class="center small">FA | EN</text>
+
+  <text x="272" y="132" class="rtl label">جست‌وجوی منو</text>
+  <rect x="18" y="138" width="254" height="44" rx="6" class="chip"/>
+  <circle cx="252" cy="158" r="4.5" fill="none" stroke="#777" stroke-width="1.5"/>
+  <line x1="255.5" y1="161.5" x2="260" y2="166" stroke="#777" stroke-width="1.5"/>
+  <text x="240" y="165" class="rtl small muted">مثلاً لاته</text>
+
+  <rect x="18" y="190" width="78" height="44" rx="6" class="btn2"/>
+  <text x="57" y="217" class="center rtl small">فیلتر</text>
+  <rect x="224" y="190" width="48" height="44" rx="22" class="chipon"/>
+  <text x="248" y="217" class="center rtl wt small">همه</text>
+  <rect x="166" y="190" width="52" height="44" rx="22" class="chip"/>
+  <text x="192" y="217" class="center rtl small">قهوه</text>
+  <rect x="116" y="190" width="44" height="44" rx="22" class="chip"/>
+  <text x="138" y="217" class="center rtl small">کیک</text>
+
+  <rect x="18" y="242" width="254" height="108" rx="8" class="card"/>
+  <rect x="206" y="256" width="60" height="60" rx="4" fill="#e7e7e7" stroke="#aaa"/>
+  <text x="236" y="290" class="center tiny muted">عکس</text>
+  <text x="196" y="266" class="rtl strong">لاته</text>
+  <text x="196" y="282" class="rtl tiny muted">اسپرسو و شیر</text>
+  <text x="196" y="300" class="rtl small">۸۵٬۰۰۰ تومان</text>
+  <rect x="152" y="310" width="44" height="20" rx="10" class="theme"/>
+  <text x="174" y="324" class="center rtl wt tiny">محبوب</text>
+  <rect x="112" y="310" width="36" height="20" rx="10" class="chip"/>
+  <text x="130" y="324" class="center rtl tiny">وگان</text>
+
+  <rect x="18" y="358" width="254" height="108" rx="8" class="cardoff"/>
+  <rect x="206" y="372" width="60" height="60" rx="4" fill="#dcdcdc" stroke="#aaa"/>
+  <rect x="212" y="386" width="48" height="20" rx="4" class="dark"/>
+  <text x="236" y="400" class="center rtl wt tiny">تمام شد</text>
+  <text x="196" y="382" class="rtl small muted">کیک هویج</text>
+  <text x="196" y="398" class="rtl tiny muted">با خامه و گردو</text>
+  <text x="196" y="416" class="rtl small muted">۶۵٬۰۰۰ تومان</text>
+  <rect x="132" y="424" width="64" height="20" rx="10" class="chip"/>
+  <text x="164" y="438" class="center rtl tiny">حاوی مغزها</text>
+
+  <text x="145" y="534" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 2. Main LTR -->
+<rect x="545" y="82" width="500" height="640" rx="14" class="panel"/>
+<text x="795" y="112" class="h2 center">2. Guest Menu — English (LTR)</text>
+<g transform="translate(650 140)">
+  <rect x="0" y="0" width="290" height="570" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="550" rx="16" class="screen"/>
+  <rect x="10" y="10" width="270" height="48" class="cover"/>
+  <text x="145" y="39" class="center tiny muted">Business cover</text>
+  <rect x="10" y="58" width="270" height="58" class="theme"/>
+  <rect x="18" y="69" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="36" y="91" class="center tiny muted">logo</text>
+  <text x="62" y="84" class="ltr wt strong">Rose Cafe</text>
+  <text x="62" y="101" class="ltr wt tiny">Table 12</text>
+  <rect x="186" y="65" width="86" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+  <text x="229" y="92" class="center small">EN | FA</text>
+
+  <text x="18" y="132" class="ltr label">Search menu</text>
+  <rect x="18" y="138" width="254" height="44" rx="6" class="chip"/>
+  <circle cx="38" cy="158" r="4.5" fill="none" stroke="#777" stroke-width="1.5"/>
+  <line x1="41.5" y1="161.5" x2="46" y2="166" stroke="#777" stroke-width="1.5"/>
+  <text x="52" y="165" class="ltr small muted">e.g. Latte</text>
+
+  <rect x="200" y="190" width="72" height="44" rx="6" class="btn2"/>
+  <text x="236" y="217" class="center ltr small">Filter</text>
+  <rect x="18" y="190" width="48" height="44" rx="22" class="chipon"/>
+  <text x="42" y="217" class="center ltr wt small">All</text>
+  <rect x="72" y="190" width="64" height="44" rx="22" class="chip"/>
+  <text x="104" y="217" class="center ltr small">Coffee</text>
+  <rect x="142" y="190" width="52" height="44" rx="22" class="chip"/>
+  <text x="168" y="217" class="center ltr small">Cake</text>
+
+  <rect x="18" y="242" width="254" height="108" rx="8" class="card"/>
+  <rect x="26" y="256" width="60" height="60" rx="4" fill="#e7e7e7" stroke="#aaa"/>
+  <text x="56" y="290" class="center tiny muted">photo</text>
+  <text x="94" y="266" class="ltr strong">Latte</text>
+  <text x="94" y="282" class="ltr tiny muted">Espresso &amp; milk</text>
+  <text x="94" y="300" class="ltr small">85,000 Toman</text>
+  <rect x="94" y="310" width="48" height="20" rx="10" class="theme"/>
+  <text x="118" y="324" class="center ltr wt tiny">Popular</text>
+  <rect x="148" y="310" width="38" height="20" rx="10" class="chip"/>
+  <text x="167" y="324" class="center ltr tiny">Vegan</text>
+
+  <rect x="18" y="358" width="254" height="108" rx="8" class="cardoff"/>
+  <rect x="26" y="372" width="60" height="60" rx="4" fill="#dcdcdc" stroke="#aaa"/>
+  <rect x="30" y="386" width="52" height="20" rx="4" class="dark"/>
+  <text x="56" y="400" class="center ltr wt tiny">Sold out</text>
+  <text x="94" y="382" class="ltr small muted">Carrot cake</text>
+  <text x="94" y="398" class="ltr tiny muted">With cream &amp; walnut</text>
+  <text x="94" y="416" class="ltr small muted">65,000 Toman</text>
+  <rect x="94" y="424" width="68" height="20" rx="10" class="chip"/>
+  <text x="128" y="438" class="center ltr tiny">Contains nuts</text>
+
+  <text x="145" y="534" class="center ltr tiny muted">With Sarmiz</text>
+</g>
+
+<!-- 3. Filter sheet -->
+<rect x="1065" y="82" width="510" height="640" rx="14" class="panel"/>
+<text x="1320" y="112" class="h2 center">۳. شیت فیلتر رژیم و حساسیت</text>
+<g transform="translate(1175 140)">
+  <rect x="0" y="0" width="290" height="570" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="550" rx="16" class="screen"/>
+  <rect x="10" y="10" width="270" height="48" class="cover"/>
+  <rect x="10" y="58" width="270" height="58" class="theme"/>
+  <rect x="18" y="138" width="254" height="44" rx="6" class="chip"/>
+  <rect x="18" y="242" width="254" height="108" rx="8" class="card"/>
+  <rect x="10" y="10" width="270" height="550" rx="16" fill="#000" opacity="0.35"/>
+
+  <rect x="10" y="110" width="270" height="450" rx="14" class="sheet"/>
+  <text x="266" y="140" class="rtl h3">فیلترها</text>
+  <rect x="18" y="120" width="44" height="44" rx="6" class="chip"/>
+  <text x="40" y="150" class="center body">×</text>
+
+  <text x="266" y="190" class="rtl label">رژیم غذایی</text>
+  <rect x="150" y="200" width="116" height="44" rx="8" class="chip"/>
+  <text x="208" y="227" class="center rtl small">گیاه‌خواری</text>
+  <rect x="24" y="200" width="116" height="44" rx="8" class="chipon"/>
+  <text x="82" y="227" class="center rtl wt small">وگان</text>
+  <rect x="150" y="252" width="116" height="44" rx="8" class="chipon"/>
+  <text x="208" y="279" class="center rtl wt small">بدون گلوتن</text>
+  <rect x="24" y="252" width="116" height="44" rx="8" class="chip"/>
+  <text x="82" y="279" class="center rtl small">بدون شکر</text>
+  <rect x="150" y="304" width="116" height="44" rx="8" class="chip"/>
+  <text x="208" y="331" class="center rtl small">تند</text>
+  <rect x="24" y="304" width="116" height="44" rx="8" class="chip"/>
+  <text x="82" y="331" class="center rtl small">بدون کافئین</text>
+
+  <text x="266" y="376" class="rtl label">حساسیت‌ها</text>
+  <text x="24" y="376" class="rtl end tiny muted">انتخاب‌شده‌ها حذف می‌شوند</text>
+  <rect x="150" y="386" width="116" height="44" rx="8" class="chip"/>
+  <text x="208" y="413" class="center rtl small">گلوتن</text>
+  <rect x="24" y="386" width="116" height="44" rx="8" class="chip"/>
+  <text x="82" y="413" class="center rtl small">لبنیات</text>
+  <rect x="150" y="438" width="116" height="44" rx="8" class="chipon"/>
+  <text x="208" y="465" class="center rtl wt small">مغزها</text>
+  <rect x="24" y="438" width="116" height="44" rx="8" class="chip"/>
+  <text x="82" y="465" class="center rtl small">تخم‌مرغ</text>
+  <text x="266" y="496" class="rtl tiny muted">… و ۵ مورد دیگر (اسکرول)</text>
+
+  <rect x="148" y="506" width="118" height="44" rx="8" class="theme"/>
+  <text x="207" y="534" class="center rtl wt small">دیدن ۴ مورد</text>
+  <rect x="24" y="506" width="116" height="44" rx="8" class="chip"/>
+  <text x="82" y="534" class="center rtl small">پاک کردن</text>
+</g>
+
+<!-- 4. No results -->
+<rect x="25" y="742" width="500" height="640" rx="14" class="panel"/>
+<text x="275" y="772" class="h2 center">۴. جست‌وجو و فیلتر فعال — «چیزی پیدا نشد»</text>
+<g transform="translate(130 800)">
+  <rect x="0" y="0" width="290" height="570" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="550" rx="16" class="screen"/>
+  <rect x="10" y="10" width="270" height="48" class="cover"/>
+  <text x="145" y="39" class="center tiny muted">کاور کسب‌وکار</text>
+  <rect x="10" y="58" width="270" height="58" class="theme"/>
+  <rect x="236" y="69" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="254" y="91" class="center tiny muted">لو</text>
+  <text x="228" y="84" class="rtl wt strong">کافه رز</text>
+  <text x="228" y="101" class="rtl wt tiny">میز ۱۲</text>
+  <rect x="18" y="65" width="86" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+  <text x="61" y="92" class="center small">FA | EN</text>
+
+  <text x="272" y="132" class="rtl label">جست‌وجوی منو</text>
+  <rect x="18" y="138" width="254" height="44" rx="6" class="chip"/>
+  <rect x="18" y="138" width="44" height="44" rx="6" fill="#f0f0f0" stroke="#bbb"/>
+  <text x="40" y="166" class="center body">×</text>
+  <circle cx="252" cy="158" r="4.5" fill="none" stroke="#777" stroke-width="1.5"/>
+  <line x1="255.5" y1="161.5" x2="260" y2="166" stroke="#777" stroke-width="1.5"/>
+  <text x="236" y="165" class="rtl small">کیک</text>
+
+  <rect x="18" y="190" width="76" height="44" rx="6" class="btn2"/>
+  <text x="56" y="217" class="center rtl small">فیلتر ۲</text>
+  <rect x="102" y="190" width="86" height="44" rx="8" class="chipon"/>
+  <text x="145" y="217" class="center rtl wt small">بدون مغزها ×</text>
+  <rect x="196" y="190" width="76" height="44" rx="8" class="chipon"/>
+  <text x="234" y="217" class="center rtl wt small">وگان ×</text>
+
+  <circle cx="145" cy="310" r="22" fill="none" stroke="#888" stroke-width="1.5"/>
+  <circle cx="142" cy="307" r="7" fill="none" stroke="#888" stroke-width="1.5"/>
+  <line x1="147" y1="312" x2="153" y2="318" stroke="#888" stroke-width="1.5"/>
+  <text x="145" y="362" class="center rtl h3">چیزی پیدا نشد</text>
+  <text x="145" y="388" class="center rtl small muted">با این جست‌وجو و فیلترها</text>
+  <text x="145" y="404" class="center rtl small muted">چیزی پیدا نکردیم.</text>
+  <rect x="152" y="438" width="120" height="44" rx="8" class="theme"/>
+  <text x="212" y="466" class="center rtl wt small">پاک کردن فیلترها</text>
+  <rect x="18" y="438" width="128" height="44" rx="8" class="chip"/>
+  <text x="82" y="466" class="center rtl small">پاک کردن جست‌وجو</text>
+  <text x="145" y="534" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 5. Invalid QR -->
+<rect x="545" y="742" width="500" height="640" rx="14" class="panel"/>
+<text x="795" y="772" class="h2 center">۵. QR نامعتبر یا قدیمی</text>
+<g transform="translate(650 800)">
+  <rect x="0" y="0" width="290" height="570" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="550" rx="16" class="screen"/>
+  <rect x="126" y="42" width="38" height="38" rx="6" fill="#f0f0f0" stroke="#bbb"/>
+  <text x="145" y="65" class="center tiny muted">لو</text>
+  <text x="145" y="98" class="center small muted">سرمیز</text>
+
+  <rect x="105" y="140" width="80" height="80" rx="5" fill="#fff" stroke="#888" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="114" y="149" width="15" height="15" fill="none" stroke="#888" stroke-width="2"/>
+  <rect x="161" y="149" width="15" height="15" fill="none" stroke="#888" stroke-width="2"/>
+  <rect x="114" y="196" width="15" height="15" fill="none" stroke="#888" stroke-width="2"/>
+  <line x1="112" y1="147" x2="178" y2="213" stroke="#888" stroke-width="2"/>
+
+  <text x="145" y="262" class="center rtl h3">این QR دیگر کار نمی‌کند</text>
+  <text x="145" y="292" class="center rtl small muted">از گارسون بخواه</text>
+  <text x="145" y="310" class="center rtl small muted">QR تازه‌ای برایت بیاورد.</text>
+  <text x="145" y="534" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 6. Loading -->
+<rect x="1065" y="742" width="510" height="640" rx="14" class="panel"/>
+<text x="1320" y="772" class="h2 center">۶. حالت بارگذاری (Loading)</text>
+<g transform="translate(1175 800)">
+  <rect x="0" y="0" width="290" height="570" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="550" rx="16" class="screen"/>
+  <rect x="10" y="10" width="270" height="48" class="skel"/>
+  <rect x="10" y="58" width="270" height="58" fill="#d4d4d4"/>
+  <rect x="214" y="126" width="58" height="8" rx="4" class="skel"/>
+  <rect x="18" y="138" width="254" height="44" rx="6" class="skel"/>
+  <rect x="18" y="190" width="78" height="44" rx="6" class="skel"/>
+  <rect x="104" y="190" width="56" height="44" rx="22" class="skel"/>
+  <rect x="166" y="190" width="56" height="44" rx="22" class="skel"/>
+  <rect x="228" y="190" width="44" height="44" rx="22" class="skel"/>
+  <rect x="18" y="250" width="254" height="108" rx="8" class="soft"/>
+  <rect x="206" y="262" width="60" height="60" rx="4" class="skel"/>
+  <rect x="110" y="270" width="80" height="10" rx="4" class="skel"/>
+  <rect x="130" y="288" width="60" height="8" rx="4" class="skel"/>
+  <rect x="120" y="306" width="70" height="10" rx="4" class="skel"/>
+  <rect x="112" y="316" width="78" height="12" rx="6" class="skel"/>
+  <rect x="18" y="368" width="254" height="108" rx="8" class="soft"/>
+  <rect x="206" y="380" width="60" height="60" rx="4" class="skel"/>
+  <rect x="110" y="388" width="80" height="10" rx="4" class="skel"/>
+  <rect x="130" y="406" width="60" height="8" rx="4" class="skel"/>
+  <rect x="120" y="424" width="70" height="10" rx="4" class="skel"/>
+  <text x="145" y="508" class="center rtl small muted">در حال آماده شدن منو...</text>
+  <text x="145" y="534" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 7. Empty menu -->
+<rect x="25" y="1402" width="500" height="500" rx="14" class="panel"/>
+<text x="275" y="1432" class="h2 center">۷. منوی خالی (Empty)</text>
+<g transform="translate(130 1450)">
+  <rect x="0" y="0" width="290" height="430" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="410" rx="16" class="screen"/>
+  <rect x="10" y="10" width="270" height="48" class="cover"/>
+  <text x="145" y="39" class="center tiny muted">کاور کسب‌وکار</text>
+  <rect x="10" y="58" width="270" height="58" class="theme"/>
+  <rect x="236" y="69" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="254" y="91" class="center tiny muted">لو</text>
+  <text x="228" y="84" class="rtl wt strong">کافه رز</text>
+  <text x="228" y="101" class="rtl wt tiny">میز ۱۲</text>
+  <rect x="18" y="65" width="86" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+  <text x="61" y="92" class="center small">FA | EN</text>
+
+  <circle cx="145" cy="198" r="20" fill="none" stroke="#888" stroke-width="1.5"/>
+  <line x1="132" y1="225" x2="158" y2="225" stroke="#888" stroke-width="1.5"/>
+  <text x="145" y="272" class="center rtl h3">این منو هنوز آیتمی ندارد</text>
+  <text x="145" y="300" class="center rtl small muted">از صاحب کسب‌وکار بخواه</text>
+  <text x="145" y="318" class="center rtl small muted">منو را کامل کند.</text>
+  <text x="145" y="402" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 8. Network error -->
+<rect x="545" y="1402" width="500" height="500" rx="14" class="panel"/>
+<text x="795" y="1432" class="h2 center">۸. خطای شبکه (Error)</text>
+<g transform="translate(650 1450)">
+  <rect x="0" y="0" width="290" height="430" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="410" rx="16" class="screen"/>
+  <rect x="10" y="10" width="270" height="48" class="cover"/>
+  <text x="145" y="39" class="center tiny muted">کاور کسب‌وکار</text>
+  <rect x="10" y="58" width="270" height="58" class="theme"/>
+  <rect x="236" y="69" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="254" y="91" class="center tiny muted">لو</text>
+  <text x="228" y="84" class="rtl wt strong">کافه رز</text>
+  <text x="228" y="101" class="rtl wt tiny">میز ۱۲</text>
+  <rect x="18" y="65" width="86" height="44" rx="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+  <text x="61" y="92" class="center small">FA | EN</text>
+
+  <circle cx="145" cy="176" r="20" fill="none" stroke="#888" stroke-width="2"/>
+  <line x1="145" y1="166" x2="145" y2="182" stroke="#888" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="145" cy="188" r="1.8" fill="#888"/>
+  <text x="145" y="236" class="center rtl h3">اینترنت قطع شد</text>
+  <text x="145" y="262" class="center rtl small muted">دوباره امتحان کن.</text>
+  <rect x="70" y="286" width="150" height="44" rx="8" class="theme"/>
+  <text x="145" y="314" class="center rtl wt small">تلاش دوباره</text>
+  <text x="145" y="402" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 9. Notes -->
+<rect x="1065" y="1402" width="510" height="500" rx="14" class="panel"/>
+<text x="1320" y="1432" class="h2 center">۹. یادداشت‌ها و تصمیم‌های پیشنهادی</text>
+<text x="1545" y="1466" class="rtl small">• رنگ کسب‌وکار (theme_color) در سربرگ، دسته‌ی فعال و دکمه‌هاست؛</text>
+<text x="1545" y="1489" class="rtl small">  رنگ متن روی آن خودکار تیره یا روشن انتخاب می‌شود.</text>
+<text x="1545" y="1512" class="rtl small">• همه‌ی کنترل‌های لمسی دست‌کم ۴۴×۴۴ پیکسل؛ focus دیدنی؛</text>
+<text x="1545" y="1535" class="rtl small">  هر ورودی label واقعی دارد (placeholder جای label نیست).</text>
+<text x="1545" y="1558" class="rtl small">• قیمت‌ها از price_rial با Intl.NumberFormat به تومان نمایش داده می‌شوند.</text>
+<text x="1545" y="1581" class="rtl small">• جست‌وجو و فیلتر رژیم/حساسیت فقط روی همان منو در مرورگر؛</text>
+<text x="1545" y="1604" class="rtl small">  بدون درخواست تازه؛ ی/ي و ک/ك یکسان دیده می‌شوند.</text>
+<text x="1545" y="1627" class="rtl small">• «با سرمیز» فقط پایین صفحه؛ هویت کسب‌وکار در سربرگ جلوتر است.</text>
+<text x="1545" y="1650" class="rtl small">• زبان‌ها فقط enabled_locales؛ جهت از زبان می‌آید:</text>
+<text x="1545" y="1673" class="rtl small">  fa/ar/ckb/azb راست‌به‌چپ، en چپ‌به‌راست.</text>
+<text x="1545" y="1696" class="rtl small">• پیشنهاد: برچسب‌های رابط برای ar/ckb/azb فارسی و RTL باشد.</text>
+<text x="1545" y="1719" class="rtl small">• /m/:slug همان منو بدون برچسب میز و بدون دکمه‌ی سفارش است.</text>
+<text x="1545" y="1742" class="rtl small">• دکمه‌ی سبد خرید و افزودن به سبد در W3-WEB-1 (هفته‌ی ۳) می‌آید.</text>
+<text x="1545" y="1765" class="rtl small">• عکس‌ها با srcset ۳۲۰/۸۰۰/۱۶۰۰، ابعاد ثابت و lazy؛ متن آیتم</text>
+<text x="1545" y="1788" class="rtl small">  با dir=auto و حداکثر ۲ خط. QR نامعتبر پیام «این QR دیگر کار نمی‌کند» دارد؛</text>
+<text x="1545" y="1811" class="rtl small">  چون هویت کسب‌وکار معلوم نیست، صفحه‌ی خنثی با نام سرمیز پیشنهاد است.</text>
+<text x="1545" y="1834" class="rtl small">• سؤال منتور: زبان رابط ar/ckb/azb، برندینگ صفحه‌ی QR نامعتبر،</text>
+<text x="1545" y="1857" class="rtl small">  و متن چیپ‌های فیلتر رژیم/حساسیت.</text>
+
+<text x="800" y="1922" class="tiny muted center">Review draft v2 for W2-WEB-4 · v1 remains the approved reference until mentor approves v2</text>
+</svg>
