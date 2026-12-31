@@ -35,7 +35,7 @@ final-guest-menu-phone-v1.png
 
 ## ۳. صفحه‌هایی که wireframe لازم دارند
 
-وایرفریم‌های محدوده‌ی `W1-WEB-3` ساخته شده‌اند:
+وایرفریم‌های محدوده‌ی `W1-WEB-3` و `W2-WEB-3` ساخته شده‌اند:
 
 - [x] منوی مهمان (<span dir="ltr">`/t/:qrToken`</span>)
   - [wireframe-guest-menu-phone-v1.svg](wireframe-guest-menu-phone-v1.svg)
@@ -49,10 +49,14 @@ final-guest-menu-phone-v1.png
   - [wireframe-menu-editor-desktop-v1.svg](wireframe-menu-editor-desktop-v1.svg)
 - [x] صفحه‌ی آشپزخانه (<span dir="ltr">`/panel/kitchen`</span>)
   - [wireframe-kitchen-tablet-v1.svg](wireframe-kitchen-tablet-v1.svg)
+- [x] صفحه‌ی میزها و QR در پنل
+  - [wireframe-tables-qr-desktop-v1.svg](wireframe-tables-qr-desktop-v1.svg)
+- [x] برگه‌ی چاپ QR روی کاغذ A4
+  - [wireframe-qr-print-desktop-v1.svg](wireframe-qr-print-desktop-v1.svg)
 
-هر شش وایرفریم شامل حالت‌های اصلی، بارگذاری، خالی و خطا هستند. منوی مهمان نیز در دو زبان فارسی (RTL) و انگلیسی (LTR) طراحی شده است.
+وایرفریم‌ها شامل حالت‌های اصلی، بارگذاری، خالی و خطا هستند؛ برای صفحه‌ی میزها پنجره‌ی تأیید ساخت دوباره‌ی QR و برای برگه‌ی چاپ حالت خطای تصویر QR هم کشیده شده است. منوی مهمان نیز در دو زبان فارسی (RTL) و انگلیسی (LTR) طراحی شده است.
 
-**وضعیت تأیید:** وایرفریم‌ها آماده‌ی بررسی و تأیید منتور هستند. تیک‌های بالا به معنی تکمیل طراحی هستند، نه تأیید منتور.
+**وضعیت تأیید:** وایرفریم‌ها آماده‌ی بررسی و تأیید منتور هستند. تیک‌های بالا به معنی تکمیل طراحی هستند، نه تأیید منتور. صفحه‌ی میزها و QR و برگه‌ی چاپ تا تأیید منتور ساخته نمی‌شوند.
 
 ## ۴. تأیید منتور
 

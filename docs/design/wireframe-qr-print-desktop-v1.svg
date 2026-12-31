@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1540" viewBox="0 0 1600 1540" role="img" aria-labelledby="title desc">
+<title id="title">Sarmiz — QR Print Sheet Desktop Wireframe v1</title>
+<desc id="desc">وایرفریم دسکتاپ برگه‌ی چاپ QR روی کاغذ A4 با حالت اصلی، بارگذاری، بدون میز فعال و خطای تصویر QR.</desc>
+<defs><style>
+text{font-family:Tahoma,Arial,sans-serif;fill:#333}.bg{fill:#f4f4f4}.panel{fill:#fff;stroke:#aaa;stroke-width:2}
+.shell{fill:#fff;stroke:#888;stroke-width:1.5}.workspace{fill:#fafafa;stroke:#ddd;stroke-width:1}
+.card{fill:#fff;stroke:#bbb;stroke-width:1.2}.soft{fill:#f0f0f0;stroke:#c8c8c8;stroke-width:1}
+.btn{fill:#e7e7e7;stroke:#777;stroke-width:1.2}.outline{fill:#fff;stroke:#888;stroke-width:1.2}
+.sheet{fill:#fff;stroke:#555;stroke-width:1.5}.cut{fill:none;stroke:#999;stroke-width:1;stroke-dasharray:5 4}
+.line{stroke:#c5c5c5;stroke-width:1.2}.skel{fill:#e5e5e5}
+.h1{font-size:25px;font-weight:bold}.h2{font-size:18px;font-weight:bold}.h3{font-size:14px;font-weight:bold}
+.body{font-size:13px}.small{font-size:11px}.tiny{font-size:10px}.muted{fill:#666}.error{fill:#8b2c2c}
+.center{text-anchor:middle}.rtl{direction:rtl;unicode-bidi:plaintext}
+</style></defs>
+<rect width="1600" height="1540" class="bg"/>
+<text x="800" y="38" class="h1 center">Sarmiz — QR Print Sheet Desktop Wireframe v1</text>
+<text x="800" y="62" class="small muted center">Low-fidelity • Desktop • Persian RTL • Review draft</text>
+
+<!-- Main print preview -->
+<rect x="25" y="82" width="1550" height="720" rx="14" class="panel"/>
+<text x="800" y="112" class="h2 center">۱. حالت اصلی — پیش‌نمایش چاپ (Print Preview)</text>
+<rect x="48" y="130" width="1504" height="660" rx="8" class="shell"/>
+<rect x="48" y="130" width="1504" height="66" fill="#fafafa" stroke="#ccc"/>
+<text x="1528" y="170" class="h2 rtl">پیش‌نمایش چاپ QR</text>
+<text x="1240" y="170" class="body muted rtl">کافه سرمیز</text>
+<rect x="78" y="141" width="150" height="44" rx="5" class="btn"/><text x="153" y="169" class="small center rtl">چاپ</text>
+<rect x="242" y="141" width="178" height="44" rx="5" class="outline"/><text x="331" y="169" class="small center rtl">برگشت به میزها</text>
+<text x="600" y="170" class="small muted rtl">۳ میز فعال</text>
+<rect x="48" y="196" width="1504" height="594" class="workspace"/>
+
+<!-- Help panel -->
+<rect x="72" y="226" width="340" height="500" rx="8" class="card"/>
+<text x="392" y="262" class="h2 rtl">راهنمای چاپ</text>
+<line x1="90" y1="276" x2="394" y2="276" class="line"/>
+<text x="392" y="308" class="body rtl">روی هر برگه‌ی A4 چند کارت QR چاپ می‌شود.</text>
+<text x="392" y="338" class="body rtl">هر کارت نام کسب‌وکار، لوگو، QR و برچسب میز دارد.</text>
+<text x="392" y="368" class="body rtl">نوار پنل، منو و دکمه‌ها در چاپ دیده نمی‌شوند.</text>
+<text x="392" y="398" class="body rtl">فقط میزهای فعال چاپ می‌شوند.</text>
+<text x="392" y="428" class="body rtl">اندازه‌ی کارت و متن زیر QR قابل تغییر نیست (پیش‌نهاد).</text>
+<text x="392" y="458" class="body rtl">کارت‌ها با خط برش از هم جدا می‌شوند.</text>
+<line x1="90" y1="482" x2="394" y2="482" class="line"/>
+<text x="392" y="512" class="h3 rtl">۳ میز فعال</text>
+<text x="392" y="538" class="small muted rtl">میز ۱، میز ۲، تراس ۱</text>
+<text x="392" y="574" class="small muted rtl">پیش‌نمایش دقیقاً همان چیدمان چاپ است.</text>
+<line x1="92" y1="620" x2="174" y2="620" class="cut"/><text x="184" y="624" class="tiny muted rtl">خط برش</text>
+
+<!-- A4 preview sheet -->
+<text x="980" y="216" class="tiny muted center rtl">برگه‌ی A4 — ۲ ستون در هر برگه</text>
+<rect x="788" y="226" width="384" height="544" class="sheet"/>
+
+<!-- Card 1: table 1 (right top) -->
+<g transform="translate(988 262)">
+<rect x="-5" y="-5" width="174" height="224" class="cut"/>
+<rect x="0" y="0" width="164" height="214" rx="4" class="sheet"/>
+<text x="82" y="28" class="h3 center rtl">کافه سرمیز</text>
+<rect x="130" y="8" width="22" height="22" rx="4" class="outline"/><text x="141" y="23" class="tiny center muted">لو</text>
+<rect x="42" y="40" width="80" height="80" rx="2" class="outline"/>
+<rect x="47" y="45" width="15" height="15" fill="none" stroke="#777" stroke-width="2"/><rect x="52" y="50" width="6" height="6" fill="#777"/>
+<rect x="102" y="45" width="15" height="15" fill="none" stroke="#777" stroke-width="2"/><rect x="107" y="50" width="6" height="6" fill="#777"/>
+<rect x="47" y="100" width="15" height="15" fill="none" stroke="#777" stroke-width="2"/><rect x="52" y="105" width="6" height="6" fill="#777"/>
+<path d="M68 54 H90 M68 63 H82 M68 72 H90 M68 81 H76 M68 90 H90 M68 99 H82 M68 108 H90 M94 63 H100 M94 72 H98 M94 81 H100 M94 99 H100 M94 108 H98" stroke="#777" stroke-width="1.5"/>
+<text x="82" y="148" class="h3 center rtl">میز ۱</text>
+<text x="82" y="170" class="tiny center muted rtl">برای دیدن منو اسکن کن</text>
+</g>
+
+<!-- Card 2: table 2 (left top) -->
+<g transform="translate(808 262)">
+<rect x="-5" y="-5" width="174" height="224" class="cut"/>
+<rect x="0" y="0" width="164" height="214" rx="4" class="sheet"/>
+<text x="82" y="28" class="h3 center rtl">کافه سرمیز</text>
+<rect x="130" y="8" width="22" height="22" rx="4" class="outline"/><text x="141" y="23" class="tiny center muted">لو</text>
+<rect x="42" y="40" width="80" height="80" rx="2" class="outline"/>
+<rect x="47" y="45" width="15" height="15" fill="none" stroke="#777" stroke-width="2"/><rect x="52" y="50" width="6" height="6" fill="#777"/>
+<rect x="102" y="45" width="15" height="15" fill="none" stroke="#777" stroke-width="2"/><rect x="107" y="50" width="6" height="6" fill="#777"/>
+<rect x="47" y="100" width="15" height="15" fill="none" stroke="#777" stroke-width="2"/><rect x="52" y="105" width="6" height="6" fill="#777"/>
+<path d="M68 54 H90 M68 63 H82 M68 72 H90 M68 81 H76 M68 90 H90 M68 99 H82 M68 108 H90 M94 63 H100 M94 72 H98 M94 81 H100 M94 99 H100 M94 108 H98" stroke="#777" stroke-width="1.5"/>
+<text x="82" y="148" class="h3 center rtl">میز ۲</text>
+<text x="82" y="170" class="tiny center muted rtl">برای دیدن منو اسکن کن</text>
+</g>
+
+<!-- Card 3: terrace 1 (right bottom) -->
+<g transform="translate(988 492)">
+<rect x="-5" y="-5" width="174" height="224" class="cut"/>
+<rect x="0" y="0" width="164" height="214" rx="4" class="sheet"/>
+<text x="82" y="28" class="h3 center rtl">کافه سرمیز</text>
+<rect x="130" y="8" width="22" height="22" rx="4" class="outline"/><text x="141" y="23" class="tiny center muted">لو</text>
+<rect x="42" y="40" width="80" height="80" rx="2" class="outline"/>
+<rect x="47" y="45" width="15" height="15" fill="none" stroke="#777" stroke-width="2"/><rect x="52" y="50" width="6" height="6" fill="#777"/>
+<rect x="102" y="45" width="15" height="15" fill="none" stroke="#777" stroke-width="2"/><rect x="107" y="50" width="6" height="6" fill="#777"/>
+<rect x="47" y="100" width="15" height="15" fill="none" stroke="#777" stroke-width="2"/><rect x="52" y="105" width="6" height="6" fill="#777"/>
+<path d="M68 54 H90 M68 63 H82 M68 72 H90 M68 81 H76 M68 90 H90 M68 99 H82 M68 108 H90 M94 63 H100 M94 72 H98 M94 81 H100 M94 99 H100 M94 108 H98" stroke="#777" stroke-width="1.5"/>
+<text x="82" y="148" class="h3 center rtl">تراس ۱</text>
+<text x="82" y="170" class="tiny center muted rtl">برای دیدن منو اسکن کن</text>
+</g>
+
+<!-- Print output -->
+<rect x="25" y="822" width="1550" height="320" rx="14" class="panel"/>
+<text x="800" y="852" class="h2 center">۲. خروجی چاپ — فقط کارت‌ها (Print-only Output)</text>
+<rect x="48" y="870" width="1504" height="252" rx="8" class="shell"/>
+<rect x="82" y="886" width="154" height="218" class="sheet"/>
+<line x1="159" y1="888" x2="159" y2="1102" class="cut"/>
+<line x1="84" y1="993" x2="234" y2="993" class="cut"/>
+<!-- mini card 1 -->
+<rect x="162" y="900" width="60" height="88" rx="2" class="outline"/>
+<text x="192" y="911" class="tiny center rtl">کافه</text>
+<rect x="181" y="917" width="22" height="22" rx="1" fill="none" stroke="#777"/>
+<rect x="185" y="921" width="5" height="5" fill="#777"/><rect x="194" y="921" width="5" height="5" fill="#777"/><rect x="185" y="930" width="5" height="5" fill="#777"/>
+<text x="192" y="956" class="tiny center rtl">میز ۱</text>
+<line x1="174" y1="966" x2="210" y2="966" class="line"/>
+<!-- mini card 2 -->
+<rect x="96" y="900" width="60" height="88" rx="2" class="outline"/>
+<text x="126" y="911" class="tiny center rtl">کافه</text>
+<rect x="115" y="917" width="22" height="22" rx="1" fill="none" stroke="#777"/>
+<rect x="119" y="921" width="5" height="5" fill="#777"/><rect x="128" y="921" width="5" height="5" fill="#777"/><rect x="119" y="930" width="5" height="5" fill="#777"/>
+<text x="126" y="956" class="tiny center rtl">میز ۲</text>
+<line x1="108" y1="966" x2="144" y2="966" class="line"/>
+<!-- mini card 3 -->
+<rect x="162" y="999" width="60" height="88" rx="2" class="outline"/>
+<text x="192" y="1010" class="tiny center rtl">کافه</text>
+<rect x="181" y="1016" width="22" height="22" rx="1" fill="none" stroke="#777"/>
+<rect x="185" y="1020" width="5" height="5" fill="#777"/><rect x="194" y="1020" width="5" height="5" fill="#777"/><rect x="185" y="1029" width="5" height="5" fill="#777"/>
+<text x="192" y="1055" class="tiny center rtl">تراس ۱</text>
+<line x1="174" y1="1065" x2="210" y2="1065" class="line"/>
+
+<text x="1520" y="914" class="h3 rtl">در خروجی چاپ چه چیزی دیده می‌شود؟</text>
+<text x="1520" y="948" class="body rtl">فقط برگه‌ی A4 و کارت‌ها؛ نوار پنل، منوی کنار، دکمه‌ها و پیام‌های رابط چاپ نمی‌شوند.</text>
+<text x="1520" y="980" class="body rtl">هر کارت نام کسب‌وکار، جایگاه لوگو، تصویر QR سرور و برچسب میز را دارد.</text>
+<text x="1520" y="1012" class="body rtl">کارت‌ها دو ستونه‌اند و بین دو برگه نمی‌شکنند؛ خط‌چین‌ها جای برش را نشان می‌دهند.</text>
+<text x="1520" y="1044" class="body rtl">میزهای غیرفعال در برگه نیستند؛ با فعال‌سازی دوباره همان میز برمی‌گردد.</text>
+<text x="1520" y="1078" class="small muted rtl">پیش‌نهاد v1 برای تأیید منتور: ۴ کارت در هر برگه‌ی A4 (۲ ستون × ۲ ردیف)، اندازه‌ی کارت ثابت و متن زیر QR ثابت.</text>
+<text x="420" y="1112" class="tiny muted rtl">خط‌چین = جای برش</text>
+
+<!-- Loading -->
+<rect x="25" y="1162" width="495" height="310" rx="13" class="panel"/>
+<text x="272" y="1192" class="h2 center">۳. حالت بارگذاری (Loading)</text>
+<rect x="45" y="1210" width="455" height="238" rx="7" class="shell"/>
+<rect x="202" y="1228" width="140" height="198" class="outline"/>
+<rect x="214" y="1240" width="55" height="80" rx="3" class="skel"/>
+<rect x="275" y="1240" width="55" height="80" rx="3" class="skel"/>
+<rect x="214" y="1328" width="55" height="80" rx="3" class="skel"/>
+<rect x="275" y="1328" width="55" height="80" rx="3" class="skel"/>
+<text x="272" y="1442" class="tiny center muted rtl">در حال آماده‌سازی برگه‌ی چاپ...</text>
+
+<!-- Empty -->
+<rect x="552" y="1162" width="495" height="310" rx="13" class="panel"/>
+<text x="799" y="1192" class="h2 center">۴. حالت بدون میز فعال (Empty)</text>
+<rect x="572" y="1210" width="455" height="238" rx="7" class="shell"/>
+<rect x="742" y="1228" width="114" height="78" rx="5" fill="none" stroke="#888" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="760" y="1242" width="30" height="30" class="outline"/>
+<text x="799" y="1292" class="tiny center muted rtl">QR</text>
+<text x="799" y="1340" class="body center rtl">هنوز میز فعالی برای چاپ نداری</text>
+<text x="799" y="1364" class="tiny center muted rtl">اول یک میز بساز و فعالش کن.</text>
+<rect x="682" y="1384" width="234" height="44" rx="5" class="btn"/><text x="799" y="1412" class="small center rtl">رفتن به میزها</text>
+
+<!-- Error -->
+<rect x="1079" y="1162" width="496" height="310" rx="13" class="panel"/>
+<text x="1327" y="1192" class="h2 center">۵. خطا در تصویر QR (Error)</text>
+<rect x="1099" y="1210" width="456" height="238" rx="7" class="shell"/>
+<circle cx="1327" cy="1256" r="18" fill="none" stroke="#888" stroke-width="2"/><path d="M1327 1245 V1258 M1327 1265 V1269" stroke="#888" stroke-width="2.5" stroke-linecap="round"/>
+<text x="1327" y="1308" class="body center rtl">تصویر QR میز ۲ دریافت نشد</text>
+<text x="1327" y="1330" class="tiny center muted rtl">اتصال را بررسی کن و دوباره تلاش کن.</text>
+<rect x="1232" y="1348" width="190" height="44" rx="5" class="btn"/><text x="1327" y="1376" class="small center rtl">تلاش دوباره</text>
+<text x="1327" y="1414" class="tiny center muted rtl">چاپ تا آماده‌شدن همه‌ی QRها غیرفعال است.</text>
+
+<text x="800" y="1502" class="tiny muted center">Notes: Print uses CSS @media print on an A4 sheet: only cards are visible, with no panel chrome, navigation, buttons or toasts. QR images come from GetTableQr; the app never draws QR codes.</text>
+<text x="800" y="1520" class="tiny muted center">Proposal for mentor approval: fixed QR card (business name, logo, server QR image, table label, fixed caption), 2x2 cards per A4 sheet, no customization controls in v1. All controls are at least 44px high.</text>
+</svg>
