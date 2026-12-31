@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1580" viewBox="0 0 1600 1580" role="img" aria-labelledby="title desc">
+<title id="title">Sarmiz — Guest Cart and Checkout Phone Wireframe v2</title>
+<desc id="desc">وایرفریم موبایل سبد خرید و ثبت سفارش مهمان برای W3-WEB-1 با حالت‌های فارسی راست‌به‌چپ و انگلیسی چپ‌به‌راست، بارگذاری، سبد خالی، قلم ناموجود یا خارج از زمان سرویس، محدودیت نرخ با Retry-After و خطای شبکه با تلاش دوباره‌ی idempotent.</desc>
+<defs><style>
+text{font-family:Tahoma,Arial,sans-serif;fill:#333}.bg{fill:#f4f4f4}
+.panel{fill:#fff;stroke:#aaa;stroke-width:2}
+.phone{fill:#fff;stroke:#333;stroke-width:4}.screen{fill:#fff;stroke:#ddd;stroke-width:1}
+.cover{fill:#dedede;stroke:#bbb;stroke-width:1}.theme{fill:#1F6F5C;stroke:#145044;stroke-width:1}
+.card{fill:#fff;stroke:#999;stroke-width:1.2}.cardoff{fill:#efefef;stroke:#aaa;stroke-width:1.2}
+.flagged{fill:#fff;stroke:#B42318;stroke-width:1.6}
+.badgeBad{fill:#B42318;stroke:#8f1b13;stroke-width:1}
+.chip{fill:#fff;stroke:#777;stroke-width:1.2}.bad{fill:#fff;stroke:#B42318;stroke-width:1.6}
+.soft{fill:#f2f2f2;stroke:#ddd;stroke-width:1}.skel{fill:#e3e3e3}
+.disabled{fill:#e0e0e0;stroke:#aaa;stroke-width:1.2}
+.line{stroke:#c5c5c5;stroke-width:1.2}
+.h1{font-size:25px;font-weight:bold}.h2{font-size:18px;font-weight:bold}.h3{font-size:14px;font-weight:bold}
+.rdname{font-size:13px;font-weight:bold}.price{font-size:12px;font-weight:bold}
+.strong{font-size:11.5px;font-weight:bold}.body{font-size:12px}.small{font-size:10.5px}.label{font-size:10px;fill:#444}
+.tiny{font-size:9px}.note{font-size:10px}.muted{fill:#555}.wt{fill:#fff}.err{fill:#B42318}
+.center{text-anchor:middle}.end{text-anchor:end}
+.rtl{direction:rtl;unicode-bidi:plaintext}.ltr{direction:ltr;unicode-bidi:plaintext}
+</style></defs>
+<rect width="1600" height="1580" class="bg"/>
+<text x="800" y="38" class="h1 center">Sarmiz — Guest Cart and Checkout Phone Wireframe v2</text>
+<text x="800" y="62" class="small muted center">Low-fidelity • Phone • Counter payment only • 44 px touch targets • Review draft for W3-WEB-1</text>
+
+<!-- 1. Main RTL -->
+<rect x="20" y="82" width="380" height="710" rx="14" class="panel"/>
+<text x="210" y="112" class="h2 center">۱. سبد خرید — فارسی (RTL)</text>
+<g transform="translate(65 140)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="248" y="43" class="center body">→</text>
+  <text x="145" y="41" class="center rtl strong">سبد خرید</text>
+
+  <rect x="10" y="64" width="270" height="48" class="theme"/>
+  <rect x="234" y="70" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="252" y="92" class="center tiny muted">لو</text>
+  <text x="226" y="85" class="rtl wt strong">کافه رز</text>
+  <text x="226" y="102" class="rtl wt tiny">میز ۱۲ · از طریق QR</text>
+
+  <!-- Item 1 -->
+  <rect x="20" y="122" width="250" height="112" rx="8" class="card"/>
+  <rect x="26" y="132" width="42" height="42" rx="4" class="cover"/>
+  <text x="47" y="158" class="center tiny muted">عکس</text>
+  <text x="266" y="142" class="rtl rdname">پاستا آلفردو</text>
+  <text x="266" y="158" class="rtl tiny muted">اندازه بزرگ · پنیر اضافه</text>
+  <text x="266" y="176" class="rtl price">۳۲۰٬۰۰۰ تومان</text>
+  <rect x="26" y="184" width="44" height="44" rx="7" class="chip"/>
+  <text x="48" y="213" class="center body">−</text>
+  <rect x="74" y="184" width="40" height="44" rx="7" class="soft"/>
+  <text x="94" y="213" class="center small">۱</text>
+  <rect x="118" y="184" width="44" height="44" rx="7" class="chip"/>
+  <text x="140" y="213" class="center body">+</text>
+  <rect x="166" y="184" width="44" height="44" rx="7" class="chip"/>
+  <text x="188" y="211" class="center rtl tiny">حذف</text>
+
+  <!-- Item 2 -->
+  <rect x="20" y="242" width="250" height="112" rx="8" class="card"/>
+  <rect x="26" y="252" width="42" height="42" rx="4" class="cover"/>
+  <text x="47" y="278" class="center tiny muted">عکس</text>
+  <text x="266" y="262" class="rtl rdname">لیموناد</text>
+  <text x="266" y="278" class="rtl tiny muted">بدون یخ</text>
+  <text x="266" y="296" class="rtl price">۸۰٬۰۰۰ تومان</text>
+  <rect x="26" y="304" width="44" height="44" rx="7" class="chip"/>
+  <text x="48" y="333" class="center body">−</text>
+  <rect x="74" y="304" width="40" height="44" rx="7" class="soft"/>
+  <text x="94" y="333" class="center small">۱</text>
+  <rect x="118" y="304" width="44" height="44" rx="7" class="chip"/>
+  <text x="140" y="333" class="center body">+</text>
+  <rect x="166" y="304" width="44" height="44" rx="7" class="chip"/>
+  <text x="188" y="331" class="center rtl tiny">حذف</text>
+
+  <text x="270" y="374" class="rtl label">یادداشت سفارش (اختیاری)</text>
+  <rect x="20" y="380" width="250" height="48" rx="8" class="chip"/>
+  <text x="266" y="408" class="rtl small muted">مثلاً بدون پیاز</text>
+
+  <rect x="20" y="436" width="250" height="66" rx="8" class="soft"/>
+  <text x="266" y="458" class="rtl strong">جمع تقریبی: ۴۰۰٬۰۰۰ تومان</text>
+  <text x="266" y="474" class="rtl tiny muted">مبلغ نهایی پس از ثبت از سرور می‌آید.</text>
+  <text x="266" y="492" class="rtl tiny">پرداخت: پای صندوق</text>
+
+  <rect x="20" y="514" width="250" height="44" rx="8" class="theme"/>
+  <text x="145" y="542" class="center rtl wt small">ثبت سفارش</text>
+  <text x="145" y="596" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 2. Main LTR -->
+<rect x="410" y="82" width="380" height="710" rx="14" class="panel"/>
+<text x="600" y="112" class="h2 center">2. Cart — English (LTR)</text>
+<g transform="translate(455 140)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="20" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="42" y="43" class="center body">←</text>
+  <text x="145" y="41" class="center ltr strong">Cart</text>
+
+  <rect x="10" y="64" width="270" height="48" class="theme"/>
+  <rect x="20" y="70" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="38" y="92" class="center tiny muted">logo</text>
+  <text x="64" y="85" class="ltr wt strong">Rose Cafe</text>
+  <text x="64" y="102" class="ltr wt tiny">Table 12 · via QR</text>
+
+  <!-- Item 1 -->
+  <rect x="20" y="122" width="250" height="112" rx="8" class="card"/>
+  <rect x="26" y="132" width="42" height="42" rx="4" class="cover"/>
+  <text x="47" y="158" class="center tiny muted">photo</text>
+  <text x="76" y="142" class="ltr rdname">Pasta Alfredo</text>
+  <text x="76" y="158" class="ltr tiny muted">Large · Extra cheese</text>
+  <text x="76" y="176" class="ltr price">320,000 Toman</text>
+  <rect x="26" y="184" width="44" height="44" rx="7" class="chip"/>
+  <text x="48" y="213" class="center body">−</text>
+  <rect x="74" y="184" width="40" height="44" rx="7" class="soft"/>
+  <text x="94" y="213" class="center small">1</text>
+  <rect x="118" y="184" width="44" height="44" rx="7" class="chip"/>
+  <text x="140" y="213" class="center body">+</text>
+  <rect x="166" y="184" width="44" height="44" rx="7" class="chip"/>
+  <text x="188" y="211" class="center ltr tiny">Remove</text>
+
+  <!-- Item 2 -->
+  <rect x="20" y="242" width="250" height="112" rx="8" class="card"/>
+  <rect x="26" y="252" width="42" height="42" rx="4" class="cover"/>
+  <text x="47" y="278" class="center tiny muted">photo</text>
+  <text x="76" y="262" class="ltr rdname">Lemonade</text>
+  <text x="76" y="278" class="ltr tiny muted">No ice</text>
+  <text x="76" y="296" class="ltr price">80,000 Toman</text>
+  <rect x="26" y="304" width="44" height="44" rx="7" class="chip"/>
+  <text x="48" y="333" class="center body">−</text>
+  <rect x="74" y="304" width="40" height="44" rx="7" class="soft"/>
+  <text x="94" y="333" class="center small">1</text>
+  <rect x="118" y="304" width="44" height="44" rx="7" class="chip"/>
+  <text x="140" y="333" class="center body">+</text>
+  <rect x="166" y="304" width="44" height="44" rx="7" class="chip"/>
+  <text x="188" y="331" class="center ltr tiny">Remove</text>
+
+  <text x="20" y="374" class="ltr label">Order note (optional)</text>
+  <rect x="20" y="380" width="250" height="48" rx="8" class="chip"/>
+  <text x="28" y="408" class="ltr small muted">e.g. no onion</text>
+
+  <rect x="20" y="436" width="250" height="66" rx="8" class="soft"/>
+  <text x="32" y="458" class="ltr strong">Approx. total: 400,000 Toman</text>
+  <text x="32" y="474" class="ltr tiny muted">Final total comes from the server after submit.</text>
+  <text x="32" y="492" class="ltr tiny">Payment: at the counter</text>
+
+  <rect x="20" y="514" width="250" height="44" rx="8" class="theme"/>
+  <text x="145" y="542" class="center ltr wt small">Place order</text>
+  <text x="145" y="596" class="center ltr tiny muted">With Sarmiz</text>
+</g>
+
+<!-- 3. Loading / submitting -->
+<rect x="800" y="82" width="380" height="710" rx="14" class="panel"/>
+<text x="990" y="112" class="h2 center">۳. در حال ثبت سفارش (Loading)</text>
+<g transform="translate(845 140)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="skel"/>
+  <rect x="100" y="28" width="90" height="12" rx="5" class="skel"/>
+
+  <rect x="10" y="64" width="270" height="48" class="theme"/>
+  <rect x="234" y="70" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="252" y="92" class="center tiny muted">لو</text>
+  <text x="226" y="85" class="rtl wt strong">کافه رز</text>
+  <text x="226" y="102" class="rtl wt tiny">میز ۱۲ · از طریق QR</text>
+
+  <rect x="20" y="122" width="250" height="112" rx="8" class="soft"/>
+  <rect x="26" y="132" width="42" height="42" rx="4" class="skel"/>
+  <rect x="180" y="142" width="86" height="10" rx="4" class="skel"/>
+  <rect x="200" y="160" width="66" height="8" rx="4" class="skel"/>
+  <rect x="196" y="174" width="70" height="10" rx="4" class="skel"/>
+  <rect x="26" y="184" width="44" height="44" rx="7" class="skel"/>
+  <rect x="74" y="184" width="40" height="44" rx="7" class="skel"/>
+  <rect x="118" y="184" width="44" height="44" rx="7" class="skel"/>
+  <rect x="166" y="184" width="44" height="44" rx="7" class="skel"/>
+
+  <rect x="20" y="242" width="250" height="112" rx="8" class="soft"/>
+  <rect x="26" y="252" width="42" height="42" rx="4" class="skel"/>
+  <rect x="190" y="262" width="76" height="10" rx="4" class="skel"/>
+  <rect x="208" y="280" width="58" height="8" rx="4" class="skel"/>
+  <rect x="198" y="294" width="68" height="10" rx="4" class="skel"/>
+  <rect x="26" y="304" width="44" height="44" rx="7" class="skel"/>
+  <rect x="74" y="304" width="40" height="44" rx="7" class="skel"/>
+  <rect x="118" y="304" width="44" height="44" rx="7" class="skel"/>
+  <rect x="166" y="304" width="44" height="44" rx="7" class="skel"/>
+
+  <rect x="140" y="368" width="130" height="10" rx="4" class="skel"/>
+  <rect x="20" y="380" width="250" height="48" rx="8" class="skel"/>
+
+  <rect x="20" y="436" width="250" height="66" rx="8" class="soft"/>
+  <rect x="150" y="450" width="110" height="10" rx="4" class="skel"/>
+  <rect x="180" y="468" width="80" height="8" rx="4" class="skel"/>
+  <rect x="190" y="484" width="70" height="8" rx="4" class="skel"/>
+
+  <rect x="20" y="514" width="250" height="44" rx="8" class="disabled"/>
+  <text x="145" y="542" class="center rtl small muted">در حال ثبت سفارش...</text>
+  <text x="145" y="596" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 4. Empty -->
+<rect x="1190" y="82" width="380" height="710" rx="14" class="panel"/>
+<text x="1380" y="112" class="h2 center">۴. سبد خالی (Empty)</text>
+<g transform="translate(1235 140)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="248" y="43" class="center body">→</text>
+  <text x="145" y="41" class="center rtl strong">سبد خرید</text>
+
+  <rect x="10" y="64" width="270" height="48" class="theme"/>
+  <rect x="234" y="70" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="252" y="92" class="center tiny muted">لو</text>
+  <text x="226" y="85" class="rtl wt strong">کافه رز</text>
+  <text x="226" y="102" class="rtl wt tiny">میز ۱۲ · از طریق QR</text>
+
+  <rect x="123" y="222" width="44" height="30" rx="6" fill="none" stroke="#888" stroke-width="1.8"/>
+  <path d="M134 222 v-6 a11 11 0 0 1 22 0 v6" fill="none" stroke="#888" stroke-width="1.8"/>
+  <text x="145" y="302" class="center rtl h3">سبد این میز خالی است</text>
+  <text x="145" y="328" class="center rtl small muted">هنوز چیزی به سبد اضافه نکرده‌ای.</text>
+  <rect x="65" y="366" width="160" height="44" rx="8" class="theme"/>
+  <text x="145" y="394" class="center rtl wt small">رفتن به منو</text>
+  <text x="145" y="596" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 5. Flagged items -->
+<rect x="20" y="812" width="380" height="710" rx="14" class="panel"/>
+<text x="210" y="842" class="h2 center">۵. قلم ناموجود یا خارج از زمان</text>
+<g transform="translate(65 870)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="248" y="43" class="center body">→</text>
+  <text x="145" y="41" class="center rtl strong">سبد خرید</text>
+
+  <rect x="10" y="64" width="270" height="48" class="theme"/>
+  <rect x="234" y="70" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="252" y="92" class="center tiny muted">لو</text>
+  <text x="226" y="85" class="rtl wt strong">کافه رز</text>
+  <text x="226" y="102" class="rtl wt tiny">میز ۱۲ · از طریق QR</text>
+
+  <rect x="20" y="122" width="250" height="48" rx="8" class="bad"/>
+  <text x="266" y="143" class="rtl small err">برخی اقلام در دسترس نیستند</text>
+  <text x="266" y="159" class="rtl tiny err">قلم علامت‌خورده را حذف کن یا از منو دوباره انتخاب کن.</text>
+
+  <!-- Item 1 normal -->
+  <rect x="20" y="180" width="250" height="112" rx="8" class="card"/>
+  <rect x="26" y="190" width="42" height="42" rx="4" class="cover"/>
+  <text x="47" y="216" class="center tiny muted">عکس</text>
+  <text x="266" y="200" class="rtl rdname">پاستا آلفردو</text>
+  <text x="266" y="216" class="rtl tiny muted">اندازه بزرگ · پنیر اضافه</text>
+  <text x="266" y="234" class="rtl price">۳۲۰٬۰۰۰ تومان</text>
+  <rect x="26" y="242" width="44" height="44" rx="7" class="chip"/>
+  <text x="48" y="271" class="center body">−</text>
+  <rect x="74" y="242" width="40" height="44" rx="7" class="soft"/>
+  <text x="94" y="271" class="center small">۱</text>
+  <rect x="118" y="242" width="44" height="44" rx="7" class="chip"/>
+  <text x="140" y="271" class="center body">+</text>
+  <rect x="166" y="242" width="44" height="44" rx="7" class="chip"/>
+  <text x="188" y="269" class="center rtl tiny">حذف</text>
+
+  <!-- Item 2 flagged -->
+  <rect x="20" y="300" width="250" height="112" rx="8" class="flagged"/>
+  <rect x="26" y="310" width="42" height="42" rx="4" class="cover"/>
+  <text x="47" y="336" class="center tiny muted">عکس</text>
+  <rect x="26" y="331" width="42" height="18" rx="3" class="badgeBad"/>
+  <text x="47" y="344" class="center rtl wt tiny">ناموجود</text>
+  <text x="266" y="320" class="rtl rdname muted">لیموناد</text>
+  <text x="266" y="336" class="rtl tiny muted">بدون یخ</text>
+  <text x="266" y="354" class="rtl price muted">۸۰٬۰۰۰ تومان</text>
+  <rect x="26" y="362" width="44" height="44" rx="7" class="cardoff"/>
+  <text x="48" y="391" class="center body muted">−</text>
+  <rect x="74" y="362" width="40" height="44" rx="7" class="cardoff"/>
+  <text x="94" y="391" class="center small muted">۱</text>
+  <rect x="118" y="362" width="44" height="44" rx="7" class="cardoff"/>
+  <text x="140" y="391" class="center body muted">+</text>
+  <rect x="166" y="362" width="44" height="44" rx="7" class="chip"/>
+  <text x="188" y="389" class="center rtl tiny">حذف</text>
+
+  <text x="266" y="446" class="rtl small">جمع تقریبی: ۴۰۰٬۰۰۰ تومان</text>
+  <text x="266" y="466" class="rtl tiny muted">برای «خارج از زمان سرویس» همین نشان با آن متن می‌آید.</text>
+
+  <rect x="20" y="514" width="250" height="44" rx="8" class="disabled"/>
+  <text x="145" y="542" class="center rtl small muted">ثبت سفارش</text>
+  <text x="145" y="596" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 6. Rate limited -->
+<rect x="410" y="812" width="380" height="710" rx="14" class="panel"/>
+<text x="600" y="842" class="h2 center">۶. محدودیت نرخ (Retry-After)</text>
+<g transform="translate(455 870)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="248" y="43" class="center body">→</text>
+  <text x="145" y="41" class="center rtl strong">سبد خرید</text>
+
+  <rect x="10" y="64" width="270" height="48" class="theme"/>
+  <rect x="234" y="70" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="252" y="92" class="center tiny muted">لو</text>
+  <text x="226" y="85" class="rtl wt strong">کافه رز</text>
+  <text x="226" y="102" class="rtl wt tiny">میز ۱۲ · از طریق QR</text>
+
+  <rect x="20" y="122" width="250" height="60" rx="8" class="soft"/>
+  <text x="266" y="145" class="rtl small">کمی صبر کن</text>
+  <text x="266" y="163" class="rtl tiny muted">تا ۳۰ ثانیه‌ی دیگر می‌توانی دوباره تلاش کنی.</text>
+
+  <!-- Item 1 -->
+  <rect x="20" y="194" width="250" height="112" rx="8" class="card"/>
+  <rect x="26" y="204" width="42" height="42" rx="4" class="cover"/>
+  <text x="47" y="230" class="center tiny muted">عکس</text>
+  <text x="266" y="214" class="rtl rdname">پاستا آلفردو</text>
+  <text x="266" y="230" class="rtl tiny muted">اندازه بزرگ · پنیر اضافه</text>
+  <text x="266" y="248" class="rtl price">۳۲۰٬۰۰۰ تومان</text>
+  <rect x="26" y="256" width="44" height="44" rx="7" class="chip"/>
+  <text x="48" y="285" class="center body">−</text>
+  <rect x="74" y="256" width="40" height="44" rx="7" class="soft"/>
+  <text x="94" y="285" class="center small">۱</text>
+  <rect x="118" y="256" width="44" height="44" rx="7" class="chip"/>
+  <text x="140" y="285" class="center body">+</text>
+  <rect x="166" y="256" width="44" height="44" rx="7" class="chip"/>
+  <text x="188" y="283" class="center rtl tiny">حذف</text>
+
+  <!-- Item 2 -->
+  <rect x="20" y="314" width="250" height="112" rx="8" class="card"/>
+  <rect x="26" y="324" width="42" height="42" rx="4" class="cover"/>
+  <text x="47" y="350" class="center tiny muted">عکس</text>
+  <text x="266" y="334" class="rtl rdname">لیموناد</text>
+  <text x="266" y="350" class="rtl tiny muted">بدون یخ</text>
+  <text x="266" y="368" class="rtl price">۸۰٬۰۰۰ تومان</text>
+  <rect x="26" y="376" width="44" height="44" rx="7" class="chip"/>
+  <text x="48" y="405" class="center body">−</text>
+  <rect x="74" y="376" width="40" height="44" rx="7" class="soft"/>
+  <text x="94" y="405" class="center small">۱</text>
+  <rect x="118" y="376" width="44" height="44" rx="7" class="chip"/>
+  <text x="140" y="405" class="center body">+</text>
+  <rect x="166" y="376" width="44" height="44" rx="7" class="chip"/>
+  <text x="188" y="403" class="center rtl tiny">حذف</text>
+
+  <text x="266" y="454" class="rtl small">جمع تقریبی: ۴۰۰٬۰۰۰ تومان</text>
+  <text x="266" y="472" class="rtl tiny muted">سبد و یادداشتت حفظ شده‌اند.</text>
+
+  <rect x="20" y="514" width="250" height="44" rx="8" class="disabled"/>
+  <text x="145" y="542" class="center rtl small muted">ثبت سفارش (۳۰ ثانیه)</text>
+  <text x="145" y="578" class="center rtl tiny muted">دکمه تا پایان زمان انتظار غیرفعال است.</text>
+  <text x="145" y="602" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 7. Network error -->
+<rect x="800" y="812" width="380" height="710" rx="14" class="panel"/>
+<text x="990" y="842" class="h2 center">۷. خطای شبکه و تلاش دوباره</text>
+<g transform="translate(845 870)">
+  <rect x="0" y="0" width="290" height="640" rx="26" class="phone"/>
+  <rect x="10" y="10" width="270" height="620" rx="16" class="screen"/>
+
+  <rect x="226" y="14" width="44" height="44" rx="6" class="chip"/>
+  <text x="248" y="43" class="center body">→</text>
+  <text x="145" y="41" class="center rtl strong">سبد خرید</text>
+
+  <rect x="10" y="64" width="270" height="48" class="theme"/>
+  <rect x="234" y="70" width="36" height="36" rx="5" fill="#fff" stroke="#333" stroke-width="1"/>
+  <text x="252" y="92" class="center tiny muted">لو</text>
+  <text x="226" y="85" class="rtl wt strong">کافه رز</text>
+  <text x="226" y="102" class="rtl wt tiny">میز ۱۲ · از طریق QR</text>
+
+  <circle cx="145" cy="200" r="24" fill="none" stroke="#888" stroke-width="2"/>
+  <line x1="145" y1="188" x2="145" y2="206" stroke="#888" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="145" cy="214" r="2" fill="#888"/>
+
+  <text x="145" y="260" class="center rtl h3">ارتباط قطع شد</text>
+  <text x="145" y="286" class="center rtl small muted">سفارش ثبت نشد یا پاسخ نرسید.</text>
+  <text x="145" y="304" class="center rtl small muted">دوباره تلاش کن؛ سفارش تکراری</text>
+  <text x="145" y="322" class="center rtl small muted">ثبت نمی‌شود.</text>
+
+  <rect x="40" y="344" width="210" height="58" rx="8" class="soft"/>
+  <text x="145" y="368" class="center rtl tiny">سبد و یادداشتت حفظ شده‌اند.</text>
+  <text x="145" y="386" class="center rtl small">جمع تقریبی: ۴۰۰٬۰۰۰ تومان</text>
+
+  <rect x="65" y="424" width="160" height="44" rx="8" class="theme"/>
+  <text x="145" y="452" class="center rtl wt small">تلاش دوباره</text>
+
+  <text x="145" y="502" class="center rtl tiny muted">همان سبد، بدون سفارش اضافه.</text>
+  <text x="145" y="596" class="center rtl tiny muted">با سرمیز</text>
+</g>
+
+<!-- 8. Notes -->
+<rect x="1190" y="812" width="380" height="710" rx="14" class="panel"/>
+<text x="1380" y="842" class="h2 center">۸. یادداشت‌ها و تصمیم‌های پیشنهادی</text>
+<text x="1550" y="884" class="rtl note">• سبد در localStorage با کلید میز (qr_token) ذخیره می‌شود؛</text>
+<text x="1550" y="906" class="rtl note">  بستن و باز کردن صفحه آن را نگه می‌دارد و سبد هر میز جداست.</text>
+<text x="1550" y="928" class="rtl note">• مبلغ‌ها به ریال نگه داشته و با Intl.NumberFormat به تومان</text>
+<text x="1550" y="950" class="rtl note">  نمایش داده می‌شوند؛ جمع تقریبی است و مبلغ نهایی از پاسخ سرور می‌آید.</text>
+<text x="1550" y="972" class="rtl note">• Idempotency-Key برای این سبد ساخته می‌شود، تا موفقیت ثابت</text>
+<text x="1550" y="994" class="rtl note">  می‌ماند و بعد از موفقیت پاک می‌شود؛ تلاش دوباره همان کلید را می‌فرستد.</text>
+<text x="1550" y="1016" class="rtl note">• X-Guest-Session در همه‌ی درخواست‌ها فرستاده می‌شود؛ مقدار</text>
+<text x="1550" y="1038" class="rtl note">  ثابتش در localStorage است.</text>
+<text x="1550" y="1060" class="rtl note">• بعد از ثبت موفق، order_token فقط در localStorage ذخیره می‌شود،</text>
+<text x="1550" y="1082" class="rtl note">  سبد همان میز خالی و /o/:orderId باز می‌شود.</text>
+<text x="1550" y="1104" class="rtl note">• فقط پرداخت پای صندوق؛ انتخاب روش پرداخت و پرداخت آنلاین</text>
+<text x="1550" y="1126" class="rtl note">  در W4-WEB-1 می‌آید.</text>
+<text x="1550" y="1148" class="rtl note">• قلم ناموجود یا خارج از زمان با نشان روشن علامت می‌خورد و</text>
+<text x="1550" y="1170" class="rtl note">  ثبت را غیرفعال می‌کند؛ بقیه‌ی سبد حفظ می‌شوند.</text>
+<text x="1550" y="1192" class="rtl note">• rate_limited زمان Retry-After را به زبان ساده نشان می‌دهد</text>
+<text x="1550" y="1214" class="rtl note">  و دکمه تا پایان زمان انتظار غیرفعال می‌ماند.</text>
+<text x="1550" y="1236" class="rtl note">• همه‌ی کنترل‌ها ۴۴×۴۴ با برچسب واقعی و focus دیدنی‌اند؛</text>
+<text x="1550" y="1258" class="rtl note">  پیام‌ها با aria-live هم اعلام می‌شوند.</text>
+<text x="1550" y="1280" class="rtl note">• لوگو، نام و رنگ کسب‌وکار در سربرگ جلوتر از سرمیز است؛</text>
+<text x="1550" y="1302" class="rtl note">  «با سرمیز» فقط پایین صفحه می‌آید.</text>
+<text x="1550" y="1324" class="rtl note">• متن‌ها فقط متن ساده‌اند؛ هیچ HTML رندر نمی‌شود.</text>
+<text x="1550" y="1346" class="rtl note">• سؤال: نمایش سبد مثل v1 تمام‌صفحه در /t/:qrToken باشد</text>
+<text x="1550" y="1368" class="rtl note">  یا شیت پایین؟ و برچسب «خارج از زمان سرویس» تأیید است؟</text>
+<text x="1550" y="1390" class="rtl note">• سؤال: در rate_limited دکمه تا پایان شمارش غیرفعال بماند؟</text>
+
+<text x="800" y="1562" class="tiny muted center">Review draft v2 for W3-WEB-1 · v1 remains the approved reference until mentor approves v2</text>
+</svg>
