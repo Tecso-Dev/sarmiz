@@ -4,10 +4,11 @@
 Usage: ci_changes.py [BASE_REF]
 
 Prints key=value lines for $GITHUB_OUTPUT:
-  go    JSON list of Go modules to lint, test and build
-  proto true when the contracts or the generated files must be checked
-  web   true when the web app must be checked
-  helm  true when the deploy files need helm lint and helm template
+  go     JSON list of Go modules to lint, test and build
+  images JSON list of services whose Docker image must be built
+  proto  true when the contracts or the generated files must be checked
+  web    true when the web app must be checked
+  helm   true when the deploy files need helm lint and helm template
 Without a usable BASE_REF every job runs, so a mistake never skips a check.
 """
 import json
@@ -67,6 +68,15 @@ def affected_go(changed, modules):
         hit |= more
 
 
+def image_services(affected, root):
+    """Services with a Dockerfile whose image must be rebuilt."""
+    return sorted(
+        m.split("/", 1)[1]
+        for m in affected
+        if m.startswith("services/") and (root / m / "Dockerfile").exists()
+    )
+
+
 def plan(changed, root=ROOT):
     """changed is a list of repository paths, or None to run everything."""
     modules = find_modules(root)
@@ -74,10 +84,12 @@ def plan(changed, root=ROOT):
     if changed is None:
         changed = list(EVERYTHING)
     everything = any(f in EVERYTHING for f in changed)
+    affected = affected_go(changed, modules)
     go = [{"dir": m, "gowork": "" if m in in_workspace else "off"}
-          for m in sorted(affected_go(changed, modules))]
+          for m in sorted(affected)]
     return {
         "go": go,
+        "images": image_services(affected, root),
         "proto": everything or any(f.startswith(PROTO) for f in changed),
         "web": everything or any(f.startswith(WEB) for f in changed),
         "helm": everything or any(f.startswith(HELM) for f in changed),

@@ -24,6 +24,9 @@ class PlanTest(unittest.TestCase):
             path.mkdir(parents=True)
             requires = "".join(f"require {prefix}{d} v0.0.0\n" for d in deps)
             (path / "go.mod").write_text(f"module {prefix}{module}\n{requires}")
+        # Only order has a Dockerfile so far: gateway must be skipped by the
+        # image job until its own Dockerfile lands with its server code.
+        (self.root / "services/order/Dockerfile").write_text("FROM scratch\n")
         (self.root / "go.work").write_text("use (\n\t./libs/go/kit\n\t./services/order\n)\n")
 
     def modules(self, changed):
@@ -50,6 +53,20 @@ class PlanTest(unittest.TestCase):
         for name, changed, want in cases:
             with self.subTest(name):
                 self.assertEqual(self.modules(changed), want)
+
+    def test_images(self):
+        cases = [
+            ("service with Dockerfile", ["services/order/internal/x.go"], ["order"]),
+            ("service without Dockerfile", ["services/gateway/cmd/main.go"], []),
+            ("kit reaches every image", ["libs/go/kit/log/log.go"], ["order"]),
+            ("Dockerfile only", ["services/order/Dockerfile"], ["order"]),
+            ("deploy values only", ["deploy/helm/values/order/staging.yaml"], []),
+            ("unknown base", None, ["order"]),
+        ]
+        for name, changed, want in cases:
+            with self.subTest(name):
+                result = ci_changes.plan(changed, self.root)
+                self.assertEqual(result["images"], want)
 
     def test_flags(self):
         cases = [
