@@ -121,7 +121,12 @@ services/order/
 
 ## ۸. اجرا و تست
 
-پیش‌فرض‌های محلی از <span dir="ltr">`.env`</span> و `deploy/compose` می‌آیند. سرویس با `SERVICE`، `ENV`، `GRPC_ADDR`، `HTTP_ADDR` و `DATABASE_URL` بالا می‌آید؛ بعد از اتصال PostgreSQL، <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> روی `HTTP_ADDR` و سرویس health استاندارد gRPC روی `GRPC_ADDR` جواب می‌دهند. interceptor اعتبارسنجی شاسی ورودی نامعتبر را پیش از handler با `InvalidArgument` و جزئیات فیلد برمی‌گرداند؛ متدهای `OrderService` در این مرحله برای ورودی معتبر `Unimplemented` برمی‌گردانند.
+پیش‌فرض‌های محلی از <span dir="ltr">`.env`</span> و `deploy/compose` می‌آیند. سرویس با `SERVICE`، `ENV`، `GRPC_ADDR`، `HTTP_ADDR` و `DATABASE_URL` بالا می‌آید؛ بعد از اتصال PostgreSQL، <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> روی `HTTP_ADDR` و سرویس health استاندارد gRPC روی `GRPC_ADDR` جواب می‌دهند. interceptor اعتبارسنجی شاسی ورودی نامعتبر را پیش از handler با `InvalidArgument` و جزئیات فیلد برمی‌گرداند. `CreateOrder` تا بازطراحی `W2-ORD-1` هنوز برای ورودی معتبر `Unimplemented` برمی‌گرداند و چهار متد دیگر پیاده شده‌اند:
+
+- `GetOrder` و `ValidateOrderToken` توکن خام را از metadata با کلید `x-order-token` می‌خوانند. hash ذخیره‌شده SHA-256 با حروف کوچک hex از توکن خام است و مقایسه با `subtle.ConstantTimeCompare` انجام می‌شود. `GetOrder` برای سفارش ناموجود، توکن غلط یا توکن خالی `not_found` می‌دهد؛ `ValidateOrderToken` در همین سه حالت `OK` با `valid=false` برمی‌گرداند (UUID نامعتبر را اعتبارسنجی proto پیش از handler با `InvalidArgument` رد می‌کند).
+- `ListOrders` فقط سفارش‌های `venue_id` گرفته‌شده از metadata مطمئن `x-venue-id` را برمی‌گرداند؛ اگر این metadata نباشد `unauthenticated` و اگر با `venue_id` درخواست یکی نباشد `not_found` است. سفارش‌های `awaiting_payment` هرگز برنمی‌گردند (حتی اگر در فیلتر `status` خواسته شوند)، فیلتر `status` اختیاری است، `limit` پیش‌فرض ۲۰ و حداکثر ۱۰۰ است، ترتیب جدیدترین اول (`created_at DESC, id DESC`) است و `next_cursor` مبهم از <span dir="ltr">`(created_at, id)`</span> ساخته می‌شود (کدگذاری base64url از <span dir="ltr">`<RFC3339Nano>|<order_id>`</span>؛ کلاینت فقط آن را بدون تغییر پس می‌فرستد). صفحه‌بندی داخل همان `venue_id` انجام می‌شود.
+- `UpdateOrderStatus` فقط زنجیره‌ی کارمندان `pending → accepted → preparing → ready → served` را می‌پذیرد؛ هر انتقال دیگر (از جمله `awaiting_payment → pending` که مال پرداخت تأییدشده است و لغو که مال `CancelOrder` است) `failed_precondition` می‌دهد. به‌روزرسانی شرطی بر اساس وضعیت فعلی انجام می‌شود تا از دو تغییر هم‌زمان فقط یکی موفق شود و دیگری `conflict` بگیرد. `x-venue-id` همان قاعده‌ی `ListOrders` را دارد و سفارش کسب‌وکار دیگر `not_found` است.
+- `options_snapshot` در `order_items` آرایه‌ی JSONB هم‌شکل `OrderItemOption` است (`option_id`، `name_snapshot`، `price_delta_rial`). مقدار قدیمی <span dir="ltr">`{}`</span> یا تهی به فهرست خالی خوانده می‌شود؛ این قرارداد برای `W2-ORD-1` ثبت شده است.
 
 </div>
 
@@ -132,6 +137,9 @@ go test -race ./...
 set -a
 . ../../.env
 set +a
+
+TEST_DATABASE_URL="postgres://postgres:${POSTGRES_ADMIN_PASSWORD}@localhost:${POSTGRES_PORT:-55432}/postgres?sslmode=disable" \
+  go test -race ./internal/repository
 
 SERVICE=order ENV=local \
 GRPC_ADDR=:50051 HTTP_ADDR=:8080 \
@@ -144,7 +152,7 @@ curl -s http://localhost:8080/metrics | head
 
 <div dir="rtl">
 
-ماشین‌های وضعیت و محاسبه‌ی جمع تست جدولی دارند؛ idempotency و callback تکراری در هفته‌های بعد تست هم‌زمانی با دیتابیس واقعی می‌گیرند.
+ماشین‌های وضعیت و محاسبه‌ی جمع تست جدولی دارند؛ idempotency و callback تکراری در هفته‌های بعد تست هم‌زمانی با دیتابیس واقعی می‌گیرند. تست‌های integration مخزن روی PostgreSQL واقعی با یک schema موقت برای هر تست اجرا می‌شوند و اگر `TEST_DATABASE_URL` تنظیم نشده باشد رد (skip) می‌شوند.
 
 ## ۹. در کدام هفته چه چیزی ساخته می‌شود
 
