@@ -18,27 +18,35 @@ const (
 )
 
 type fakeOrderRepo struct {
-	orderByID    model.Order
-	errByID      error
-	callsByID    int
-	orderForVen  model.Order
-	errForVen    error
-	callsForVen  int
-	listOrders   []model.Order
-	errList      error
-	lastFilter   repository.ListOrdersFilter
-	callsList    int
-	updateErr    error
-	updateTime   time.Time
-	updateFrom   model.OrderStatus
-	updateTo     model.OrderStatus
-	callsUpdate  int
-	updateCalled bool
+	orderByID      model.Order
+	errByID        error
+	callsByID      int
+	tokenHash      string
+	errTokenHash   error
+	callsTokenHash int
+	orderForVen    model.Order
+	errForVen      error
+	callsForVen    int
+	listOrders     []model.Order
+	errList        error
+	lastFilter     repository.ListOrdersFilter
+	callsList      int
+	updateErr      error
+	updateTime     time.Time
+	updateFrom     model.OrderStatus
+	updateTo       model.OrderStatus
+	callsUpdate    int
+	updateCalled   bool
 }
 
 func (f *fakeOrderRepo) GetOrderByID(_ context.Context, _ string) (model.Order, error) {
 	f.callsByID++
 	return f.orderByID, f.errByID
+}
+
+func (f *fakeOrderRepo) GetOrderTokenHash(_ context.Context, _ string) (string, error) {
+	f.callsTokenHash++
+	return f.tokenHash, f.errTokenHash
 }
 
 func (f *fakeOrderRepo) GetOrderForVenue(_ context.Context, _, _ string) (model.Order, error) {
@@ -146,12 +154,6 @@ func TestGetOrder(t *testing.T) {
 func TestValidateOrderToken(t *testing.T) {
 	t.Parallel()
 
-	baseOrder := model.Order{
-		ID:             testOrderID,
-		VenueID:        testVenueID,
-		OrderTokenHash: hashOrderToken("right-token"),
-	}
-
 	tests := []struct {
 		name     string
 		rawToken string
@@ -189,10 +191,17 @@ func TestValidateOrderToken(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			repo := &fakeOrderRepo{orderByID: baseOrder, errByID: tt.repoErr}
+			repo := &fakeOrderRepo{
+				tokenHash:    hashOrderToken("right-token"),
+				errTokenHash: tt.repoErr,
+			}
 			svc := NewOrderService(repo)
 
 			got, err := svc.ValidateOrderToken(context.Background(), testOrderID, tt.rawToken)
+			if repo.callsTokenHash != 1 || repo.callsByID != 0 {
+				t.Fatalf("repository calls tokenHash=%d byID=%d, want 1 and 0",
+					repo.callsTokenHash, repo.callsByID)
+			}
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("ValidateOrderToken error = %v, wantErr %v", err, tt.wantErr)
 			}

@@ -21,6 +21,7 @@ type ListOrdersFilter struct {
 // OrderRepository is the persistence contract used by the order service.
 type OrderRepository interface {
 	GetOrderByID(ctx context.Context, orderID string) (model.Order, error)
+	GetOrderTokenHash(ctx context.Context, orderID string) (string, error)
 	GetOrderForVenue(ctx context.Context, venueID, orderID string) (model.Order, error)
 	ListOrders(ctx context.Context, filter ListOrdersFilter) ([]model.Order, error)
 	UpdateOrderStatus(

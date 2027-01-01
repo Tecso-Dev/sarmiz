@@ -91,6 +91,27 @@ func (r *PostgresOrderRepository) GetOrderByID(
 	return order, nil
 }
 
+// GetOrderTokenHash reads only the stored order token hash by id for token
+// validation, without loading order details or items.
+func (r *PostgresOrderRepository) GetOrderTokenHash(
+	ctx context.Context,
+	orderID string,
+) (string, error) {
+	var hash string
+	err := r.db.QueryRow(ctx, `
+		SELECT COALESCE(order_token_hash, '')
+		FROM orders
+		WHERE id = $1
+	`, orderID).Scan(&hash)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", fmt.Errorf("get order token hash: %w", model.ErrNotFound)
+	}
+	if err != nil {
+		return "", fmt.Errorf("get order token hash: %w", err)
+	}
+	return hash, nil
+}
+
 // GetOrderForVenue reads one order scoped to the venue from trusted metadata.
 // An order of another venue is not found.
 func (r *PostgresOrderRepository) GetOrderForVenue(

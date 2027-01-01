@@ -402,6 +402,17 @@ func TestIntegrationGetOrderLoadsItemsAndTokenHash(t *testing.T) {
 		t.Errorf("legacy {} options = %d, want 0", len(got.Items[1].OptionsSnapshot))
 	}
 
+	storedHash, err := repo.GetOrderTokenHash(ctx, orderID)
+	if err != nil {
+		t.Fatalf("GetOrderTokenHash: %v", err)
+	}
+	if storedHash != "hash-value" {
+		t.Errorf("GetOrderTokenHash = %q, want hash-value", storedHash)
+	}
+	if _, err := repo.GetOrderTokenHash(ctx, newUUID(t)); !errors.Is(err, model.ErrNotFound) {
+		t.Fatalf("GetOrderTokenHash missing error = %v, want ErrNotFound", err)
+	}
+
 	sameVenue, err := repo.GetOrderForVenue(ctx, venueA, orderID)
 	if err != nil {
 		t.Fatalf("GetOrderForVenue own venue: %v", err)

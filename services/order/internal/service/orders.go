@@ -63,14 +63,14 @@ func (s *OrderService) ValidateOrderToken(
 	ctx context.Context,
 	orderID, rawToken string,
 ) (bool, error) {
-	order, err := s.repo.GetOrderByID(ctx, orderID)
+	storedHash, err := s.repo.GetOrderTokenHash(ctx, orderID)
 	if errors.Is(err, model.ErrNotFound) {
 		return false, nil
 	}
 	if err != nil {
 		return false, translateError(fmt.Errorf("validate order token: %w", err))
 	}
-	return orderTokenMatches(rawToken, order.OrderTokenHash), nil
+	return orderTokenMatches(rawToken, storedHash), nil
 }
 
 // ListOrders returns a venue-scoped page of panel orders. awaiting_payment is
