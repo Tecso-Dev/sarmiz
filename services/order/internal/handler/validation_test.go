@@ -23,12 +23,12 @@ const (
 	validUUID2 = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
 )
 
-func startOrderServer(t *testing.T) orderv1.OrderServiceClient {
+func startOrderServer(t *testing.T, svc OrderService) orderv1.OrderServiceClient {
 	t.Helper()
 
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	srv := grpcserver.New(logger)
-	orderv1.RegisterOrderServiceServer(srv, NewOrder())
+	orderv1.RegisterOrderServiceServer(srv, NewOrder(svc))
 
 	lis, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -103,7 +103,7 @@ func findViolation(t *testing.T, err error, wantField, wantRule string) {
 func TestOrderServiceValidatesRequestsBeforeHandler(t *testing.T) {
 	t.Parallel()
 
-	client := startOrderServer(t)
+	client := startOrderServer(t, &fakeOrderService{})
 
 	tooManyItems := make([]*orderv1.OrderItemInput, 51)
 	for i := range tooManyItems {
@@ -187,7 +187,7 @@ func TestOrderServiceValidatesRequestsBeforeHandler(t *testing.T) {
 func TestOrderServicePassesValidRequestToHandler(t *testing.T) {
 	t.Parallel()
 
-	client := startOrderServer(t)
+	client := startOrderServer(t, &fakeOrderService{})
 	_, err := client.CreateOrder(context.Background(), validCreateOrderRequest())
 
 	// The handler is still the unimplemented skeleton, so a valid request
