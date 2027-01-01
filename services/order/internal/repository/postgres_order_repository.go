@@ -12,6 +12,8 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/db"
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/events"
 	"github.com/Tecso-Dev/sarmiz/services/order/internal/model"
 )
 
@@ -214,28 +216,41 @@ func (r *PostgresOrderRepository) ListOrders(
 }
 
 // UpdateOrderStatus moves one venue order from the expected current status to
-// the next status. The status condition is part of the UPDATE so concurrent
-// changes from the same status leave one winner and one conflict.
+// the next status and writes the status_changed event to the outbox in the
+// same transaction. The status condition is part of the UPDATE so concurrent
+// changes from the same status leave one winner and one conflict; a conflict
+// writes no event.
 func (r *PostgresOrderRepository) UpdateOrderStatus(
 	ctx context.Context,
 	venueID, orderID string,
 	from, to model.OrderStatus,
+	event events.Envelope,
 ) (time.Time, error) {
 	var updatedAt time.Time
-	err := r.db.QueryRow(ctx, `
-		UPDATE orders
-		SET status = $4,
-		    updated_at = NOW()
-		WHERE venue_id = $1
-		  AND id = $2
-		  AND status = $3
-		RETURNING updated_at
-	`, venueID, orderID, from, to).Scan(&updatedAt)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return time.Time{}, fmt.Errorf("update order status: %w", model.ErrConflict)
-	}
+	err := db.InTx(ctx, r.db, func(tx pgx.Tx) error {
+		err := tx.QueryRow(ctx, `
+			UPDATE orders
+			SET status = $4,
+			    updated_at = NOW()
+			WHERE venue_id = $1
+			  AND id = $2
+			  AND status = $3
+			RETURNING updated_at
+		`, venueID, orderID, from, to).Scan(&updatedAt)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("update order status: %w", model.ErrConflict)
+		}
+		if err != nil {
+			return fmt.Errorf("update order status: %w", err)
+		}
+
+		if err := events.AddToOutbox(ctx, tx, event); err != nil {
+			return fmt.Errorf("update order status: %w", err)
+		}
+		return nil
+	})
 	if err != nil {
-		return time.Time{}, fmt.Errorf("update order status: %w", err)
+		return time.Time{}, err
 	}
 	return updatedAt, nil
 }

@@ -12,6 +12,7 @@ func TestLoadReadsServiceConfig(t *testing.T) {
 	t.Setenv("GRPC_ADDR", ":50051")
 	t.Setenv("HTTP_ADDR", ":8080")
 	t.Setenv("DATABASE_URL", "postgres://orders_app@localhost:55432/orders")
+	t.Setenv("NATS_URL", "nats://localhost:4222")
 
 	cfg, err := kitconfig.Load[Config]()
 	if err != nil {
@@ -27,16 +28,48 @@ func TestLoadReadsServiceConfig(t *testing.T) {
 	if cfg.DatabaseURL == "" {
 		t.Fatal("DatabaseURL is empty")
 	}
+	if cfg.NATSURL != "nats://localhost:4222" {
+		t.Fatalf("NATSURL = %q, want nats://localhost:4222", cfg.NATSURL)
+	}
 }
 
 func TestLoadRejectsMissingRequiredVariable(t *testing.T) {
-	t.Setenv("SERVICE", "order")
-	t.Setenv("ENV", "local")
-	t.Setenv("GRPC_ADDR", ":50051")
-	t.Setenv("HTTP_ADDR", ":8080")
-	t.Setenv("DATABASE_URL", "")
+	tests := []struct {
+		name string
+		env  map[string]string
+	}{
+		{
+			name: "DATABASE_URL",
+			env: map[string]string{
+				"SERVICE":      "order",
+				"ENV":          "local",
+				"GRPC_ADDR":    ":50051",
+				"HTTP_ADDR":    ":8080",
+				"DATABASE_URL": "",
+				"NATS_URL":     "nats://localhost:4222",
+			},
+		},
+		{
+			name: "NATS_URL",
+			env: map[string]string{
+				"SERVICE":      "order",
+				"ENV":          "local",
+				"GRPC_ADDR":    ":50051",
+				"HTTP_ADDR":    ":8080",
+				"DATABASE_URL": "postgres://orders_app@localhost:55432/orders",
+				"NATS_URL":     "",
+			},
+		},
+	}
 
-	if _, err := kitconfig.Load[Config](); err == nil {
-		t.Fatal("Load() error = nil, want missing DATABASE_URL error")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			for key, value := range tt.env {
+				t.Setenv(key, value)
+			}
+			if _, err := kitconfig.Load[Config](); err == nil {
+				t.Fatalf("Load() error = nil, want missing %s error", tt.name)
+			}
+		})
 	}
 }

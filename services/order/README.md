@@ -121,12 +121,14 @@ services/order/
 
 ## ۸. اجرا و تست
 
-پیش‌فرض‌های محلی از <span dir="ltr">`.env`</span> و `deploy/compose` می‌آیند. سرویس با `SERVICE`، `ENV`، `GRPC_ADDR`، `HTTP_ADDR` و `DATABASE_URL` بالا می‌آید؛ بعد از اتصال PostgreSQL، <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> روی `HTTP_ADDR` و سرویس health استاندارد gRPC روی `GRPC_ADDR` جواب می‌دهند. interceptor اعتبارسنجی شاسی ورودی نامعتبر را پیش از handler با `InvalidArgument` و جزئیات فیلد برمی‌گرداند. `CreateOrder` تا بازطراحی `W2-ORD-1` هنوز برای ورودی معتبر `Unimplemented` برمی‌گرداند و چهار متد دیگر پیاده شده‌اند:
+پیش‌فرض‌های محلی از <span dir="ltr">`.env`</span> و `deploy/compose` می‌آیند. سرویس با `SERVICE`، `ENV`، `GRPC_ADDR`، `HTTP_ADDR`، `DATABASE_URL` و `NATS_URL` بالا می‌آید؛ بعد از اتصال PostgreSQL، <span dir="ltr">`/healthz`</span>، <span dir="ltr">`/readyz`</span>، <span dir="ltr">`/metrics`</span> روی `HTTP_ADDR` و سرویس health استاندارد gRPC روی `GRPC_ADDR` جواب می‌دهند. interceptor اعتبارسنجی شاسی ورودی نامعتبر را پیش از handler با `InvalidArgument` و جزئیات فیلد برمی‌گرداند. `CreateOrder` تا بازطراحی `W2-ORD-1` هنوز برای ورودی معتبر `Unimplemented` برمی‌گرداند و چهار متد دیگر پیاده شده‌اند:
 
 - `GetOrder` و `ValidateOrderToken` توکن خام را از metadata با کلید `x-order-token` می‌خوانند. hash ذخیره‌شده SHA-256 با حروف کوچک hex از توکن خام است و مقایسه با `subtle.ConstantTimeCompare` انجام می‌شود. `GetOrder` برای سفارش ناموجود، توکن غلط یا توکن خالی `not_found` می‌دهد؛ `ValidateOrderToken` در همین سه حالت `OK` با `valid=false` برمی‌گرداند (UUID نامعتبر را اعتبارسنجی proto پیش از handler با `InvalidArgument` رد می‌کند).
 - `ListOrders` فقط سفارش‌های `venue_id` گرفته‌شده از metadata مطمئن `x-venue-id` را برمی‌گرداند؛ اگر این metadata نباشد `unauthenticated` و اگر با `venue_id` درخواست یکی نباشد `not_found` است. سفارش‌های `awaiting_payment` هرگز برنمی‌گردند (حتی اگر در فیلتر `status` خواسته شوند)، فیلتر `status` اختیاری است، `limit` پیش‌فرض ۲۰ و حداکثر ۱۰۰ است، ترتیب جدیدترین اول (`created_at DESC, id DESC`) است و `next_cursor` مبهم از <span dir="ltr">`(created_at, id)`</span> ساخته می‌شود (کدگذاری base64url از <span dir="ltr">`<RFC3339Nano>|<order_id>`</span>؛ کلاینت فقط آن را بدون تغییر پس می‌فرستد). صفحه‌بندی داخل همان `venue_id` انجام می‌شود.
 - `UpdateOrderStatus` فقط زنجیره‌ی کارمندان `pending → accepted → preparing → ready → served` را می‌پذیرد؛ هر انتقال دیگر (از جمله `awaiting_payment → pending` که مال پرداخت تأییدشده است و لغو که مال `CancelOrder` است) `failed_precondition` می‌دهد. به‌روزرسانی شرطی بر اساس وضعیت فعلی انجام می‌شود تا از دو تغییر هم‌زمان فقط یکی موفق شود و دیگری `conflict` بگیرد. `x-venue-id` همان قاعده‌ی `ListOrders` را دارد و سفارش کسب‌وکار دیگر `not_found` است.
 - `options_snapshot` در `order_items` آرایه‌ی JSONB هم‌شکل `OrderItemOption` است (`option_id`، `name_snapshot`، `price_delta_rial`). مقدار قدیمی <span dir="ltr">`{}`</span> یا تهی به فهرست خالی خوانده می‌شود؛ این قرارداد برای `W2-ORD-1` ثبت شده است.
+- `UpdateOrderStatus` تغییر وضعیت و نوشتن رویداد `sarmiz.order.order.status_changed` در `outbox` را در یک تراکنش انجام می‌دهد؛ اگر به‌روزرسانی شرطی تعارض بخورد هیچ رویدادی نوشته نمی‌شود. `traceparent` از metadata ورودی (که شاسی در context می‌گذارد) در envelope می‌نشیند. ساخت envelope رویداد `sarmiz.order.order.created` هم آماده و با JSON Schema تست شده، ولی `CreateOrder` تا `W2-ORD-1` آن را در outbox نمی‌نویسد.
+- relay در `main` ردیف‌های `outbox` را بعد از ack به NATS منتشر می‌کند (`NATS_URL`؛ مقدارش هرگز لاگ نمی‌شود) و `outbox_lag_seconds` را روی <span dir="ltr">`/metrics`</span> می‌گذارد. اتصال NATS برای بالا آمدن سرویس لازم نیست؛ relay اتصال و stream را در پس‌زمینه با backoff دوباره تلاش می‌کند و تا آماده شدن آن، رویدادها در `outbox` می‌مانند. تحویل at-least-once است و مصرف‌کننده باید `ProcessOnce` داشته باشد. `NATS_URL` در `readyz` نیست تا قطعی NATS سرویس را از چرخه‌ی ترافیک خارج نکند.
 
 </div>
 
@@ -139,11 +141,13 @@ set -a
 set +a
 
 TEST_DATABASE_URL="postgres://postgres:${POSTGRES_ADMIN_PASSWORD}@localhost:${POSTGRES_PORT:-55432}/postgres?sslmode=disable" \
+TEST_NATS_URL="nats://localhost:${NATS_PORT:-4222}" \
   go test -race ./internal/repository
 
 SERVICE=order ENV=local \
 GRPC_ADDR=:50051 HTTP_ADDR=:8080 \
 DATABASE_URL="postgres://orders_app:${ORDERS_DB_PASSWORD}@localhost:${POSTGRES_PORT:-55432}/orders?sslmode=disable" \
+NATS_URL="nats://localhost:${NATS_PORT:-4222}" \
 go run ./cmd/server
 
 curl -s http://localhost:8080/readyz
@@ -152,7 +156,7 @@ curl -s http://localhost:8080/metrics | head
 
 <div dir="rtl">
 
-ماشین‌های وضعیت و محاسبه‌ی جمع تست جدولی دارند؛ idempotency و callback تکراری در هفته‌های بعد تست هم‌زمانی با دیتابیس واقعی می‌گیرند. تست‌های integration مخزن روی PostgreSQL واقعی با یک schema موقت برای هر تست اجرا می‌شوند و اگر `TEST_DATABASE_URL` تنظیم نشده باشد رد (skip) می‌شوند.
+ماشین‌های وضعیت و محاسبه‌ی جمع تست جدولی دارند؛ idempotency و callback تکراری در هفته‌های بعد تست هم‌زمانی با دیتابیس واقعی می‌گیرند. تست‌های integration مخزن روی PostgreSQL واقعی با یک schema موقت برای هر تست اجرا می‌شوند و اگر `TEST_DATABASE_URL` تنظیم نشده باشد رد (skip) می‌شوند. تست انتشار رویداد با relay روی NATS واقعی (با JetStream) اجرا می‌شود و به `TEST_NATS_URL` نیاز دارد؛ بدون آن skip می‌شود. ساخت هر دو رویداد سفارش در `internal/service` با JSON Schemaهای <span dir="ltr">`proto/events/`</span> سنجیده می‌شود.
 
 ## ۹. در کدام هفته چه چیزی ساخته می‌شود
 

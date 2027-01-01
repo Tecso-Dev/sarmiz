@@ -171,7 +171,12 @@ func (s *OrderService) UpdateOrderStatus(
 		return model.Order{}, translateError(fmt.Errorf("update order status: %w", err))
 	}
 
-	updatedAt, err := s.repo.UpdateOrderStatus(ctx, venueID, orderID, current, next)
+	event, err := orderStatusChangedEvent(order, current, next)
+	if err != nil {
+		return model.Order{}, translateError(fmt.Errorf("update order status: %w", err))
+	}
+
+	updatedAt, err := s.repo.UpdateOrderStatus(ctx, venueID, orderID, current, next, event)
 	if err != nil {
 		return model.Order{}, translateError(fmt.Errorf("update order status: %w", err))
 	}
