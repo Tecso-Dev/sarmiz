@@ -2,10 +2,12 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"testing"
 	"time"
 
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/events"
 	"github.com/Tecso-Dev/sarmiz/services/order/internal/model"
 	"github.com/Tecso-Dev/sarmiz/services/order/internal/repository"
 	"google.golang.org/grpc/codes"
@@ -35,6 +37,7 @@ type fakeOrderRepo struct {
 	updateTime     time.Time
 	updateFrom     model.OrderStatus
 	updateTo       model.OrderStatus
+	updateEvent    events.Envelope
 	callsUpdate    int
 	updateCalled   bool
 }
@@ -67,11 +70,13 @@ func (f *fakeOrderRepo) UpdateOrderStatus(
 	_ context.Context,
 	_, _ string,
 	from, to model.OrderStatus,
+	event events.Envelope,
 ) (time.Time, error) {
 	f.callsUpdate++
 	f.updateCalled = true
 	f.updateFrom = from
 	f.updateTo = to
+	f.updateEvent = event
 	return f.updateTime, f.updateErr
 }
 
@@ -639,6 +644,26 @@ func TestUpdateOrderStatus(t *testing.T) {
 			if repo.updateFrom != tt.current || repo.updateTo != tt.next {
 				t.Fatalf("repository update %s -> %s, want %s -> %s",
 					repo.updateFrom, repo.updateTo, tt.current, tt.next)
+			}
+			if repo.updateEvent.Type != orderStatusChangedEventType {
+				t.Fatalf("event type = %q, want %q",
+					repo.updateEvent.Type, orderStatusChangedEventType)
+			}
+			if repo.updateEvent.VenueID != testVenueID {
+				t.Fatalf("event venue = %q, want %q", repo.updateEvent.VenueID, testVenueID)
+			}
+			var data orderStatusChangedData
+			if err := json.Unmarshal(repo.updateEvent.Data, &data); err != nil {
+				t.Fatalf("unmarshal event data: %v", err)
+			}
+			wantData := orderStatusChangedData{
+				OrderID: testOrderID,
+				VenueID: testVenueID,
+				From:    tt.current,
+				To:      tt.next,
+			}
+			if data != wantData {
+				t.Fatalf("event data = %+v, want %+v", data, wantData)
 			}
 			if got.Status != tt.wantStatus {
 				t.Fatalf("status = %s, want %s", got.Status, tt.wantStatus)

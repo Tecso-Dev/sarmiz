@@ -4,7 +4,10 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"io"
+	"log/slog"
 	"os"
 	"strings"
 	"sync"
@@ -12,7 +15,9 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/otel/propagation"
 
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/events"
 	"github.com/Tecso-Dev/sarmiz/services/order/internal/model"
 	"github.com/Tecso-Dev/sarmiz/services/order/internal/repository"
 )
@@ -463,6 +468,37 @@ func TestIntegrationListOrdersLoadsItems(t *testing.T) {
 	}
 }
 
+func statusChangedEvent(
+	t *testing.T,
+	venueID, orderID string,
+	from, to model.OrderStatus,
+) events.Envelope {
+	t.Helper()
+
+	event, err := events.New("sarmiz.order.order.status_changed", venueID, map[string]any{
+		"order_id": orderID,
+		"venue_id": venueID,
+		"from":     from,
+		"to":       to,
+	})
+	if err != nil {
+		t.Fatalf("build status changed event: %v", err)
+	}
+	return event
+}
+
+func countOutbox(t *testing.T, pool *pgxpool.Pool, venueID string) int {
+	t.Helper()
+
+	var count int
+	if err := pool.QueryRow(context.Background(),
+		"SELECT COUNT(*) FROM outbox WHERE venue_id = $1", venueID,
+	).Scan(&count); err != nil {
+		t.Fatalf("count outbox: %v", err)
+	}
+	return count
+}
+
 func TestIntegrationUpdateOrderStatusConditionalUpdate(t *testing.T) {
 	t.Parallel()
 
@@ -481,8 +517,9 @@ func TestIntegrationUpdateOrderStatusConditionalUpdate(t *testing.T) {
 		UpdatedAt:    created,
 	})
 
+	event := statusChangedEvent(t, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted)
 	updatedAt, err := repo.UpdateOrderStatus(
-		ctx, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted,
+		ctx, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted, event,
 	)
 	if err != nil {
 		t.Fatalf("first UpdateOrderStatus: %v", err)
@@ -501,11 +538,131 @@ func TestIntegrationUpdateOrderStatusConditionalUpdate(t *testing.T) {
 		t.Fatalf("status = %q, want accepted", status)
 	}
 
+	var subject string
+	var payload []byte
+	if err := pool.QueryRow(ctx, `
+		SELECT subject, payload
+		FROM outbox
+		WHERE venue_id = $1
+	`, venueA).Scan(&subject, &payload); err != nil {
+		t.Fatalf("read outbox row: %v", err)
+	}
+	if subject != "sarmiz.order.order.status_changed" {
+		t.Fatalf("outbox subject = %q, want status_changed", subject)
+	}
+	var document struct {
+		Type string `json:"type"`
+		Data struct {
+			OrderID string `json:"order_id"`
+			VenueID string `json:"venue_id"`
+			From    string `json:"from"`
+			To      string `json:"to"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(payload, &document); err != nil {
+		t.Fatalf("unmarshal outbox payload: %v", err)
+	}
+	if document.Type != subject || document.Data.OrderID != orderID ||
+		document.Data.VenueID != venueA || document.Data.From != "pending" ||
+		document.Data.To != "accepted" {
+		t.Fatalf("outbox payload = %+v, want pending -> accepted for %s", document, orderID)
+	}
+
 	_, err = repo.UpdateOrderStatus(
-		ctx, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted,
+		ctx, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted, event,
 	)
 	if !errors.Is(err, model.ErrConflict) {
 		t.Fatalf("second UpdateOrderStatus error = %v, want ErrConflict", err)
+	}
+	if got := countOutbox(t, pool, venueA); got != 1 {
+		t.Fatalf("outbox rows after conflict = %d, want 1", got)
+	}
+}
+
+func TestIntegrationUpdateOrderStatusRollsBackWhenOutboxFails(t *testing.T) {
+	t.Parallel()
+
+	pool := testPool(t)
+	repo := repository.NewPostgresOrderRepository(pool)
+	ctx := context.Background()
+
+	orderID := insertOrder(t, pool, model.Order{
+		VenueID:      venueA,
+		Code:         1,
+		Status:       model.OrderStatusPending,
+		SubtotalRial: 100,
+		TotalRial:    100,
+	})
+
+	invalidEvent := events.Envelope{
+		ID:      "not-a-uuid",
+		Type:    "sarmiz.order.order.status_changed",
+		Version: 1,
+		VenueID: venueA,
+		Time:    time.Now().UTC(),
+		Data:    json.RawMessage(`{}`),
+	}
+	if _, err := repo.UpdateOrderStatus(
+		ctx, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted, invalidEvent,
+	); err == nil {
+		t.Fatal("UpdateOrderStatus error = nil, want outbox validation error")
+	}
+
+	var status string
+	if err := pool.QueryRow(ctx,
+		"SELECT status FROM orders WHERE id = $1", orderID,
+	).Scan(&status); err != nil {
+		t.Fatalf("read status: %v", err)
+	}
+	if status != string(model.OrderStatusPending) {
+		t.Fatalf("status = %q, want pending after rollback", status)
+	}
+	if got := countOutbox(t, pool, venueA); got != 0 {
+		t.Fatalf("outbox rows after rollback = %d, want 0", got)
+	}
+}
+
+func TestIntegrationUpdateOrderStatusWritesTraceparentToOutbox(t *testing.T) {
+	t.Parallel()
+
+	pool := testPool(t)
+	repo := repository.NewPostgresOrderRepository(pool)
+
+	const traceparent = "00-0123456789abcdef0123456789abcdef-0123456789abcdef-01"
+	ctx := propagation.TraceContext{}.Extract(
+		context.Background(),
+		propagation.MapCarrier{"traceparent": traceparent},
+	)
+
+	orderID := insertOrder(t, pool, model.Order{
+		VenueID:      venueA,
+		Code:         1,
+		Status:       model.OrderStatusPreparing,
+		SubtotalRial: 100,
+		TotalRial:    100,
+	})
+	event := statusChangedEvent(t, venueA, orderID, model.OrderStatusPreparing, model.OrderStatusReady)
+
+	if _, err := repo.UpdateOrderStatus(
+		ctx, venueA, orderID, model.OrderStatusPreparing, model.OrderStatusReady, event,
+	); err != nil {
+		t.Fatalf("UpdateOrderStatus: %v", err)
+	}
+
+	var payload []byte
+	if err := pool.QueryRow(ctx,
+		"SELECT payload FROM outbox WHERE venue_id = $1", venueA,
+	).Scan(&payload); err != nil {
+		t.Fatalf("read outbox payload: %v", err)
+	}
+	var document struct {
+		Traceparent string `json:"traceparent"`
+	}
+	if err := json.Unmarshal(payload, &document); err != nil {
+		t.Fatalf("unmarshal outbox payload: %v", err)
+	}
+	if document.Traceparent != traceparent {
+		t.Fatalf("traceparent = %q, want %q", document.Traceparent, traceparent)
 	}
 }
 
@@ -523,20 +680,25 @@ func TestIntegrationUpdateOrderStatusConcurrentConflict(t *testing.T) {
 		SubtotalRial: 100,
 		TotalRial:    100,
 	})
+	statusEvents := []events.Envelope{
+		statusChangedEvent(t, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted),
+		statusChangedEvent(t, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted),
+	}
 
 	start := make(chan struct{})
 	results := make(chan error, 2)
 	var wg sync.WaitGroup
 	for i := 0; i < 2; i++ {
 		wg.Add(1)
-		go func() {
+		go func(i int) {
 			defer wg.Done()
 			<-start
 			_, err := repo.UpdateOrderStatus(
 				ctx, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted,
+				statusEvents[i],
 			)
 			results <- err
-		}()
+		}(i)
 	}
 	close(start)
 	wg.Wait()
@@ -566,6 +728,9 @@ func TestIntegrationUpdateOrderStatusConcurrentConflict(t *testing.T) {
 	if status != string(model.OrderStatusAccepted) {
 		t.Fatalf("final status = %q, want accepted", status)
 	}
+	if got := countOutbox(t, pool, venueA); got != 1 {
+		t.Fatalf("outbox rows = %d, want 1", got)
+	}
 }
 
 func TestIntegrationUpdateOrderStatusOtherVenueIsNotUpdated(t *testing.T) {
@@ -583,8 +748,9 @@ func TestIntegrationUpdateOrderStatusOtherVenueIsNotUpdated(t *testing.T) {
 		TotalRial:    100,
 	})
 
+	event := statusChangedEvent(t, venueB, orderID, model.OrderStatusPending, model.OrderStatusAccepted)
 	_, err := repo.UpdateOrderStatus(
-		ctx, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted,
+		ctx, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted, event,
 	)
 	if !errors.Is(err, model.ErrConflict) {
 		t.Fatalf("other venue update error = %v, want ErrConflict", err)
@@ -598,5 +764,65 @@ func TestIntegrationUpdateOrderStatusOtherVenueIsNotUpdated(t *testing.T) {
 	}
 	if status != string(model.OrderStatusPending) {
 		t.Fatalf("other venue order status changed to %q", status)
+	}
+	if got := countOutbox(t, pool, venueB); got != 0 {
+		t.Fatalf("other venue outbox rows = %d, want 0", got)
+	}
+}
+
+func TestIntegrationRelayPublishesStatusChangedEvent(t *testing.T) {
+	natsURL := os.Getenv("TEST_NATS_URL")
+	if natsURL == "" {
+		t.Skip("TEST_NATS_URL is not set; skipping NATS integration test")
+	}
+
+	pool := testPool(t)
+	repo := repository.NewPostgresOrderRepository(pool)
+	ctx := context.Background()
+
+	orderID := insertOrder(t, pool, model.Order{
+		VenueID:      venueA,
+		Code:         1,
+		Status:       model.OrderStatusPending,
+		SubtotalRial: 100,
+		TotalRial:    100,
+	})
+	event := statusChangedEvent(t, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted)
+	if _, err := repo.UpdateOrderStatus(
+		ctx, venueA, orderID, model.OrderStatusPending, model.OrderStatusAccepted, event,
+	); err != nil {
+		t.Fatalf("UpdateOrderStatus: %v", err)
+	}
+
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	publisher := events.NewNatsPublisher(natsURL, logger)
+	publisher.Start(ctx)
+	t.Cleanup(publisher.Close)
+
+	deadline := time.Now().Add(10 * time.Second)
+	for !publisher.Ready() {
+		if time.Now().After(deadline) {
+			t.Fatal("NATS publisher did not become ready")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+
+	relay := events.NewRelay(pool, publisher, logger)
+	sent, err := relay.PublishBatch(ctx)
+	if err != nil {
+		t.Fatalf("PublishBatch: %v", err)
+	}
+	if sent != 1 {
+		t.Fatalf("published = %d, want 1", sent)
+	}
+
+	var sentAt *time.Time
+	if err := pool.QueryRow(ctx,
+		"SELECT sent_at FROM outbox WHERE venue_id = $1", venueA,
+	).Scan(&sentAt); err != nil {
+		t.Fatalf("read outbox sent_at: %v", err)
+	}
+	if sentAt == nil {
+		t.Fatal("outbox row is not marked sent after publish")
 	}
 }

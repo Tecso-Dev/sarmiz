@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/Tecso-Dev/sarmiz/libs/go/kit/events"
 	"github.com/Tecso-Dev/sarmiz/services/order/internal/model"
 )
 
@@ -28,5 +29,6 @@ type OrderRepository interface {
 		ctx context.Context,
 		venueID, orderID string,
 		from, to model.OrderStatus,
+		event events.Envelope,
 	) (time.Time, error)
 }
