@@ -40,11 +40,12 @@ const (
 )
 
 type Order struct {
-	ID         string
-	VenueID    string
-	BranchID   string
-	TableID    string
-	TableLabel string
+	ID             string
+	VenueID        string
+	BranchID       string
+	TableID        string
+	TableLabel     string
+	GuestSessionID string
 
 	BusinessDate time.Time
 	Code         int64
@@ -62,10 +63,15 @@ type Order struct {
 
 	CreatedAt time.Time
 	UpdatedAt time.Time
+	ExpiresAt *time.Time
 
 	IdempotencyKey         string
 	IdempotencyRequestHash string
+	OrderTokenHash         string
+
+	Items []OrderItem
 }
+
 type OrderItem struct {
 	ID      string
 	OrderID string
@@ -75,8 +81,16 @@ type OrderItem struct {
 	NameSnapshot    map[string]string
 	UnitPriceRial   int64
 	Quantity        int32
-	OptionsSnapshot map[string]any
+	OptionsSnapshot []OrderItemOption
 	LineTotalRial   int64
 
 	Note string
+}
+
+// OrderItemOption is one chosen option snapshot of an order line, stored in
+// order_items.options_snapshot as a JSON array.
+type OrderItemOption struct {
+	OptionID       string            `json:"option_id"`
+	NameSnapshot   map[string]string `json:"name_snapshot"`
+	PriceDeltaRial int64             `json:"price_delta_rial"`
 }
