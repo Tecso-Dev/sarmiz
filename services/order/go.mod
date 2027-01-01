@@ -8,6 +8,7 @@ require (
 	github.com/Tecso-Dev/sarmiz/libs/go/kit v0.0.0
 	github.com/jackc/pgx/v5 v5.13.0
 	google.golang.org/grpc v1.84.1
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
@@ -38,7 +39,6 @@ require (
 	golang.org/x/text v0.41.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20260803160001-6ac0973c030d // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260803160001-6ac0973c030d // indirect
-	google.golang.org/protobuf v1.36.12 // indirect
 )
 
 replace github.com/Tecso-Dev/sarmiz/libs/go/gen => ../../libs/go/gen
