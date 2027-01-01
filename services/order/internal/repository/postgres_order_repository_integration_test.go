@@ -363,7 +363,7 @@ func TestIntegrationGetOrderLoadsItemsAndTokenHash(t *testing.T) {
 
 	insertItem(t, pool, orderID, venueA, itemID,
 		`{"fa":"چای","en":"Tea"}`,
-		`[{"option_id":"77777777-7777-4777-8777-777777777777","name_snapshot":{"fa":"کم‌شکر"},"price_delta_rial":1000}]`,
+		`[{"option_id":"77777777-7777-4777-8777-777777777777","name_snapshot":{"fa":"کم\u200cشکر"},"price_delta_rial":1000}]`,
 		50000, 2)
 	insertItem(t, pool, orderID, venueA, "88888888-8888-4888-8888-888888888888",
 		`{"fa":"قهوه"}`, `{}`, 200000, 1)
@@ -395,7 +395,7 @@ func TestIntegrationGetOrderLoadsItemsAndTokenHash(t *testing.T) {
 	}
 	option := got.Items[0].OptionsSnapshot[0]
 	if option.OptionID != "77777777-7777-4777-8777-777777777777" ||
-		option.NameSnapshot["fa"] != "کم‌شکر" || option.PriceDeltaRial != 1000 {
+		option.NameSnapshot["fa"] != "کم\u200cشکر" || option.PriceDeltaRial != 1000 {
 		t.Errorf("option = %+v", option)
 	}
 	if len(got.Items[1].OptionsSnapshot) != 0 {
@@ -445,7 +445,7 @@ func TestIntegrationListOrdersLoadsItems(t *testing.T) {
 	})
 	insertItem(t, pool, orderID, venueA, itemID,
 		`{"fa":"چای"}`,
-		`[{"option_id":"77777777-7777-4777-8777-777777777777","name_snapshot":{"fa":"کم‌شکر"},"price_delta_rial":1000}]`,
+		`[{"option_id":"77777777-7777-4777-8777-777777777777","name_snapshot":{"fa":"کم\u200cشکر"},"price_delta_rial":1000}]`,
 		50000, 2)
 
 	orders, err := repo.ListOrders(ctx, repository.ListOrdersFilter{VenueID: venueA, Limit: 20})

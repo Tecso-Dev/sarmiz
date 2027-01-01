@@ -121,7 +121,7 @@ func sampleOrder() model.Order {
 				OptionsSnapshot: []model.OrderItemOption{
 					{
 						OptionID:       "99999999-9999-4999-8999-999999999999",
-						NameSnapshot:   map[string]string{"fa": "کم‌شکر"},
+						NameSnapshot:   map[string]string{"fa": "کم\u200cشکر"},
 						PriceDeltaRial: 1000,
 					},
 				},
