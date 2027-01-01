@@ -14,6 +14,8 @@ import (
 	"github.com/Tecso-Dev/sarmiz/libs/go/kit/log"
 	"github.com/Tecso-Dev/sarmiz/services/order/internal/config"
 	"github.com/Tecso-Dev/sarmiz/services/order/internal/handler"
+	"github.com/Tecso-Dev/sarmiz/services/order/internal/repository"
+	"github.com/Tecso-Dev/sarmiz/services/order/internal/service"
 )
 
 func main() {
@@ -35,7 +37,9 @@ func main() {
 		return pool.Ping(ctx)
 	})
 
-	orderv1.RegisterOrderServiceServer(srv, handler.NewOrder())
+	orderRepo := repository.NewPostgresOrderRepository(pool)
+	orderService := service.NewOrderService(orderRepo)
+	orderv1.RegisterOrderServiceServer(srv, handler.NewOrder(orderService))
 
 	if err := srv.Run(ctx, cfg.GRPCAddr, cfg.HTTPAddr); err != nil {
 		logger.Error("server error", slog.String("error", err.Error()))
